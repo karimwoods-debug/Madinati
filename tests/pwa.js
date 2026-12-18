@@ -1,0 +1,43 @@
+// Installable app, offline play, faces setting and old-Safari CSS check.
+// node tests/pwa.js /absolute/path/to/repo   (serves the folder like GitHub Pages does)
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const root=process.argv[2];
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+(async()=>{
+  const srv=http.createServer((q,r)=>{
+    let f=decodeURIComponent(q.url.split('?')[0].replace(/^\/Madinati/,''));if(f.endsWith('/'))f+='index.html';
+    const fp=path.join(root,path.normalize(f));
+    if(!fp.startsWith(root)||!fs.existsSync(fp)){r.writeHead(404);return r.end()}
+    r.writeHead(200,{'content-type':TYPES[path.extname(fp)]||'application/octet-stream'});r.end(fs.readFileSync(fp));
+  });
+  await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
+  const base='http://127.0.0.1:'+srv.address().port+'/Madinati/';
+  const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:400,height:800}});const p=await ctx.newPage();
+  const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  const log=(k,v)=>console.log(k.padEnd(36),v);
+  await p.goto(base);
+  const man=await p.evaluate(async()=>{const r=await fetch(document.querySelector('link[rel=manifest]').href);return r.json()});
+  log('manifest name and icons',man.name+', '+man.icons.length+' icons');
+  for(const ic of man.icons){const r=await p.request.get(base+ic.src);if(!r.ok())errs.push('missing icon '+ic.src)}
+  await p.waitForFunction(()=>navigator.serviceWorker&&navigator.serviceWorker.controller,null,{timeout:10000}).catch(()=>{});
+  if(!await p.evaluate(()=>!!navigator.serviceWorker.controller)){await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:10000})}
+  log('service worker controls the page',await p.evaluate(()=>!!navigator.serviceWorker.controller));
+  await ctx.setOffline(true);await p.reload();
+  log('opens offline',!!(await p.$('.bld[data-b="masjid"]')));
+  await p.click('.bld[data-b="library"]');await p.waitForSelector('.ch');log('quiz works offline',true);await p.click('#sh-x');
+  await ctx.setOffline(false);
+  // faces: off by default, parents can turn on
+  await p.click('[data-tab="wardrobe"]');log('no face by default',(await p.$$('.prev .feat')).length===0);
+  await p.click('[data-tab="parents"]');await p.click('[data-face="eyes"]');
+  await p.click('[data-tab="wardrobe"]');log('eyes after parent setting',(await p.$$('.prev .feat ellipse')).length===2);
+  await p.click('[data-tab="parents"]');await p.click('[data-face="face"]');await p.click('[data-tab="wardrobe"]');
+  log('smile with face setting',(await p.$$('.prev .feat path')).length===1);
+  await p.click('[data-w="head"]');await p.click('[data-k="veil"][data-v="niqab"]');
+  log('niqab hides the smile',(await p.$$('.prev .feat path')).length===0);
+  await p.click('[data-tab="parents"]');await p.click('[data-face="none"]');
+  // iPhone 7 (iOS 15) has no color-mix(): CSS must not use it
+  const css=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  log('no color-mix in CSS',!css.includes('color-mix('));
+  console.log('page errors:',errs);await b.close();srv.close();
+  if(errs.length)process.exit(1);
+})().catch(e=>{console.error('FAIL',e.message);process.exit(1)});

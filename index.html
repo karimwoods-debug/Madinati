@@ -1,4 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Madinati</title></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Madinati</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0E7C6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Madinati">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head><body>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,19 +22,20 @@
   --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
   --arabic:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif;
   --water:#7EC3D8; --sun:#F7D774; --cloud:#FFFFFF; --leaf:#3E9A5B; --leaf-dk:#2D7444; --wood:#7A5430;
-  --wall-dk:color-mix(in srgb,var(--wall) 78%,#6B5530); --accent-dk:color-mix(in srgb,var(--accent) 70%,#000);
-  --gold-dk:color-mix(in srgb,var(--gold) 72%,#000); --ground-dk:color-mix(in srgb,var(--ground) 82%,#1D3B1D);
-  --path-dk:color-mix(in srgb,var(--path) 80%,#5B4520);
+  /* Shades are fixed values, not color-mix(): Safari before iOS 16.2 (e.g. iPhone 7) does not support it. */
+  --wall-dk:#D4C9B1; --accent-dk:#0A574B; --gold-dk:#906C1E; --ground-dk:#ACC4A4; --path-dk:#CAB992; --good-bg:#C9E1D4; --bad-bg:#E2D8D5;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0A1715; --surface:#13282A; --ink:#E3F0ED; --muted:#8FAAA5; --line:#264340;
   --accent:#3FBFA6; --accent-ink:#04211B; --gold:#E0B24A; --good:#4CC384; --bad:#E57B72;
-  --sky1:#12303A; --sky2:#1B3D3E; --ground:#1D4232; --path:#5B5438; --wall:#D9D1BD; color-scheme:dark; --water:#24586A; --sun:#E9E5CF; --cloud:#2A4B50; --leaf:#2F7A4A; --leaf-dk:#225C37}
+  --sky1:#12303A; --sky2:#1B3D3E; --ground:#1D4232; --path:#5B5438; --wall:#D9D1BD; color-scheme:dark; --water:#24586A; --sun:#E9E5CF; --cloud:#2A4B50; --leaf:#2F7A4A; --leaf-dk:#225C37;
+  --wall-dk:#C1B69E; --accent-dk:#2C8674; --gold-dk:#A18035; --ground-dk:#1D412E; --path-dk:#5B5133; --good-bg:#153327; --bad-bg:#292522}
   :root:not([data-theme="light"]) .nite{display:inline}}
 :root[data-theme="dark"]{
   --bg:#0A1715; --surface:#13282A; --ink:#E3F0ED; --muted:#8FAAA5; --line:#264340;
   --accent:#3FBFA6; --accent-ink:#04211B; --gold:#E0B24A; --good:#4CC384; --bad:#E57B72;
-  --sky1:#12303A; --sky2:#1B3D3E; --ground:#1D4232; --path:#5B5438; --wall:#D9D1BD; color-scheme:dark; --water:#24586A; --sun:#E9E5CF; --cloud:#2A4B50; --leaf:#2F7A4A; --leaf-dk:#225C37}
+  --sky1:#12303A; --sky2:#1B3D3E; --ground:#1D4232; --path:#5B5438; --wall:#D9D1BD; color-scheme:dark; --water:#24586A; --sun:#E9E5CF; --cloud:#2A4B50; --leaf:#2F7A4A; --leaf-dk:#225C37;
+  --wall-dk:#C1B69E; --accent-dk:#2C8674; --gold-dk:#A18035; --ground-dk:#1D412E; --path-dk:#5B5133; --good-bg:#153327; --bad-bg:#292522}
 :root[data-theme="dark"] .nite{display:inline}
 
 [hidden]{display:none!important}
@@ -115,8 +125,8 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 .ch{width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:13px 14px;min-height:54px;font-weight:800}
 .ch.ar{font-family:var(--arabic);font-size:40px;line-height:1.2;text-align:center;font-weight:700}
 .choices.grid{display:grid;grid-template-columns:1fr 1fr}
-.ch.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--bg))}
-.ch.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.ch.right{border-color:var(--good);background:var(--good-bg)}
+.ch.wrong{border-color:var(--bad);background:var(--bad-bg)}
 .fb{margin:0;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
 .btn{border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:13px 18px;border-radius:12px;min-height:50px}
 .btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
@@ -162,7 +172,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 .mc{min-height:78px;border-radius:12px;border:2px solid var(--line);background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:17px;display:grid;place-items:center;padding:4px}
 .mc.up{background:var(--bg);color:var(--ink)}
 .mc.ar{font-family:var(--arabic);font-size:38px;line-height:1}
-.mc.done{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--bg));color:var(--ink);cursor:default}
+.mc.done{border-color:var(--good);background:var(--good-bg);color:var(--ink);cursor:default}
 .palm{display:block;width:100%;max-width:340px;margin:0 auto;height:auto;background:linear-gradient(var(--sky1),var(--sky2));border-radius:14px}
 .palm .dt{cursor:pointer}
 .palm .dt:focus-visible{outline:none}
@@ -219,7 +229,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-11-20.5';
+const VERSION='2026-12-17.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -348,7 +358,7 @@ const ZONES={
 /* ---------- state ---------- */
 const KEY='madinati-v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-let S=Object.assign({name:'',gender:'girl',skin:1,garment:'forest',head:'navy',hat:'kufi',hand:'none',back:'none',badge:'none',shoe:'black',sstyle:'shoes',trim:'none',hlen:'regular',vest:'none',pattern:'none',gloves:'none',veil:'none',rec:{},coins:10,stars:0,owned:[],done:{},deeds:{d:'',t:[]},given:0,gfx:'detailed',zone:'old',hist:{},best:{},mem:{},since:'',sound:'off'},load());
+let S=Object.assign({name:'',gender:'girl',skin:1,garment:'forest',head:'navy',hat:'kufi',hand:'none',back:'none',badge:'none',shoe:'black',sstyle:'shoes',trim:'none',hlen:'regular',vest:'none',pattern:'none',gloves:'none',veil:'none',rec:{},coins:10,stars:0,owned:[],done:{},deeds:{d:'',t:[]},given:0,gfx:'detailed',zone:'old',hist:{},best:{},mem:{},since:'',sound:'off',face:'none'},load());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(S.acc){if(S.acc==='quran')S.hand='quran';if(S.acc==='bag'||S.acc==='mat')S.back=S.acc;delete S.acc}
 S.owned=S.owned.map(k=>k.replace(/^acc:quran$/,'hand:quran').replace(/^acc:(bag|mat)$/,'back:$1'));
@@ -356,6 +366,7 @@ if(S.deeds.d!==today())S.deeds={d:today(),t:[]};
 if(!ZONES[S.zone])S.zone='old';
 if(!S.since)S.since=today();
 if(!['off','fx','all'].includes(S.sound))S.sound='off';
+if(!['none','eyes','face'].includes(S.face))S.face='none';
 let tab='town', pos='start', zone=S.zone;
 const GFX=()=>S.gfx!=='simple';
 
@@ -363,6 +374,14 @@ const GFX=()=>S.gfx!=='simple';
 let PID=0;
 const tint=(hex,a)=>{const n=parseInt(hex.slice(1),16),m=v=>Math.round(v+(255-v)*a);return '#'+[n>>16,(n>>8)&255,n&255].map(v=>m(v).toString(16).padStart(2,'0')).join('')};
 const PATS={stripes:[8,8,'<path d="M4 0 V8" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>'],stars:[14,14,'<path d="M7 2.5 L8.2 5.8 L11.5 7 L8.2 8.2 L7 11.5 L5.8 8.2 L2.5 7 L5.8 5.8Z" fill="rgba(255,255,255,.3)"/>'],dots:[10,10,'<circle cx="5" cy="5" r="1.4" fill="rgba(255,255,255,.3)"/>'],checks:[10,10,'<rect width="5" height="5" fill="rgba(255,255,255,.16)"/><rect x="5" y="5" width="5" height="5" fill="rgba(255,255,255,.16)"/>']};
+/* Faces are off by default. Parents can turn on eyes, or eyes and a small smile, on the Parents tab.
+   my = 0 means no mouth (for example behind a niqab). */
+function faceSvg(lx,rx,y,my,D){
+  const f=S.face; if(f!=='eyes'&&f!=='face')return '';
+  const eye=x=>`<ellipse cx="${x}" cy="${y}" rx="1.7" ry="2.1" fill="#2B2B2B"/>`+(D?`<circle cx="${x+.6}" cy="${y-.8}" r=".6" fill="#fff"/>`:'');
+  const mouth=f==='face'&&my?`<path d="M${(lx+rx)/2-3.5} ${my} Q${(lx+rx)/2} ${my+3} ${(lx+rx)/2+3.5} ${my}" stroke="#6B3A2A" stroke-width="1.3" fill="none" stroke-linecap="round"/>`:'';
+  return `<g class="feat">${eye(lx)}${eye(rx)}${mouth}</g>`;
+}
 function avatar(s){
   const sk=SKIN[s.skin],g=col(s.garment),h=col(s.head);
   const sh=(SHOES.find(x=>x.id===s.shoe)||SHOES[0]).c;
@@ -415,11 +434,13 @@ function avatar(s){
     let hem='';
     if(tc)hem=`<path d="M18 141 Q50 150 82 141" stroke="${tc}" stroke-width="3" fill="none"/>`+(s.trim==='dots'?[[27,136.5],[38.5,139],[50,139.8],[61.5,139],[73,136.5]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="${tc}"/>`).join(''):'');
     else hem='<path d="M19 142 Q50 151 81 142" stroke="rgba(255,255,255,.3)" stroke-width="2" fill="none"/>';
+    const ey=s.veil==='niqab'?34.5:36.5;
+    const feat=faceSvg(45.5,54.5,ey,s.veil==='niqab'?0:43.5,D);
     const veil=s.veil==='niqab'?`<ellipse cx="50" cy="38" rx="11.5" ry="14" fill="${h}"/><rect x="38.5" y="31" width="23" height="7" rx="3.5" fill="${sk}"/>`:'';
     return `<g>${defs}${gshadow}${back}${shoes}${shoeHi}<path d="${BODY}" fill="${g}"/>${ov(BODY)}
     <path d="M37 92 L30 146 M63 92 L70 146" stroke="rgba(0,0,0,.1)" stroke-width="1.5"/>${folds}${hem}${arms}${cuffs}${kh}
     <path d="M31 52 C27 70 27 86 30 96" stroke="rgba(255,255,255,.22)" stroke-width="2" fill="none"/><path d="M69 52 C73 70 73 86 70 96" stroke="rgba(0,0,0,.12)" stroke-width="2" fill="none"/>
-    <ellipse cx="50" cy="38" rx="11.5" ry="14" fill="${sk}" stroke="rgba(0,0,0,.14)"/>${veil}${hands}${front}</g>`;
+    <ellipse cx="50" cy="38" rx="11.5" ry="14" fill="${sk}" stroke="rgba(0,0,0,.14)"/>${veil}${feat}${hands}${front}</g>`;
   }
   const bandc=tc||'rgba(255,255,255,.5)', hs=s.hat;
   let hat;
@@ -433,7 +454,7 @@ function avatar(s){
   const vestSvg=vest?`<path d="M33 58 L46 55 L48 112 L31 112Z" fill="${vest}"/><path d="M67 58 L54 55 L52 112 L69 112Z" fill="${vest}"/><circle cx="49.5" cy="72" r="1.4" fill="rgba(255,255,255,.6)"/><circle cx="49.5" cy="86" r="1.4" fill="rgba(255,255,255,.6)"/><circle cx="49.5" cy="100" r="1.4" fill="rgba(255,255,255,.6)"/>`:'';
   const THOBE='M32 56 Q50 50 68 56 L76 142 L24 142Z';
   return `<g>${defs}${gshadow}${back}<rect x="34" y="136" width="12" height="14" fill="#D8D5CA"/><rect x="54" y="136" width="12" height="14" fill="#D8D5CA"/>${shoes}${shoeHi}
-    <rect x="44" y="46" width="12" height="14" fill="${sk}"/><circle cx="50" cy="34" r="15" fill="${sk}"/><path d="M35 32 Q50 16 65 32 Q50 24 35 32Z" fill="#2A1E17"/>
+    <rect x="44" y="46" width="12" height="14" fill="${sk}"/><circle cx="50" cy="34" r="15" fill="${sk}"/><path d="M35 32 Q50 16 65 32 Q50 24 35 32Z" fill="#2A1E17"/>${faceSvg(44.5,55.5,36,41.5,D)}
     <path d="${THOBE}" fill="${g}"/>${ov(THOBE)}${vestSvg}${collar}${placket}${hemB}${arms}${cuffs}${hands}${hat}${front}</g>`;
 }
 
@@ -656,6 +677,7 @@ function renderTown(fade){
   <div class="card"><h3>Graphics</h3>
     <div class="seg" role="group" aria-label="Graphics"><button data-gfx="detailed" aria-pressed="${D}">Detailed</button><button data-gfx="simple" aria-pressed="${!D}">Simple</button></div>
     <p class="hint">Simple uses plainer pictures and no moving clouds. It can be faster on older phones.</p></div>
+  ${installCard()}
   <div class="card"><h3>Sound</h3>
     <div class="seg" role="group" aria-label="Sound">${[['off','Off'],['fx','Effects'],['all','Effects and narrator']].map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S.sound===k}">${n}</button>`).join('')}</div>
     <p class="hint">Off by default. Effects are short taps and chimes, never music. The narrator reads questions and instructions in English. It never reads Arabic, so learn the Qur’an and duas from a real teacher.</p></div>`;
@@ -1261,8 +1283,13 @@ function renderParents(){
   <section class="card"><h3>Prayers ticked in Daily deeds</h3>${prayers}<p class="hint">Children tick these themselves, so treat them as a conversation starter.</p></section>
   <section class="card"><h3>Qur’an</h3>${quran}<p class="hint">The microphone check compares words only. It cannot judge tajweed.</p></section>
   <section class="card"><h3>Quiz scores</h3>${quizzes}</section>
-  <section class="card"><h3>Duas</h3>${duas}</section>`;
+  <section class="card"><h3>Duas</h3>${duas}</section>
+  <section class="card noprint"><h3>Settings for parents</h3>
+    <label>Character faces</label>
+    <div class="seg" role="group" aria-label="Character faces">${[['none','No face'],['eyes','Eyes only'],['face','Eyes and smile']].map(([k,n])=>`<button data-face="${k}" aria-pressed="${S.face===k}">${n}</button>`).join('')}</div>
+    <p class="hint">Madinati draws characters without faces by default, as many families prefer. Choose eyes or a simple face if your family is comfortable with that. A face veil still hides the smile.</p></section>`;
   $('#print').onclick=()=>window.print();
+  $$('[data-face]').forEach(b=>b.onclick=()=>{S.face=b.dataset.face;save();sfx('tap');renderParents();toast(S.face==='none'?'Characters have no face.':'Faces updated. See them in the Wardrobe.')});
 }
 
 /* ---------- wiring ---------- */
@@ -1290,6 +1317,22 @@ document.addEventListener('keydown',e=>{
   if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goPlace(b.dataset.b)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value;save()}});
+/* ---------- installable app and offline play ---------- */
+let installEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installCard(){
+  if(standalone())return '';
+  if(installEvt)return `<div class="card"><h3>Install Madinati</h3><p class="hint">Put Madinati on your home screen. It opens full screen and works without the internet.</p><button class="btn" id="inst">Install</button></div>`;
+  if(isIOS())return `<div class="card"><h3>Add Madinati to your home screen</h3><p class="hint">In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>. It then opens full screen and works without the internet. Note: on iPhone and iPad, the home screen app keeps its own progress, separate from Safari.</p></div>`;
+  return '';
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='town'&&$('#ov').hidden)renderTown()});
+window.addEventListener('appinstalled',()=>{installEvt=null;toast('Madinati is on your home screen.');if(tab==='town')renderTown()});
+document.addEventListener('click',e=>{if(e.target.id==='inst'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;if(tab==='town')renderTown()})}});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 renderTop();render();
 $('#ver').textContent='Version '+VERSION+'.';
 </script>
