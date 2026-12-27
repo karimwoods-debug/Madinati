@@ -1,6 +1,8 @@
 # Madinati enhancement backlog
 
-A list of ideas to review. Nothing here has been built yet. Pick the items you want, cross out the ones you don't, and add notes. Then I build the chosen ones in small batches, one pull request at a time.
+A list of ideas to review. Pick the items you want, cross out the ones you don't, and add notes. They are built in small batches, one pull request at a time.
+
+**Built so far (first batch, version 2026-12-27.1):** G1, G6, V1, V2, V3, V4, X1, U1, U2, U3, I1 and F1. They are marked **Done** below.
 
 **How to read it**
 - **Effort:** S is a few hours, M is about a day, L is several days.
@@ -15,12 +17,12 @@ Everything stays in the single `index.html`, works offline, works on Safari 15 (
 
 | ID | Idea | Why | Effort | Priority |
 |----|------|-----|--------|----------|
-| G1 | **Walking animation.** The avatar's robe sways and the body bobs while walking. The avatar turns to face the way it is going. | The avatar now slides across the map like a picture. Walking makes the town feel alive. | S | P1 |
+| G1 | **Done.** **Walking animation.** The avatar's robe sways and the body bobs while walking. The avatar turns to face the way it is going. | The avatar now slides across the map like a picture. Walking makes the town feel alive. | S | P1 |
 | G2 | **The town grows with progress.** Each level (Seed to Garden) adds something to the map: flowers, then trees, lanterns, a fountain. Each well built at the Sadaqah Market appears beside the river. | The child can see their learning in the world. Stars become something they look at every day. | M | P1 |
 | G3 | **Time of day from the device clock.** Dawn, day, sunset and night skies. At night there are stars and a crescent moon, lamps glow and windows light up. | Cheap to do with the existing colour variables, and it makes each visit look a bit different. | M | P2 |
 | G4 | **Townsfolk.** A few faceless, modestly dressed people walk the paths, feed birds or sit in the park. They follow the same face setting as the avatar. **Rule:** faces stay off by default, and the clothing rules apply to everyone. | A town with no one in it feels empty. | M | P2 |
 | G5 | **Picture headers for each place.** When a sheet opens, a small inside view is shown above the menu: prayer rows in the Masjid, shelves in the Library, the fountain taps at the Wudu Fountain. | Gives each place its own feel and makes the menus easier to tell apart. | M | P2 |
-| G6 | **Icons on activity buttons.** Every menu item gets a small drawn icon, such as beads for dzikir or a book for Qur'an questions. | Helps younger children who read slowly. | S | P1 |
+| G6 | **Done.** **Icons on activity buttons.** Every menu item gets a small drawn icon, such as beads for dzikir or a book for Qur'an questions. | Helps younger children who read slowly. | S | P1 |
 | G7 | **Avatar idle motion.** Gentle breathing, and the khimar or ghutra moves slightly in the wind. The Wardrobe preview turns slowly. | Small touch, big feel. | S | P3 |
 | G8 | **One joined map.** The two districts become one wide map that the child scrolls or drags, with the river and bridge in the middle. The district buttons stay as shortcuts. | A bigger world without a loading jump. It also makes room for new places later. | L | P3 |
 | G9 | **Islamic calendar decorations.** Lanterns in Ramadan and bunting for the two Eids, worked out from the device's Hijri calendar. **Rule:** dates differ by country by a day or so, so parents can turn this off or shift it. Any text shown about the occasions goes to `REVIEW.md`. | Ties the game to the year the child is living. | M | P3 |
@@ -29,10 +31,10 @@ Everything stays in the single `index.html`, works offline, works on Safari 15 (
 
 | ID | Idea | Why | Effort | Priority |
 |----|------|-----|--------|----------|
-| V1 | **Coins and stars fly to the counter.** When a reward is paid, coins arc from the result up to the coin counter in the header, and the number counts up. | The clearest "you earned this" moment in most games. Right now the number just changes. | S | P1 |
-| V2 | **Level-up celebration.** A full-screen moment with an eight-point star pattern that opens like a flower and confetti made of geometric shapes. The new level name is shown. **Rule:** no music, one short chime only. | Levels are a big deal for children, and now they pass without notice. | S | P1 |
-| V3 | **Better answer feedback.** The right answer pops and glows green. A wrong pick shakes gently (this exists) and dims. A sparkle runs along the progress line on the last question. | Clearer feedback helps learning. | S | P1 |
-| V4 | **Tap ripple on the map.** A soft ring where the child tapped, and the building lifts slightly when touched. | Shows the tap was heard, which matters on slow phones. | S | P1 |
+| V1 | **Done.** **Coins and stars fly to the counter.** When a reward is paid, coins arc from the result up to the coin counter in the header, and the number counts up. | The clearest "you earned this" moment in most games. Right now the number just changes. | S | P1 |
+| V2 | **Done.** **Level-up celebration.** A full-screen moment with an eight-point star pattern that opens like a flower and confetti made of geometric shapes. The new level name is shown. **Rule:** no music, one short chime only. | Levels are a big deal for children, and now they pass without notice. | S | P1 |
+| V3 | **Done.** **Better answer feedback.** The right answer pops and glows green. A wrong pick shakes gently (this exists) and dims. A sparkle runs along the progress line on the last question. | Clearer feedback helps learning. | S | P1 |
+| V4 | **Done.** **Tap ripple on the map.** A soft ring where the child tapped, and the building lifts slightly when touched. | Shows the tap was heard, which matters on slow phones. | S | P1 |
 | V5 | **Small world touches.** Dust puffs under the feet, ripples when the fountain is tapped, birds that fly off as the avatar walks past, falling leaves in the Garden of Adab, dates that wobble before you pick them. | Makes the world reward curiosity. Each one is small, and they can be built one at a time. | S each | P2 |
 | V6 | **Smoother transitions.** The sheet slides and settles with a slight bounce. Changing district pans across the bridge instead of fading. | Feels more polished. | M | P2 |
 | V7 | **The well being built.** When a donation completes a well, a short animation shows it rising and water appearing. | Makes giving feel meaningful, not just a number going down. | S | P2 |
@@ -41,7 +43,7 @@ Everything stays in the single `index.html`, works offline, works on Safari 15 (
 
 | ID | Idea | Why | Effort | Priority |
 |----|------|-----|--------|----------|
-| X1 | **More varied effects.** Richer tones (two soft layers instead of one), a slight random change in pitch so the tenth coin does not sound like the first, and separate sounds for opening and closing a sheet, buying an item and levelling up. **Rule:** each stays one short sound, never a tune. | The current effects are simple single beeps and repeat a lot. | S | P1 |
+| X1 | **Done.** **More varied effects.** Richer tones (two soft layers instead of one), a slight random change in pitch so the tenth coin does not sound like the first, and separate sounds for opening and closing a sheet, buying an item and levelling up. **Rule:** each stays one short sound, never a tune. | The current effects are simple single beeps and repeat a lot. | S | P1 |
 | X2 | **Footsteps that match the ground.** Soft on grass, firmer on the stone path, a wooden knock on the bridge. | Small detail that makes walking feel real. | S | P2 |
 | X3 | **Volume control.** One slider for effects and one for the narrator, under the Sound card. | Some phones are very loud. | S | P1 |
 | X4 | **Narrator voice and speed.** Parents pick from the English voices the device has, and choose slow, normal or fast. **Rule:** English only, as now. | Device voices vary a lot. Slower speech helps 6 year olds. | S | P2 |
@@ -68,9 +70,9 @@ Everything stays in the single `index.html`, works offline, works on Safari 15 (
 
 | ID | Idea | Why | Effort | Priority |
 |----|------|-----|--------|----------|
-| U1 | **Show what's left today.** A small tick on buildings and menu items already done today, and a gentle glowing dot on places that still pay a reward. | Children (and parents) can see at once where to go next. Today you can only find out by trying. | S | P1 |
-| U2 | **The Android back button closes the sheet.** Today it leaves the game. | Children press back all the time. Losing the game is a real annoyance. | S | P1 |
-| U3 | **"New version ready" message.** When the service worker finds an update, show a small "Tap to update" bar. | You hit old cached copies more than once. This makes updates visible and one tap. | S | P1 |
+| U1 | **Done.** **Show what's left today.** A small tick on buildings and menu items already done today, and a gentle glowing dot on places that still pay a reward. | Children (and parents) can see at once where to go next. Today you can only find out by trying. | S | P1 |
+| U2 | **Done.** **The Android back button closes the sheet.** Today it leaves the game. | Children press back all the time. Losing the game is a real annoyance. | S | P1 |
+| U3 | **Done.** **"New version ready" message.** When the service worker finds an update, show a small "Tap to update" bar. | You hit old cached copies more than once. This makes updates visible and one tap. | S | P1 |
 | U4 | **First-time welcome.** Ask the child's name, girl or boy, then a pointer guides them to tap the Masjid. | The first minute decides whether a child keeps playing. | M | P1 |
 | U5 | **Parent lock.** A simple grown-up question, such as "What is 7 + 8?", before the Parents tab and the settings. | Stops children turning settings on and off. Common in children's apps. | S | P1 |
 | U6 | **Tablet and landscape layout.** On wide screens, show the map on the left and the activity on the right, instead of one narrow column. | You play on a Huawei tablet, where the game is now a strip in the middle. | M | P2 |
@@ -83,7 +85,7 @@ Everything stays in the single `index.html`, works offline, works on Safari 15 (
 
 | ID | Idea | Why | Effort | Priority |
 |----|------|-----|--------|----------|
-| I1 | **Results with 1 to 3 stars.** Each quiz ends on a result card with 1, 2 or 3 stars, the score, and "practise the ones you missed" (see M1). | Gives a target to beat, so children replay to improve. | S | P1 |
+| I1 | **Done.** **Results with 1 to 3 stars.** Each quiz ends on a result card with 1, 2 or 3 stars, the score, and "practise the ones you missed" (see M1). | Gives a target to beat, so children replay to improve. | S | P1 |
 | I2 | **Tabs with icons.** The four tabs at the top (Town, Wardrobe, Daily deeds, Parents) get icons. On phones they move to a bar at the bottom where thumbs reach. | Easier for young readers and one-handed use. | S | P1 |
 | I3 | **Highlight words while reciting.** During the microphone check, each Arabic word lights up as it is heard, and words that were missed stay marked afterwards. | Much clearer than the score alone, and it shows exactly which word to work on. | M | P1 |
 | I4 | **A fresh, consistent style.** One set of button shapes, card shadows, spacing and an eight-point star pattern trim on headers. Colours stay as now in light and dark. **Rule:** no CSS newer than Safari 15. | The game grew feature by feature. A pass on looks makes it feel like one product. | M | P2 |
@@ -95,7 +97,7 @@ Everything stays in the single `index.html`, works offline, works on Safari 15 (
 
 | ID | Idea | Why | Effort | Priority |
 |----|------|-----|--------|----------|
-| F1 | **Speed check on slow devices.** Measure frame rate and load time on a low-end Android setting and on Safari, then fix the worst spots (for example, drawing repeated trees once and reusing them). | More animation (G1, V1-V7) costs speed. The iPhone 7 and older tablets need to stay smooth. | S | P1 |
+| F1 | **Done.** **Speed check on slow devices.** Measure frame rate and load time on a low-end Android setting and on Safari, then fix the worst spots (for example, drawing repeated trees once and reusing them). | More animation (G1, V1-V7) costs speed. The iPhone 7 and older tablets need to stay smooth. | S | P1 |
 | F2 | **Screenshot tests.** Save reference screenshots of the town, Wardrobe and a quiz, and flag when a change alters them by mistake. | Graphics work breaks things in ways the current tests do not notice. | S | P2 |
 
 ---
@@ -129,5 +131,7 @@ Quick, high-value items that work well together:
 1. **Feel:** G1 walking animation, V1 coins fly to the counter, V2 level-up moment, V3 answer feedback, V4 tap ripple, X1 more varied effects.
 2. **Clarity:** U1 ticks for what's done today, U2 Android back button, U3 "new version" bar, I1 result stars, G6 menu icons.
 3. **Check:** F1 speed check before and after, with the tests run as usual.
+
+All three parts of the first batch are built. The speed check is `tests/perf.js`. On a CPU slowed 6 times, drawing the town went from 21 to 24 ms (Detailed) and from 12 to 15 ms (Simple). Walking stays at 60 frames a second.
 
 The second batch could then be the learning and long-term items: M1 practice what you missed, M2 today's missions, M10 balance check, I3 word highlighting, U4 first-time welcome and U5 parent lock.

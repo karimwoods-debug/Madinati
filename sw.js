@@ -4,7 +4,7 @@
    - Icons, the manifest and Google Fonts are served from the cache first.
    - Nothing is tracked or sent anywhere. Progress stays in localStorage.
    Change CACHE when this file or the list of app files changes. */
-const CACHE = 'madinati-2026-12-17.1';
+const CACHE = 'madinati-2026-12-27.1';
 const APP = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -22,11 +22,13 @@ const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // The game's own "is there a new version?" check always goes to the network
+  if (req.cache === 'no-store') return;
   const url = new URL(req.url);
 
-  // The page: network first, saved copy when offline
+  // The page: network first (asking the server, not the browser's own cache), saved copy when offline
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req.url, { cache: 'no-cache', redirect: 'manual', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
       return res;
     }).catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
