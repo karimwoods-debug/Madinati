@@ -3,12 +3,14 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=process.argv[2];
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+let bumped=false;
 (async()=>{
   const srv=http.createServer((q,r)=>{
     let f=decodeURIComponent(q.url.split('?')[0].replace(/^\/Madinati/,''));if(f.endsWith('/'))f+='index.html';
     const fp=path.join(root,path.normalize(f));
     if(!fp.startsWith(root)||!fs.existsSync(fp)){r.writeHead(404);return r.end()}
-    r.writeHead(200,{'content-type':TYPES[path.extname(fp)]||'application/octet-stream'});r.end(fs.readFileSync(fp));
+    let body=fs.readFileSync(fp);if(bumped&&fp.endsWith('index.html'))body=body.toString().replace(/const VERSION='[^']+'/,"const VERSION='test-new'");
+    r.writeHead(200,{'content-type':TYPES[path.extname(fp)]||'application/octet-stream'});r.end(body);
   });
   await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
   const base='http://127.0.0.1:'+srv.address().port+'/Madinati/';
@@ -26,6 +28,16 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webman
   log('opens offline',!!(await p.$('.bld[data-b="masjid"]')));
   await p.click('.bld[data-b="library"]');await p.waitForSelector('.ch');log('quiz works offline',true);await p.click('#sh-x');
   await ctx.setOffline(false);
+  // a newer page on the server shows the "new version" bar, and Update loads it
+  log('no update bar while current',await p.$eval('#upd',e=>e.hidden));
+  await p.evaluate(()=>checkVersion(true));await p.waitForTimeout(300);
+  log('no update bar for the same version',await p.$eval('#upd',e=>e.hidden));
+  bumped=true;await p.evaluate(()=>checkVersion(true));
+  await p.waitForSelector('#upd:not([hidden])',{timeout:5000}).catch(()=>{});
+  log('update bar for a new version',await p.$eval('#upd',e=>!e.hidden));
+  await Promise.all([p.waitForNavigation(),p.click('#upd-go')]);
+  log('update loads the new page',(await p.textContent('#ver')).includes('test-new'));
+  bumped=false;await p.reload();
   // faces: off by default, parents can turn on
   await p.click('[data-tab="wardrobe"]');log('no face by default',(await p.$$('.prev .feat')).length===0);
   await p.click('[data-tab="parents"]');await p.click('[data-face="eyes"]');

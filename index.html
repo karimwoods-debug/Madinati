@@ -71,7 +71,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
 .scene{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--sky2)}
 .scene svg{display:block;width:100%;height:auto}
 .bld{cursor:pointer}
-.bld:focus-visible{outline:none}
+.bld:focus,.bld:focus-visible{outline:none}
 .bld:focus-visible .hit{stroke:var(--accent);stroke-width:3;fill:rgba(14,124,107,.12)}
 .bld:hover .hit{fill:rgba(14,124,107,.10)}
 .hit{fill:transparent;stroke:transparent;rx:10}
@@ -116,9 +116,8 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sh-head h2{font-size:22px}
 #sh-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
-.act{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:64px}
+.act{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px}
 .act b{font-family:var(--display);font-weight:500;font-size:18px}
-.act span{color:var(--muted);font-size:14px}
 .prog{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;font-weight:800}
 .q{font-family:var(--display);font-size:21px;font-weight:500;line-height:1.3;text-wrap:balance;margin:0}
 .choices{display:flex;flex-direction:column;gap:10px}
@@ -200,7 +199,60 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
   .tabs,.foot,#toast,.chips,.noprint{display:none!important}
   .card{break-inside:avoid;border-color:#bbb}
 }
-@media (prefers-reduced-motion:reduce){.me{transition:none}.sheet,.shake,.drift,.ripple,.zone-in{animation:none}.palm .dt.fall{transition:none}}
+/* walking, map taps and what is left today */
+.me.walk .bob{animation:bob .36s ease-in-out infinite}
+.me.walk .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway .72s ease-in-out infinite}
+.me.walk.l .sway{animation-name:swayl}
+.me.walk.r .sway{animation-name:swayr}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes sway{25%{transform:rotate(2.5deg)}75%{transform:rotate(-2.5deg)}}
+@keyframes swayl{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(-5deg)}}
+@keyframes swayr{0%,100%{transform:rotate(1deg)}50%{transform:rotate(5deg)}}
+.bld{transition:transform .18s ease-out}
+.bld.lift{transform:translateY(-4px)}
+.tapr{fill:none;stroke:var(--accent);stroke-width:3;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:tapr .55s ease-out forwards}
+@keyframes tapr{from{transform:scale(.3);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.mark{pointer-events:none}
+.mark .ring{fill:none;stroke:var(--gold);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(.7);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* menu buttons with icons and a reward badge */
+.act{display:grid;grid-template-columns:42px 1fr auto;align-items:center;column-gap:12px}
+.act .ico{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent)}
+.act .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.act .txt>span{color:var(--muted);font-size:14px}
+.act .pay{display:grid;place-items:center;width:26px;height:26px}
+/* rewards: flying coins, sparks, stars on results, level up */
+.fx{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:80;pointer-events:none}
+.fx svg{display:block}
+.spark{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;z-index:80;pointer-events:none;background:var(--gold)}
+.chips.lift{position:relative;z-index:55}
+.chip.bump{animation:bump .3s ease-out}
+@keyframes bump{40%{transform:scale(1.18)}}
+.ch.right,.step.ok,.mc.done{animation:pop .32s ease-out}
+@keyframes pop{45%{transform:scale(1.04)}}
+.ch.right{box-shadow:0 0 0 4px var(--good-bg)}
+.ch.dim{opacity:.55}
+.stars{display:flex;justify-content:center;gap:10px;margin:2px 0}
+.stars svg{width:52px;height:52px}
+.stars .on{animation:starin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.stars .on:nth-child(2){animation-delay:.18s}
+.stars .on:nth-child(3){animation-delay:.36s}
+@keyframes starin{from{transform:scale(0) rotate(-45deg);opacity:0}}
+#lvl{position:fixed;inset:0;z-index:70;background:rgba(5,20,18,.62);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+.lvlbox{position:relative;z-index:1;background:var(--surface);border:2px solid var(--gold);border-radius:22px;padding:22px 20px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;animation:lvlin .5s cubic-bezier(.3,1.5,.5,1)}
+.lvlbox h2{font-size:24px}
+.lvlbox p{margin:0}
+.lvlbox .btn{width:100%;margin-top:6px}
+@keyframes lvlin{from{transform:scale(.6);opacity:0}}
+.lvlstar{width:124px;height:124px;animation:spinin 1s ease-out}
+@keyframes spinin{from{transform:rotate(-120deg) scale(.2)}}
+.conf{position:absolute;top:-24px;pointer-events:none}
+#upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:12px;
+  background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:14px;font-weight:800;font-size:14px;width:max-content;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#upd .btn{min-height:40px;padding:8px 14px;background:var(--gold);color:#1a1405}
+@media (prefers-reduced-motion:reduce){.me{transition:none}.sheet,.shake,.drift,.ripple,.zone-in{animation:none}.palm .dt.fall{transition:none}
+  .me.walk .bob,.me.walk .sway,.tapr,.mark .ring,.chip.bump,.ch.right,.step.ok,.mc.done,.stars .on,.lvlbox,.lvlstar{animation:none}.bld{transition:none}}
 </style>
 
 <div class="wrap">
@@ -226,10 +278,17 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
   <div id="sh-b"></div>
 </div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="lvl" hidden role="dialog" aria-modal="true" aria-labelledby="lvl-t"><div class="lvlbox">
+  <svg class="lvlstar" viewBox="-60 -60 120 120" aria-hidden="true"><g fill="var(--gold)"><rect x="-40" y="-40" width="80" height="80" rx="6"/><rect x="-40" y="-40" width="80" height="80" rx="6" transform="rotate(45)"/></g>
+    <circle r="31" fill="var(--surface)"/><g fill="var(--accent)"><rect x="-19" y="-19" width="38" height="38" rx="3"/><rect x="-19" y="-19" width="38" height="38" rx="3" transform="rotate(45)"/></g>
+    <text id="lvl-n" y="9" text-anchor="middle" style="font:600 26px var(--display);fill:var(--accent-ink)"></text></svg>
+  <p class="hint"><b>Masha’Allah!</b></p><h2 id="lvl-t"></h2><p id="lvl-s" class="hint"></p>
+  <button class="btn" id="lvl-ok">Continue</button></div></div>
+<div id="upd" hidden role="status"><span>A new version of Madinati is ready.</span><button class="btn" id="upd-go">Update</button></div>
 
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-12-17.1';
+const VERSION='2026-12-27.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -462,6 +521,100 @@ function avatar(s){
 function renderTop(){$('#coins').textContent=S.coins;$('#stars').textContent=S.stars}
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200);say(t)}
 
+/* ---------- reward effects: coins and stars fly to the counters, sparks, level up ----------
+   All of it is skipped when the device asks for reduced motion; the numbers then change at once. */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const COIN_SVG='<svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--gold)"/><path d="M11.6 5.1a5 5 0 1 0 0 9.8 4 4 0 1 1 0-9.8z" fill="#fff"/></svg>';
+const STAR_SVG='<svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" fill="var(--accent)"/><rect x="4" y="4" width="12" height="12" fill="var(--accent)" transform="rotate(45 10 10)"/><circle cx="10" cy="10" r="2.6" fill="var(--surface)"/></svg>';
+let lastTap=null;
+document.addEventListener('pointerdown',e=>{lastTap={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+function flyReward(coins,stars,c0,s0){
+  if(calm()||!document.body.animate){renderTop();if(coins)sfx('coin');return}
+  const from=lastTap&&Date.now()-lastTap.t<4000?lastTap:{x:innerWidth/2,y:innerHeight*.6};
+  const chips=$('.chips');chips.classList.add('lift');let pend=0;
+  const done=()=>{chips.classList.remove('lift');renderTop()};
+  const run=(total,start,el,svg,snd,max,delay0)=>{
+    if(!total)return;el.textContent=start;
+    const k=Math.min(total,max), r=el.parentNode.getBoundingClientRect();
+    const to=r.bottom<0||r.top>innerHeight?{x:innerWidth/2,y:6}:{x:r.left+18,y:r.top+r.height/2};
+    for(let i=0;i<k;i++){
+      pend++;const d=document.createElement('div');d.className='fx';d.innerHTML=svg;document.body.appendChild(d);
+      const sx=from.x+(Math.random()-.5)*44, sy=from.y+(Math.random()-.5)*20;
+      const mx=(sx+to.x)/2+(Math.random()-.5)*140, my=Math.min(sy,to.y)+(sy-to.y)*.25-40-Math.random()*50;
+      const a=d.animate([{transform:`translate(${sx}px,${sy}px) scale(.3)`,opacity:0},{transform:`translate(${sx}px,${sy-34}px) scale(1.15)`,opacity:1,offset:.18},
+        {transform:`translate(${mx}px,${my}px) scale(1)`,opacity:1,offset:.58},{transform:`translate(${to.x}px,${to.y}px) scale(.65)`,opacity:1}],
+        {duration:820,delay:delay0+i*85,easing:'ease-in-out',fill:'both'});
+      a.onfinish=()=>{d.remove();el.textContent=start+Math.round(total*(i+1)/k);const c=el.parentNode;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+        if(i===0)sfx(snd);if(--pend===0)done()};
+    }
+  };
+  run(coins,c0,$('#coins'),COIN_SVG,'coin',8,0);
+  run(stars,s0,$('#stars'),STAR_SVG,'star',5,260);
+  if(!pend)done();
+}
+/* a small burst of sparks around a right answer */
+function burst(el){
+  if(calm()||!el||!el.animate)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<8;i++){const d=document.createElement('div');d.className='spark';if(i%2)d.style.background='var(--accent)';document.body.appendChild(d);
+    const ang=i*Math.PI/4+Math.random()*.3, dist=34+Math.random()*26;
+    d.animate([{transform:`translate(${x}px,${y}px) rotate(45deg) scale(1)`,opacity:1},{transform:`translate(${x+Math.cos(ang)*dist}px,${y+Math.sin(ang)*dist}px) rotate(45deg) scale(.2)`,opacity:0}],
+      {duration:520,easing:'cubic-bezier(.2,.7,.4,1)',fill:'both'}).onfinish=()=>d.remove()}
+}
+/* stars on result cards: 0 to 3 eight-pointed stars */
+const starSvg=on=>`<svg class="${on?'on':''}" viewBox="0 0 20 20" aria-hidden="true"><g fill="${on?'var(--gold)':'var(--line)'}"><rect x="4.2" y="4.2" width="11.6" height="11.6" rx="1"/><rect x="4.2" y="4.2" width="11.6" height="11.6" rx="1" transform="rotate(45 10 10)"/></g><circle cx="10" cy="10" r="2.8" fill="${on?'#fff':'var(--surface)'}" opacity="${on?.85:1}"/></svg>`;
+const starsHtml=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>starSvg(i<n)).join('')}</div>`;
+/* levels: one for every 10 stars */
+const lvlOf=s=>Math.min(Math.floor(s/10),LEVELS.length-1);
+let pendingLevel=-1;
+function showLevel(){
+  const l=pendingLevel;pendingLevel=-1;if(l<0)return;
+  $('#lvl-n').textContent=l+1;$('#lvl-t').textContent='Level '+(l+1)+': '+LEVELS[l];
+  $('#lvl-s').textContent=l>=LEVELS.length-1?'You reached the top level. Keep learning every day.':'Your stars are growing. Keep learning to reach the next level.';
+  const el=$('#lvl');el.hidden=false;pushModal();sfx('level');say('Masha Allah! You reached level '+(l+1)+': '+LEVELS[l]+'.');$('#lvl-ok').focus();
+  if(calm()||!el.animate)return;
+  const cols=['var(--gold)','var(--accent)','var(--good)','#E3919F','#7EC3D8'];
+  for(let i=0;i<28;i++){const d=document.createElement('div'),s=7+Math.random()*8;d.className='conf';
+    d.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${cols[i%5]};${i%4===0?'border-radius:50%':''}`;el.appendChild(d);
+    d.animate([{transform:'translateY(0) rotate(45deg)'},{transform:`translateY(${innerHeight+50}px) rotate(${405+Math.random()*360}deg)`}],
+      {duration:2300+Math.random()*1500,delay:Math.random()*600,easing:'cubic-bezier(.3,.6,.6,1)',fill:'both'}).onfinish=()=>d.remove()}
+}
+function hideLevel(fromPop){const el=$('#lvl');if(el.hidden)return;el.hidden=true;el.querySelectorAll('.conf').forEach(c=>c.remove());if(window.speechSynthesis)speechSynthesis.cancel();if(fromPop!==true)popModal()}
+/* the Android back button closes the open sheet (or the level-up card) instead of leaving the game */
+let histOpen=false;
+function pushModal(){if(histOpen)return;try{history.pushState({madinati:1},'');histOpen=true}catch(e){}}
+function popModal(){if(!histOpen)return;histOpen=false;try{history.back()}catch(e){}}
+window.addEventListener('popstate',()=>{histOpen=false;if(!$('#lvl').hidden)hideLevel(true);else if(!$('#ov').hidden)closeSheet(true)});
+
+/* small icons for the menu buttons (24 by 24, drawn in the accent colour) */
+const IC={
+  mat:'<rect x="6" y="3" width="12" height="18" rx="2" fill="currentColor" opacity=".16"/><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 17V11.5Q12 6.5 15 11.5V17Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  quiz:'<path d="M4 5h16v11H10l-4 3v-3H4z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 9.2a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14.3" r="1" fill="currentColor"/>',
+  beads:[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4-Math.PI/2;return `<circle cx="${(12+Math.cos(a)*6.5).toFixed(1)}" cy="${(10+Math.sin(a)*6.5).toFixed(1)}" r="2" fill="currentColor"${i%2?' opacity=".55"':''}/>`}).join('')+'<path d="M12 16.5V21M10.5 21h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  memory:'<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M4 20 20 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  puzzle:'<path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  book:'<path d="M3 6c3-1.2 6-1.2 9 1 3-2.2 6-2.2 9-1v12c-3-1.2-6-1.2-9 1-3-2.2-6-2.2-9-1z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7v12" stroke="currentColor" stroke-width="1.6"/>',
+  letter:'<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8"/><text x="12" y="16.5" text-anchor="middle" lang="ar" style="font:700 13px var(--arabic);fill:currentColor">ب</text>',
+  dua:'<path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5 7 7 0 0 1-6-14.5z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g fill="currentColor" transform="translate(17.5 8)"><rect x="-2" y="-2" width="4" height="4"/><rect x="-2" y="-2" width="4" height="4" transform="rotate(45)"/></g>',
+  list:'<path d="M9 7h11M9 12h11M9 17h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="7" r="1.4" fill="currentColor"/><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="5" cy="17" r="1.4" fill="currentColor"/>',
+  drop:'<path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.3 14.5a2.8 2.8 0 0 0 2.4 2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  cards:'<rect x="3" y="6" width="10" height="14" rx="2" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" transform="rotate(-8 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" fill="currentColor" stroke="currentColor" stroke-width="1.8" transform="rotate(8 16 11)"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  pillars:'<path d="M3 8.5 12 4l9 4.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 10.5v7M10 10.5v7M14 10.5v7M18 10.5v7" stroke="currentColor" stroke-width="2"/><path d="M3.5 20h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  dates:'<path d="M12 3c0 3-2 4-4 5M12 3c0 3 2 4 4 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="8" cy="12" rx="2.6" ry="3.4"/><ellipse cx="16" cy="12" rx="2.6" ry="3.4"/><ellipse cx="12" cy="16.5" rx="2.6" ry="3.4" opacity=".6"/></g>',
+  sums:'<path d="M5 8h6M8 5v6M14 8h5M14 16h5M5 14l5 5M10 14l-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="16.5" cy="13.5" r="1" fill="currentColor"/><circle cx="16.5" cy="18.5" r="1" fill="currentColor"/>'};
+const icon=k=>`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.list}</svg>`;
+const TICK_BADGE='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--good)"/><path d="M7.5 12.3l3 3 6-6.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* what pays a reward today: each place lists its menu items, and each item lists the reward ids it can pay */
+const paid=id=>S.done[id]===today();
+const PAYS={
+  masjid:()=>[['order'],['q:salah'],['dzikir'],['q:dzikir']],
+  madrasa:()=>[SURAHS.map(s=>'rec:'+s.id),SURAHS.map(s=>'mem:'+s.id),[...SURAHS.map(s=>'q:hifz:'+s.id),'q:hifz:'+SURAHS.map(s=>s.id).join(',')],['q:quran'],['q:letters']],
+  library:()=>[['q:prophets']],garden:()=>[['q:adab']],
+  home:()=>[['dua:'+todayDua().id],['q:duas'],DUAS.map(d=>'dua:'+d.id)],
+  wudu:()=>[['wudu'],['q:wudu']],park:()=>[['match'],['q:kind']],pillars:()=>[['pillars'],['q:pillars']],orchard:()=>[['harvest'],['q:math']]};
+const payBadge=ids=>!ids?'':ids.every(paid)?`<span class="pay">${TICK_BADGE}<span class="vh">Done today</span></span>`:`<span class="pay">${COIN_SVG}<span class="vh">Reward waiting</span></span>`;
+
 /* ---------- sound (off by default; S.sound is 'off', 'fx' or 'all') ----------
    Effects are short single sounds made with Web Audio: no music, no melodies.
    The narrator uses the browser's text-to-speech in English only. It never reads
@@ -485,16 +638,25 @@ function hiss(dur,freq,vol,delay=0){
   src.buffer=buf;f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;g.gain.value=vol;
   src.connect(f).connect(g).connect(a.destination);src.start(t);
 }
+/* a small random change in pitch, so the tenth coin does not sound exactly like the first */
+const jit=(f,p=.04)=>f*(1+(Math.random()*2-1)*p);
+/* one struck bell: a single sound made of a few partials that fade together (not a tune) */
+function bell(f,dur,vol,delay=0){[[1,1],[2.01,.4],[2.76,.22],[4.07,.1]].forEach(([m,g],k)=>tone(f*m,f*m*.995,dur*(k?.6:1),'sine',vol*g,delay))}
 const SFX={
-  tap:()=>tone(880,620,.05,'sine',.07),
-  right:()=>tone(520,900,.2,'sine',.12),
-  wrong:()=>tone(240,150,.22,'triangle',.11),
-  coin:()=>tone(1300,1900,.14,'triangle',.07),
-  done:()=>{hiss(.4,4200,.12);tone(600,1000,.35,'sine',.07)},
-  flip:()=>hiss(.06,2000,.25),
-  pick:()=>tone(420,240,.09,'sine',.13),
-  steps:()=>{for(let k=0;k<4;k++)hiss(.05,500,.35,k*.18)},
-  whoosh:()=>hiss(.35,900,.22)
+  tap:()=>tone(jit(880),jit(640),.05,'sine',.06),
+  right:()=>{const f=jit(523,.03);tone(f,f*1.7,.18,'sine',.1);tone(f*2,f*3.4,.12,'sine',.025)},
+  wrong:()=>{tone(jit(235,.03),150,.22,'triangle',.09);hiss(.08,420,.07)},
+  coin:()=>bell(jit(1480,.05),.22,.05),
+  star:()=>{bell(jit(1975,.04),.3,.035);hiss(.12,7000,.05)},
+  done:()=>{hiss(.4,4200,.1);tone(jit(600,.03),1000,.35,'sine',.06)},
+  flip:()=>hiss(.06,jit(2000,.15),.22),
+  pick:()=>{tone(jit(420),240,.09,'sine',.12);hiss(.04,1200,.1)},
+  steps:()=>{for(let k=0;k<4;k++)hiss(.05,jit(520,.2),.3,k*.18+Math.random()*.02)},
+  whoosh:()=>hiss(.35,jit(900,.1),.2),
+  open:()=>{hiss(.16,1500,.07);tone(jit(330),520,.12,'sine',.035)},
+  close:()=>tone(jit(480),300,.11,'sine',.035),
+  buy:()=>{bell(jit(1180,.03),.45,.07);hiss(.06,3200,.12)},
+  level:()=>{bell(784,1.6,.11);hiss(.9,6500,.04,.05)}
 };
 function sfx(n){if(S.sound==='off'||!SFX[n])return;try{SFX[n]()}catch(e){}}
 const narrOn=()=>S.sound==='all'&&'speechSynthesis' in window;
@@ -656,14 +818,14 @@ function artRiver(D){
 
 /* ---------- town ---------- */
 function renderTown(fade){
-  const lvl=Math.min(Math.floor(S.stars/10),LEVELS.length-1), into=S.stars%10, p=lvl>=LEVELS.length-1&&S.stars>=50?100:into*10;
+  const lvl=lvlOf(S.stars), into=S.stars%10, p=lvl>=LEVELS.length-1&&S.stars>=50?100:into*10;
   const Z=ZONES[zone], [x,y]=Z.spots[pos]||Z.spots.start, nm=S.name.trim(), D=GFX();
   $('#view').innerHTML=`
-  <div class="hello">${nm?'Assalamu alaykum, '+esc(nm)+'!':'Assalamu alaykum!'} Tap a place to walk there.</div>
+  <div class="hello">${nm?'Assalamu alaykum, '+esc(nm)+'!':'Assalamu alaykum!'} Tap a place to walk there. A gold dot means a reward is waiting today.</div>
   <div class="seg zonebar" role="group" aria-label="District">${Object.entries(ZONES).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zone}">${z.n}</button>`).join('')}</div>
   <div class="scene${fade?' zone-in':''}"><svg viewBox="0 0 360 456" role="group" aria-label="${Z.n} map">
     ${sceneDefs()}${sceneBg(D)}${zone==='old'?artOld(D):artRiver(D)}
-    <g class="me" id="me" style="transform:translate(${x-22.5}px,${y-68}px) scale(.45)">${avatar(S)}</g>
+    <g class="me" id="me" style="transform:translate(${x-22.5}px,${y-68}px) scale(.45)"><g class="sway"><g class="bob">${avatar(S)}</g></g></g>
   </svg></div>
   <div class="card level"><div style="display:flex;justify-content:space-between;gap:8px"><b>Level ${lvl+1}: ${LEVELS[lvl]}</b><span class="hint">${S.stars} stars</span></div>
     <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
@@ -681,17 +843,42 @@ function renderTown(fade){
   <div class="card"><h3>Sound</h3>
     <div class="seg" role="group" aria-label="Sound">${[['off','Off'],['fx','Effects'],['all','Effects and narrator']].map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S.sound===k}">${n}</button>`).join('')}</div>
     <p class="hint">Off by default. Effects are short taps and chimes, never music. The narrator reads questions and instructions in English. It never reads Arabic, so learn the Qur’an and duas from a real teacher.</p></div>`;
+  markPlaces();
+}
+/* a gold dot beside each place that still pays a reward today, or a green tick when it is all done */
+function markPlaces(){
+  const me=$('#me');if(!me)return;let out='';
+  $$('#view .bld').forEach(g=>{
+    const f=PAYS[g.dataset.b], t=g.querySelector('.lbl');if(!f||!t)return;
+    let bb;try{bb=t.getBBox()}catch(e){return}
+    const done=f().every(ids=>ids.every(paid)), x=(bb.x+bb.width+9).toFixed(1), y=(bb.y+bb.height/2).toFixed(1);
+    out+=(done
+      ?`<g class="mark done"><circle cx="${x}" cy="${y}" r="7" fill="var(--good)" stroke="var(--surface)" stroke-width="1.5"/><path d="M${x-3.2} ${y} l2.2 2.3 l4.2-4.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
+      :`<g class="mark"><circle class="ring" cx="${x}" cy="${y}" r="6"/><circle cx="${x}" cy="${y}" r="5.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/></g>`);
+    g.setAttribute('aria-label',g.getAttribute('aria-label')+(done?'. Done today':'. Reward waiting'));
+  });
+  /* the dots sit in their own layer, so the pulse never moves the buildings' tap areas */
+  me.insertAdjacentHTML('beforebegin',`<g class="marks" aria-hidden="true">${out}</g>`);
+}
+/* a soft ring where the map was tapped */
+function tapRing(svg,e){
+  if(calm()||!e.detail)return;const m=svg.getScreenCTM();if(!m)return;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m.inverse());
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',q.x.toFixed(1));c.setAttribute('cy',q.y.toFixed(1));c.setAttribute('r','15');c.setAttribute('class','tapr');
+  svg.appendChild(c);setTimeout(()=>c.remove(),600);
 }
 const PLACES={masjid:'Masjid',madrasa:'Madrasa',library:'Library',garden:'Garden of Adab',market:'Sadaqah Market',home:'My Home',wudu:'Wudu Fountain',park:'Play Park',pillars:'Pillars Hall',orchard:'Date Orchard'};
 let walking=false;
 function goPlace(b){
   const Z=ZONES[zone]; if(!Z.spots[b]||walking)return;
-  pos=b; const me=$('#me'); if(!me)return; const [x,y]=Z.spots[b];
+  const [ox]=Z.spots[pos]||Z.spots.start; pos=b; const me=$('#me'); if(!me)return; const [x,y]=Z.spots[b];
+  const g=$(`#view .bld[data-b="${b}"]`);if(g){g.classList.add('lift');setTimeout(()=>g.classList.remove('lift'),220)}
   me.style.transform=`translate(${x-22.5}px,${y-68}px) scale(.45)`;
-  const delay=matchMedia('(prefers-reduced-motion:reduce)').matches?0:750;
-  walking=true;if(delay)sfx('steps');
+  const delay=calm()?0:750;
+  walking=true;if(delay){sfx('steps');me.classList.add('walk',x<ox-2?'l':x>ox+2?'r':'v')}
   setTimeout(()=>{
-    walking=false; if(tab!=='town')return;
+    walking=false;me.classList.remove('walk','l','r','v'); if(tab!=='town')return;
     if(b==='gate'){zone=Z.other;S.zone=zone;save();pos='gate';renderTown(true);sfx('whoosh');toast('Welcome to the '+ZONES[zone].n+'!');return}
     openPlace(b);
   },delay);
@@ -700,26 +887,30 @@ function goPlace(b){
 /* ---------- sheet ---------- */
 let sheetGen=0;
 function stopAudio(){if(listen.stop)listen.stop();if(window.speechSynthesis)speechSynthesis.cancel()}
-function openSheet(title){stopAudio();sheetGen++;$('#sh-t').textContent=title;$('#ov').hidden=false;$('#sh-x').focus()}
-function closeSheet(){stopAudio();sheetGen++;$('#ov').hidden=true;if(tab==='town')renderTown()}
+function openSheet(title){stopAudio();sheetGen++;if($('#ov').hidden){sfx('open');pushModal()}$('#sh-t').textContent=title;$('#ov').hidden=false;$('#sh-x').focus()}
+function closeSheet(fromPop){
+  const was=!$('#ov').hidden;stopAudio();sheetGen++;$('#ov').hidden=true;if(was)sfx('close');if(tab==='town')renderTown();
+  if(was&&pendingLevel>=0)showLevel();else if(fromPop!==true)popModal();
+}
 function body(html){const b=$('#sh-b');b.innerHTML=html;return b}
 function menu(title,items){
   openSheet(title);
-  const b=body(items.map((it,i)=>`<button class="act" data-i="${i}" style="margin-bottom:10px"><b>${it[0]}</b><span>${it[1]}</span></button>`).join(''));
+  const b=body(items.map((it,i)=>`<button class="act" data-i="${i}" style="margin-bottom:10px"><span class="ico">${icon(it[3])}</span><span class="txt"><b>${it[0]}</b><span>${it[1]}</span></span>${payBadge(it[4])}</button>`).join(''));
   b.querySelectorAll('.act').forEach(btn=>btn.onclick=()=>{sfx('tap');items[+btn.dataset.i][2]()});
   say(title,'Choose one: '+items.map(it=>it[0]).join(', '));
 }
 function openPlace(b){
-  if(b==='masjid')menu('Masjid',[['Order the prayer','Put one rak\u2019ah in the right order',orderGame],['Salah questions','5 quick questions',()=>quiz('salah')],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter],['Dzikir check','What the words mean',()=>quiz('dzikir')]]);
-  if(b==='madrasa')menu('Madrasa',[['Recite with a listener','Microphone check or a listener confirms',reciteMenu],['Say it from memory','Hifz check with the text hidden',memMenu],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu],['Qur\u2019an questions','The book of Allah',()=>quiz('quran')],['Arabic letters','Find the letter by its name',letterQuiz]]);
+  const P=PAYS[b]?PAYS[b]():[];
+  if(b==='masjid')menu('Masjid',[['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat',P[0]],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz',P[1]],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads',P[2]],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz',P[3]]]);
+  if(b==='madrasa')menu('Madrasa',[['Recite with a listener','Microphone check or a listener confirms',reciteMenu,'mic',P[0]],['Say it from memory','Hifz check with the text hidden',memMenu,'memory',P[1]],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu,'puzzle',P[2]],['Qur\u2019an questions','The book of Allah',()=>quiz('quran'),'book',P[3]],['Arabic letters','Find the letter by its name',letterQuiz,'letter',P[4]]]);
   if(b==='library')quiz('prophets');
   if(b==='garden')quiz('adab');
   if(b==='market')market();
-  if(b==='home'){const d=todayDua();menu('My Home',[['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true)],['Which dua?','Match each dua to the right moment',duaQuiz],['All duas',DUAS.length+' everyday duas to learn',duaList]])}
-  if(b==='wudu')menu('Wudu Fountain',[['Steps of wudu','Put the steps in the right order',wuduGame],['Wudu questions','5 quick questions',()=>quiz('wudu')]]);
-  if(b==='park')menu('Play Park',[['Letter match','Find the pairs: each letter and its name',matchGame],['Kind or not?','Is it a kind thing to do?',()=>quiz('kind')]]);
-  if(b==='pillars')menu('Pillars Hall',[['Five pillars in order','Tap them from the first to the fifth',pillarsGame],['Pillars questions','5 quick questions',()=>quiz('pillars')]]);
-  if(b==='orchard')menu('Date Orchard',[['Date harvest','Pick only the ripe dates',harvest],['Share the dates','Counting, sharing and adding up',mathQuiz]]);
+  if(b==='home'){const d=todayDua();menu('My Home',[['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua',P[0]],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz',P[1]],['All duas',DUAS.length+' everyday duas to learn',duaList,'list',P[2]]])}
+  if(b==='wudu')menu('Wudu Fountain',[['Steps of wudu','Put the steps in the right order',wuduGame,'drop',P[0]],['Wudu questions','5 quick questions',()=>quiz('wudu'),'quiz',P[1]]]);
+  if(b==='park')menu('Play Park',[['Letter match','Find the pairs: each letter and its name',matchGame,'cards',P[0]],['Kind or not?','Is it a kind thing to do?',()=>quiz('kind'),'heart',P[1]]]);
+  if(b==='pillars')menu('Pillars Hall',[['Five pillars in order','Tap them from the first to the fifth',pillarsGame,'pillars',P[0]],['Pillars questions','5 quick questions',()=>quiz('pillars'),'quiz',P[1]]]);
+  if(b==='orchard')menu('Date Orchard',[['Date harvest','Pick only the ripe dates',harvest,'dates',P[0]],['Share the dates','Counting, sharing and adding up',mathQuiz,'sums',P[1]]]);
 }
 /* history for the parent view: what was finished on each day, kept for 60 days */
 function dayLog(){const d=today();return S.hist[d]=S.hist[d]||{a:{},d:[]}}
@@ -731,8 +922,10 @@ function track(id){
 function reward(id,coins,stars){
   track(id);
   if(S.done[id]===today()){sfx('done');return 'Practice round. You already collected today’s reward here.'}
-  sfx('coin');
-  S.done[id]=today();S.coins+=coins;S.stars+=stars;save();renderTop();
+  const c0=S.coins,s0=S.stars;
+  S.done[id]=today();S.coins+=coins;S.stars+=stars;save();
+  if(lvlOf(S.stars)>lvlOf(s0))pendingLevel=lvlOf(S.stars);
+  flyReward(coins,stars,c0,s0);
   return `+${coins} coins, +${stars} stars`;
 }
 
@@ -749,8 +942,8 @@ function quiz(id,custom){
     if($('#ra'))$('#ra').onclick=spoken;
     b.querySelectorAll('.ch').forEach(btn=>btn.onclick=()=>{
       const pick=q.o[+btn.dataset.k], ok=pick===q.a;sfx(ok?'right':'wrong');
-      b.querySelectorAll('.ch').forEach(c=>{c.disabled=true;if(q.o[+c.dataset.k]===q.a)c.classList.add('right')});
-      if(!ok)btn.classList.add('wrong'); else score++;
+      b.querySelectorAll('.ch').forEach(c=>{c.disabled=true;if(q.o[+c.dataset.k]===q.a)c.classList.add('right');else if(c!==btn)c.classList.add('dim')});
+      if(!ok)btn.classList.add('wrong','shake'); else {score++;burst(btn)}
       $('#fb').innerHTML=`<p class="fb"><b>${ok?'Masha’Allah, correct!':'Not this time.'}</b> ${esc(q.e)}</p><button class="btn" id="nx" style="margin-top:10px;width:100%">${i+1<list.length?'Next':'See result'}</button>`;
       say(ok?'Masha Allah, correct!':'Not this time. The answer is '+(q.big||q.long?'shown in green':q.a)+'.',q.e);
       $('#nx').focus();$('#nx').onclick=()=>{i++;i<list.length?ask():finish()};
@@ -759,10 +952,10 @@ function quiz(id,custom){
   const finish=()=>{
     const qk=custom?custom.id:id, bq=S.best[qk]||{s:0,n:list.length,t:0};
     S.best[qk]={s:Math.max(bq.s,score),n:list.length,t:bq.t+1,last:score};
-    const msg=reward('q:'+qk,score*3,score);
-    body(`<p class="big">${score} / ${list.length}</p>
+    const msg=reward('q:'+qk,score*3,score), st=score===list.length?3:score>=Math.ceil(list.length*.6)?2:score>0?1:0;
+    body(`${starsHtml(st)}<p class="big">${score} / ${list.length}</p>
       <p class="q" style="text-align:center">${score===list.length?'Masha’Allah! Perfect.':score>=list.length/2?'Well done. Keep learning.':'Good effort. Try again to learn more.'}</p>${(say(`You got ${score} out of ${list.length}`,score===list.length?'Masha Allah! Perfect.':score>=list.length/2?'Well done. Keep learning.':'Good effort. Try again to learn more.'),'')}
-      <p class="fb" style="text-align:center">${msg}</p>
+      <p class="fb" style="text-align:center">${msg}${bq.t&&bq.s>0?` Your best before: ${bq.s} / ${bq.n}.`:''}</p>
       <div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="home">Back to town</button></div>`);
     $('#again').onclick=()=>custom?custom.again():quiz(id);$('#home').onclick=closeSheet;
   };
@@ -775,17 +968,17 @@ function letterQuiz(){
 /* order games: tap steps from first to last */
 function orderSteps(title,steps,rid,intro,doneHtml,again){
   openSheet(title);
-  let next=0; const order=shuffle(steps.map((t,i)=>({t,i})));
+  let next=0,miss=0; const order=shuffle(steps.map((t,i)=>({t,i})));
   say(title,intro);
   const b=body(`<p class="hint">${intro}</p>${readBtn()}
     <div class="steps">${order.map(s=>`<button class="step" data-i="${s.i}"><span class="n"></span><span>${esc(s.t)}</span></button>`).join('')}</div><div id="fb"></div>`);
   b.querySelectorAll('.step').forEach(btn=>btn.onclick=()=>{
     const i=+btn.dataset.i;
-    if(i===next){btn.classList.add('ok');btn.disabled=true;btn.querySelector('.n').textContent=++next;sfx('right');say('Step '+next+'. '+steps[i]);
+    if(i===next){btn.classList.add('ok');btn.disabled=true;btn.querySelector('.n').textContent=++next;sfx('right');burst(btn);say('Step '+next+'. '+steps[i]);
       if(next===steps.length){const msg=reward(rid,10,5);setTimeout(()=>say(doneHtml.replace(/<[^>]+>/g,'')),1400);
-        $('#fb').innerHTML=`<p class="fb">${doneHtml} ${msg}</p><div class="row" style="margin-top:10px"><button class="btn" id="again">Play again</button><button class="btn alt" id="home">Back to town</button></div>`;
+        $('#fb').innerHTML=`${starsHtml(miss===0?3:miss<=2?2:1)}<p class="fb">${doneHtml} ${msg}</p><div class="row" style="margin-top:10px"><button class="btn" id="again">Play again</button><button class="btn alt" id="home">Back to town</button></div>`;
         $('#again').onclick=again;$('#home').onclick=closeSheet;$('#home').focus()}}
-    else{btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');sfx('wrong');toast('Not yet. Think about step '+(next+1)+'.')}
+    else{miss++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');sfx('wrong');toast('Not yet. Think about step '+(next+1)+'.')}
   });
   if($('#ra'))$('#ra').onclick=()=>say(intro,'The steps are: '+order.map(o=>o.t).join('. '));
 }
@@ -809,7 +1002,7 @@ function duaCard(d,isToday){
   say((isToday?'The dua of the day is for: ':'The dua for: ')+d.n,'It means: '+d.m,'We say it '+d.when+'. Ask a parent or teacher to teach you how to say it.');
 }
 function duaList(){
-  menu('All duas',DUAS.map(d=>[d.n+(d===todayDua()?' (today)':''),`We say it ${d.when}.`,()=>duaCard(d,false)]));
+  menu('All duas',DUAS.map(d=>[d.n+(d===todayDua()?' (today)':''),`We say it ${d.when}.`,()=>duaCard(d,false),'dua',['dua:'+d.id]]));
 }
 function duaQuiz(){
   const items=shuffle(DUAS).slice(0,5).map(d=>({q:`Which dua do we say ${d.when}?`,o:[d.ar,...shuffle(DUAS.filter(x=>x!==d)).slice(0,2).map(x=>x.ar)],a:d.ar,e:`${d.t}: “${d.m}”`,long:true}));
@@ -834,10 +1027,10 @@ function matchGame(){
     moves++;$('#mv').textContent=moves;
     const [a,z]=open;
     if(cards[a].p===cards[z].p){
-      sfx('right');cards[a].done=cards[z].done=true;[a,z].forEach(k=>{el(k).classList.add('done');el(k).disabled=true});open=[];found++;$('#pf').textContent=found;
+      sfx('right');cards[a].done=cards[z].done=true;[a,z].forEach(k=>{el(k).classList.add('done');el(k).disabled=true;burst(el(k))});open=[];found++;$('#pf').textContent=found;
       if(found===N){const msg=reward('match',8,3);
         say(`Masha Allah, you found them all in ${moves} turns!`);
-        $('#fb').innerHTML=`<p class="fb"><b>Masha’Allah, you found them all in ${moves} turns!</b> ${msg}</p><div class="row" style="margin-top:10px"><button class="btn" id="again">Play again</button><button class="btn alt" id="home">Back to town</button></div>`;
+        $('#fb').innerHTML=`${starsHtml(moves<=10?3:moves<=14?2:1)}<p class="fb"><b>Masha’Allah, you found them all in ${moves} turns!</b> ${msg}</p><div class="row" style="margin-top:10px"><button class="btn" id="again">Play again</button><button class="btn alt" id="home">Back to town</button></div>`;
         $('#again').onclick=matchGame;$('#home').onclick=closeSheet;$('#home').focus()}
     }else{lock=true;setTimeout(()=>{if(gen!==sheetGen)return;sfx('wrong');show(a,false);show(z,false);open=[];lock=false},900)}
   });
@@ -848,7 +1041,7 @@ function harvest(){
   openSheet('Date harvest');
   const P=[];for(const cx of [62,138])for(const [dx,dy] of [[-20,-8],[0,-12],[20,-8],[-20,14],[0,10],[20,14],[-10,34],[10,34]])P.push([cx+dx,118+dy]);
   const ripeN=6+Math.floor(Math.random()*4), ripe=new Set(shuffle(P.map((_,i)=>i)).slice(0,ripeN)), D=GFX();
-  let got=0;
+  let got=0,miss=0;
   const fronds=[[28,92],[36,52],[66,24],[100,14],[134,24],[164,52],[172,92]];
   const b=body(`<p class="hint">Tap only the ripe brown dates. Leave the green ones on the tree to grow.</p>
     <div class="prog"><span>Picked <b id="got">0</b> of ${ripeN} ripe dates</span></div>
@@ -862,11 +1055,11 @@ function harvest(){
     </svg><div id="fb"></div>`);
   const tapDate=g=>{
     const i=+g.dataset.i; if(g.classList.contains('fall'))return;
-    if(!ripe.has(i)){g.classList.remove('shake');void g.getBBox();g.classList.add('shake');sfx('wrong');toast('That one is still green. Let it ripen.');return}
-    sfx('pick');g.classList.add('fall');g.removeAttribute('tabindex');setTimeout(()=>g.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:500);
+    if(!ripe.has(i)){miss++;g.classList.remove('shake');void g.getBBox();g.classList.add('shake');sfx('wrong');toast('That one is still green. Let it ripen.');return}
+    sfx('pick');burst(g);g.classList.add('fall');g.removeAttribute('tabindex');setTimeout(()=>g.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:500);
     got++;$('#got').textContent=got;
     if(got===ripeN){const msg=reward('harvest',6,2);say(`Masha Allah, you picked ${ripeN} dates! Sharing food with family and neighbours is a good deed.`);
-      $('#fb').innerHTML=`<p class="fb"><b>Masha’Allah, you picked ${ripeN} dates!</b> Sharing food with family and neighbours is a good deed. ${msg}</p><div class="row" style="margin-top:10px"><button class="btn" id="again">Pick again</button><button class="btn alt" id="home">Back to town</button></div>`;
+      $('#fb').innerHTML=`${starsHtml(miss===0?3:miss<=2?2:1)}<p class="fb"><b>Masha’Allah, you picked ${ripeN} dates!</b> Sharing food with family and neighbours is a good deed. ${msg}</p><div class="row" style="margin-top:10px"><button class="btn" id="again">Pick again</button><button class="btn alt" id="home">Back to town</button></div>`;
       $('#again').onclick=harvest;$('#home').onclick=closeSheet;$('#home').focus()}
   };
   say(`Date harvest. Pick the ${ripeN} ripe brown dates. Leave the green ones on the tree to grow.`);
@@ -1008,7 +1201,7 @@ const PASS=0.75;
 /* recitation with microphone or a listener */
 function reciteMenu(){
   menu('Recite with a listener',SURAHS.map(s=>{const n=(S.rec&&S.rec[s.id])||0;
-    return [`${s.n} (${s.a.length} ayat)`,(n?`Recited ${n} time${n>1?'s':''}. `:'')+s.m,()=>recite(s.id)]}));
+    return [`${s.n} (${s.a.length} ayat)`,(n?`Recited ${n} time${n>1?'s':''}. `:'')+s.m,()=>recite(s.id),'mic',['rec:'+s.id]]}));
   $('#sh-b').insertAdjacentHTML('afterbegin','<p class="note" style="margin-bottom:12px">The microphone check compares the words you say. It cannot judge tajweed, so a parent or teacher can also listen and confirm. Tajweed is best learned from a real teacher.</p>');
 }
 function recite(sid){
@@ -1043,7 +1236,7 @@ function recite(sid){
 }
 /* say it from memory */
 function memMenu(){
-  menu('Say it from memory',SURAHS.map(s=>[s.n,`${s.a.length} ayat. The text stays hidden until you try.`,()=>memCheck(s.id)]));
+  menu('Say it from memory',SURAHS.map(s=>[s.n,`${s.a.length} ayat. The text stays hidden until you try.`,()=>memCheck(s.id),'memory',['mem:'+s.id]]));
 }
 function memCheck(sid){
   const sr=SURAHS.find(x=>x.id===sid);let i=0;
@@ -1128,7 +1321,7 @@ function hifzQuiz(ids,label){
   quiz('hifz',{id:'hifz:'+ids.join(','),again:()=>hifzQuiz(ids,label),title:'Hifz: '+label,items:hifzItems(ids,5)});
 }
 function hifzMenu(){
-  menu('Hifz quiz',[...SURAHS.map(s=>[s.n,`${s.a.length} ayat. Which ayah comes next, and missing words.`,()=>hifzQuiz([s.id],s.n)]),['Mixed review','Questions from all six surahs',()=>hifzQuiz(SURAHS.map(s=>s.id),'Mixed review')]]);
+  menu('Hifz quiz',[...SURAHS.map(s=>[s.n,`${s.a.length} ayat. Which ayah comes next, and missing words.`,()=>hifzQuiz([s.id],s.n),'puzzle',['q:hifz:'+s.id]]),['Mixed review','Questions from all six surahs',()=>hifzQuiz(SURAHS.map(s=>s.id),'Mixed review'),'puzzle',['q:hifz:'+SURAHS.map(s=>s.id).join(',')]]]);
 }
 function market(){
   openSheet('Sadaqah Market');
@@ -1201,7 +1394,7 @@ function pick(k,v){
 function buy(k){
   const v=trial[k],item=itemOf(k,v);if(!item)return;
   if(S.coins<item.cost){toast('You need '+(item.cost-S.coins)+' more coins. Try a quiz or Daily deeds.');return}
-  sfx('coin');S.coins-=item.cost;S.owned.push(OWN[k][0]+':'+v);S[k]=v;delete trial[k];save();renderTop();renderWardrobe();toast(item.n+' unlocked!');
+  sfx('buy');S.coins-=item.cost;S.owned.push(OWN[k][0]+':'+v);S[k]=v;delete trial[k];save();renderTop();renderWardrobe();toast(item.n+' unlocked!');
 }
 function tryBar(){
   const ks=Object.keys(trial);
@@ -1221,8 +1414,10 @@ function renderDeeds(){
 }
 function toggleDeed(id){
   const t=S.deeds.t,i=t.indexOf(id);
+  const c0=S.coins;
   if(i<0){t.push(id);S.coins+=3}else{t.splice(i,1);S.coins=Math.max(0,S.coins-3)}
-  dayLog().d=t.slice();sfx(i<0?'coin':'tap');save();renderTop();renderDeeds();
+  dayLog().d=t.slice();save();renderDeeds();
+  if(i<0)flyReward(3,0,c0,S.stars);else{sfx('tap');renderTop()}
 }
 
 /* ---------- parent view (read only) ---------- */
@@ -1252,7 +1447,7 @@ function streak(){
   return n;
 }
 function renderParents(){
-  const week=lastDays(7), lvl=Math.min(Math.floor(S.stars/10),LEVELS.length-1);
+  const week=lastDays(7), lvl=lvlOf(S.stars);
   const active=week.filter(w=>busy(S.hist[w.k])).length;
   const fmt=d=>d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
   const [sy,sm,sd]=S.since.split('-').map(Number), since=new Date(sy,sm-1,sd);
@@ -1300,6 +1495,8 @@ function render(){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('.tabs button');if(t){tab=t.dataset.tab;sfx('tap');stopAudio();render();return}
+  if(e.target.id==='lvl-ok'||e.target.id==='lvl'){hideLevel();return}
+  const sv=e.target.closest('#view .scene svg');if(sv)tapRing(sv,e);
   const b=e.target.closest('.bld');if(b&&tab==='town'){goPlace(b.dataset.b);return}
   const z=e.target.closest('#view [data-z]');if(z){if(z.dataset.z!==zone)goPlace('gate');return}
   const sn=e.target.closest('#view [data-snd]');if(sn){S.sound=sn.dataset.snd;save();renderTown();sfx('right');say('The narrator is on. I will read the questions to you.');return}
@@ -1312,7 +1509,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sh-x'||e.target.id==='ov')closeSheet();
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!$('#ov').hidden)closeSheet();
+  if(e.key==='Escape'){if(!$('#lvl').hidden)hideLevel();else if(!$('#ov').hidden)closeSheet()}
   const b=e.target.closest&&e.target.closest('.bld');
   if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goPlace(b.dataset.b)}
 });
@@ -1330,9 +1527,23 @@ function installCard(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='town'&&$('#ov').hidden)renderTown()});
 window.addEventListener('appinstalled',()=>{installEvt=null;toast('Madinati is on your home screen.');if(tab==='town')renderTown()});
 document.addEventListener('click',e=>{if(e.target.id==='inst'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;if(tab==='town')renderTown()})}});
+/* "A new version is ready": shown when a new service worker takes over, or when the app comes back
+   to the screen and the page on the server has a different VERSION (checked at most every 15 minutes). */
+const showUpdate=()=>{$('#upd').hidden=false};
+$('#upd-go').onclick=()=>location.reload();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const had=!!navigator.serviceWorker.controller;
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='activated'&&had)showUpdate()})});
+  }).catch(()=>{}));
 }
+let lastCheck=Date.now();
+async function checkVersion(force){
+  if(!/^https?:$/.test(location.protocol)||!navigator.onLine||(!force&&Date.now()-lastCheck<15*60e3))return;
+  lastCheck=Date.now();
+  try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const VERSION='([^']+)'/);if(m&&m[1]!==VERSION)showUpdate()}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 renderTop();render();
 $('#ver').textContent='Version '+VERSION+'.';
 </script>
