@@ -4,6 +4,8 @@ A list of ideas to review. Pick the items you want, cross out the ones you don't
 
 **Built so far (first batch, version 2026-12-27.1):** G1, G6, V1, V2, V3, V4, X1, U1, U2, U3, I1 and F1. They are marked **Done** below.
 
+**Second batch (version 2026-12-28.1): Phaser world and rooms.** The town map is now drawn with Phaser. The avatar walks along the roads, and faceless townsfolk, clouds and birds move. Every building has a room to walk into, so it is no longer only a menu. Each room has things to tap that start its activities, toys that react, and a floor to walk on. This covers G4 (townsfolk) and G5 (an inside view for each place), and goes further than G5. It also replaces "Everything stays in the single `index.html`" below: Phaser (about 1.1 MB, MIT licence) is kept in `vendor/` and saved for offline play.
+
 **How to read it**
 - **Effort:** S is a few hours, M is about a day, L is several days.
 - **Priority:** P1 is the most value for the effort, P2 is worth doing, P3 is nice to have.
@@ -20,8 +22,8 @@ Everything stays in the single `index.html`, works offline, works on Safari 15 (
 | G1 | **Done.** **Walking animation.** The avatar's robe sways and the body bobs while walking. The avatar turns to face the way it is going. | The avatar now slides across the map like a picture. Walking makes the town feel alive. | S | P1 |
 | G2 | **The town grows with progress.** Each level (Seed to Garden) adds something to the map: flowers, then trees, lanterns, a fountain. Each well built at the Sadaqah Market appears beside the river. | The child can see their learning in the world. Stars become something they look at every day. | M | P1 |
 | G3 | **Time of day from the device clock.** Dawn, day, sunset and night skies. At night there are stars and a crescent moon, lamps glow and windows light up. | Cheap to do with the existing colour variables, and it makes each visit look a bit different. | M | P2 |
-| G4 | **Townsfolk.** A few faceless, modestly dressed people walk the paths, feed birds or sit in the park. They follow the same face setting as the avatar. **Rule:** faces stay off by default, and the clothing rules apply to everyone. | A town with no one in it feels empty. | M | P2 |
-| G5 | **Picture headers for each place.** When a sheet opens, a small inside view is shown above the menu: prayer rows in the Masjid, shelves in the Library, the fountain taps at the Wudu Fountain. | Gives each place its own feel and makes the menus easier to tell apart. | M | P2 |
+| G4 | **Done** (second batch). **Townsfolk.** A few faceless, modestly dressed people walk the paths, feed birds or sit in the park. They follow the same face setting as the avatar. **Rule:** faces stay off by default, and the clothing rules apply to everyone. | A town with no one in it feels empty. | M | P2 |
+| G5 | **Done another way** (second batch: a room for each place). **Picture headers for each place.** When a sheet opens, a small inside view is shown above the menu: prayer rows in the Masjid, shelves in the Library, the fountain taps at the Wudu Fountain. | Gives each place its own feel and makes the menus easier to tell apart. | M | P2 |
 | G6 | **Done.** **Icons on activity buttons.** Every menu item gets a small drawn icon, such as beads for dzikir or a book for Qur'an questions. | Helps younger children who read slowly. | S | P1 |
 | G7 | **Avatar idle motion.** Gentle breathing, and the khimar or ghutra moves slightly in the wind. The Wardrobe preview turns slowly. | Small touch, big feel. | S | P3 |
 | G8 | **One joined map.** The two districts become one wide map that the child scrolls or drags, with the river and bridge in the middle. The district buttons stay as shortcuts. | A bigger world without a loading jump. It also makes room for new places later. | L | P3 |
