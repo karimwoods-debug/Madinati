@@ -298,7 +298,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-12-28.1';
+const VERSION='2026-12-28.2';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -427,7 +427,7 @@ const ZONES={
 /* ---------- state ---------- */
 const KEY='madinati-v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-let S=Object.assign({name:'',gender:'girl',skin:1,garment:'forest',head:'navy',hat:'kufi',hand:'none',back:'none',badge:'none',shoe:'black',sstyle:'shoes',trim:'none',hlen:'regular',vest:'none',pattern:'none',gloves:'none',veil:'none',rec:{},coins:10,stars:0,owned:[],done:{},deeds:{d:'',t:[]},given:0,gfx:'detailed',zone:'old',hist:{},best:{},mem:{},since:'',sound:'off',face:'none'},load());
+let S=Object.assign({name:'',gender:'girl',skin:1,garment:'forest',head:'navy',hat:'kufi',hand:'none',back:'none',badge:'none',shoe:'black',sstyle:'shoes',trim:'none',hlen:'regular',vest:'none',pattern:'none',gloves:'none',veil:'none',rec:{},coins:10,stars:0,owned:[],done:{},deeds:{d:'',t:[]},given:0,gfx:'detailed',zone:'old',hist:{},best:{},mem:{},since:'',sound:'off',face:'none',voice:''},load());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(S.acc){if(S.acc==='quran')S.hand='quran';if(S.acc==='bag'||S.acc==='mat')S.back=S.acc;delete S.acc}
 S.owned=S.owned.map(k=>k.replace(/^acc:quran$/,'hand:quran').replace(/^acc:(bag|mat)$/,'back:$1'));
@@ -691,12 +691,57 @@ function speakable(t){
     .replace(/[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]+/g,' ')
     .replace(/[“”]/g,'').replace(/\s+([,.!?])/g,'$1').replace(/\s+/g,' ').trim();
 }
-let VOICE=null;
-function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));VOICE=v.find(x=>x.lang===navigator.language)||v.find(x=>/en-GB/i.test(x.lang))||v[0]||null}
+/* the narrator's voice: the most natural English voice on this device, and a girl's voice where there is one.
+   Every device has different voices, so they are ranked by name. Microsoft's natural voices Ana and Maisie
+   (Microsoft Edge) sound like young girls. Natural women's voices come next, spoken a little higher.
+   Joke voices (Bubbles, Zarvox and so on) are never used. Parents can choose another voice on the Sound card (S.voice). */
+const V_CHILD=/\b(Ana|Maisie)\b/i;
+const V_WOMAN=/\b(female|woman|Aria|Jenny|Sonia|Libby|Natasha|Clara|Emma|Michelle|Molly|Samantha|Karen|Moira|Tessa|Serena|Fiona|Victoria|Allison|Ava|Susan|Zira|Hazel|Kate|Catherine|Zoe|Nicky|Martha|Stephanie|Kathy|Vicki|Joelle|Kiri)\b/i;
+const V_MAN=/\b(male|man|Daniel|Alex|Fred|David|Mark|George|Guy|Ryan|Thomas|Oliver|Arthur|Rishi|Aaron|Gordon|Lee|Christopher|Eric|Roger|Ralph|Albert|Junior|Reed|Rocko|Grandpa|Eddy|Brian|Andrew|Brandon|Steffan|William|Tom|Evan|Nathan)\b/i;
+const V_JOKE=/\b(Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Hysterical|Deranged)\b/i;
+const V_ROBOT=/\b(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|eSpeak)\b/i;
+function voiceScore(v){
+  if(!/^en/i.test(v.lang)||V_JOKE.test(v.name))return -1e3;
+  let n=0;const m=v.name;
+  if(V_CHILD.test(m))n+=100;else if(V_WOMAN.test(m))n+=40;else if(V_MAN.test(m))n-=60;
+  if(/Natural|Neural|Online|Enhanced|Premium|Siri/i.test(m))n+=30;
+  if(/Google/i.test(m))n+=15;
+  if(V_ROBOT.test(m))n-=30;
+  if(v.lang.replace('_','-')===navigator.language)n+=5;else if(/en[-_](GB|US)/i.test(v.lang))n+=2;
+  return n;
+}
+const rankVoices=list=>list.filter(v=>voiceScore(v)>-1e3).sort((a,b)=>voiceScore(b)-voiceScore(a)).filter((v,i,a)=>a.findIndex(x=>x.name===v.name)===i);
+/* how a voice reads: young voices at their own pitch, others a little higher and slower, like a storyteller for children */
+const voiceTune=v=>!v?{p:1.12,r:.95}:V_CHILD.test(v.name)?{p:1,r:.95}:V_MAN.test(v.name)?{p:1,r:.95}:{p:1.12,r:.95};
+const voiceName=v=>v.name.replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*Online\s*\(Natural\)/i,'').replace(/\s*[-–]\s*English.*$/i,'').replace(/\s*\(.*\)\s*$/,'').trim().slice(0,22)||v.name;
+let VOICE=null,VOICES=[];
+function pickVoice(){
+  VOICES=rankVoices(speechSynthesis.getVoices());
+  VOICE=(S.voice&&VOICES.find(v=>v.name===S.voice))||VOICES[0]||null;
+  const row=$('#vrow');if(row)row.outerHTML=voiceRow();
+}
 if('speechSynthesis' in window){try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 function say(...parts){
   if(!narrOn())return;const t=speakable(parts.filter(Boolean).join('. '));if(!t)return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOICE)u.voice=VOICE;u.lang=VOICE?VOICE.lang:'en-GB';u.rate=.95;u.pitch=1.05;say.last=t;speechSynthesis.speak(u)}catch(e){}
+  say.last=t;speakWith(t,VOICE,true);
+}
+function speakWith(t,v,retry){
+  try{
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),k=voiceTune(v);
+    if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=k.r;u.pitch=k.p;
+    /* an online voice fails without the internet: then read it again with the best voice on the device */
+    u.onerror=e=>{if(!retry||!v||v.localService||e.error==='interrupted'||e.error==='canceled')return;const l=VOICES.find(x=>x.localService);if(l&&l!==v)speakWith(t,l,false)};
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* the voice choice on the Sound card, shown while the narrator is on */
+function voiceRow(){
+  if(S.sound!=='all'||!VOICES.length)return '<div id="vrow"></div>';
+  const top=VOICES.slice(0,4),cur=S.voice&&VOICES.some(v=>v.name===S.voice)?S.voice:'';
+  if(cur&&!top.some(v=>v.name===cur))top.push(VOICES.find(v=>v.name===cur));
+  return `<div id="vrow"><p class="hint" style="margin-bottom:6px"><b>Narrator voice</b> (from this device)</p>
+    <div class="seg" role="group" aria-label="Narrator voice"><button data-voice="" aria-pressed="${!cur}">Automatic</button>${top.map(v=>`<button data-voice="${esc(v.name)}" aria-pressed="${cur===v.name}">${esc(voiceName(v))}</button>`).join('')}</div>
+    <p class="hint">Each phone and computer has its own voices. Microsoft Edge on a computer has natural girls’ voices (Ana and Maisie). On Android you can add better voices under Settings, Text-to-speech.</p></div>`;
 }
 const SPK='<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-4v12l-4-4H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
 const readBtn=()=>narrOn()?`<button class="btn alt ra" id="ra" aria-label="Read aloud">${SPK} Read aloud</button>`:'';
@@ -873,7 +918,7 @@ function renderTown(fade){
   ${installCard()}
   <div class="card"><h3>Sound</h3>
     <div class="seg" role="group" aria-label="Sound">${[['off','Off'],['fx','Effects'],['all','Effects and narrator']].map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S.sound===k}">${n}</button>`).join('')}</div>
-    <p class="hint">Off by default. Effects are short taps and chimes, never music. The narrator reads questions and instructions in English. It never reads Arabic, so learn the Qur’an and duas from a real teacher.</p></div>`;
+    <p class="hint">Off by default. Effects are short taps and chimes, never music. The narrator reads questions and instructions in English. It never reads Arabic, so learn the Qur’an and duas from a real teacher.</p>${voiceRow()}</div>`;
   if(W)worldMount();else markPlaces();
 }
 /* a gold dot beside each place that still pays a reward today, or a green tick when it is all done */
@@ -2085,6 +2130,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='rm-menu'){openPlace(room);return}
   const z=e.target.closest('#view [data-z]');if(z){if(z.dataset.z!==zone)goPlace('gate');return}
   const sn=e.target.closest('#view [data-snd]');if(sn){S.sound=sn.dataset.snd;save();renderTown();sfx('right');say('The narrator is on. I will read the questions to you.');return}
+  const vc=e.target.closest('#view [data-voice]');if(vc){S.voice=vc.dataset.voice;save();pickVoice();say('Hello! This is how I will read the questions to you.');return}
   const gx=e.target.closest('#view [data-gfx]');if(gx){S.gfx=gx.dataset.gfx;save();renderTown();return}
   const bu=e.target.closest('#view [data-buy]');if(bu){buy(bu.dataset.buy);return}
   const rm=e.target.closest('#view [data-rm]');if(rm){delete trial[rm.dataset.rm];renderWardrobe();return}
