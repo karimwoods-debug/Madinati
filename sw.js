@@ -1,11 +1,11 @@
 /* Madinati service worker: lets the game open and play offline.
    - The page itself is fetched from the network first, so a new version arrives as soon as the
      device is online, and the saved copy is used only when offline.
-   - Icons, the manifest and Google Fonts are served from the cache first.
+   - Phaser (vendor/phaser.min.js), icons, the manifest and Google Fonts are served from the cache first.
    - Nothing is tracked or sent anywhere. Progress stays in localStorage.
    Change CACHE when this file or the list of app files changes. */
-const CACHE = 'madinati-2026-12-27.1';
-const APP = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'madinati-2026-12-28.1';
+const APP = ['./', './index.html', './vendor/phaser.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));

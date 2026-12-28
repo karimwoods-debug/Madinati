@@ -19,12 +19,16 @@ const FAKE=`(()=>{
   const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:400,height:800}})).newPage();
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   // serve over http (like github.io) so file-specific messages do not apply
-  const html=require('fs').readFileSync(process.argv[2]);
-  const srv=require('http').createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)});
+  const fs=require('fs'),dir=require('path').dirname(process.argv[2]),html=fs.readFileSync(process.argv[2]);
+  const srv=require('http').createServer((q,r)=>{
+    if(q.url.startsWith('/vendor/')){r.writeHead(200,{'content-type':'text/javascript'});r.end(fs.readFileSync(dir+q.url));return}
+    r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)});
   await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
   await p.addInitScript(FAKE);await p.goto('http://127.0.0.1:'+srv.address().port+'/');
   const log=(k,v)=>console.log(k.padEnd(40),v);
-  const open=async()=>{await p.click('.bld[data-b="madrasa"]');await p.waitForSelector('.act');await p.click('.act:nth-child(1)');await p.waitForSelector('.act');await p.click('.act:nth-child(2)');await p.waitForSelector('#mic')};
+  // walk into the Madrasa (drawn with Phaser) once, then use its menu
+  const open=async()=>{if(!await p.evaluate(()=>room)){await p.waitForSelector('.hits .bld',{timeout:15000});await p.click('.bld[data-b="madrasa"]');await p.waitForSelector('#rm-menu',{timeout:15000})}
+    await p.click('#rm-menu');await p.waitForSelector('.act');await p.click('.act:nth-child(1)');await p.waitForSelector('.act');await p.click('.act:nth-child(2)');await p.waitForSelector('#mic')};
   // The first surah in the menu is Al-Fatihah, ayah 1: بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
   // 1) Android style: an empty session, then partial words, then the rest, then silence
   await open();

@@ -25,8 +25,11 @@ let bumped=false;
   if(!await p.evaluate(()=>!!navigator.serviceWorker.controller)){await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:10000})}
   log('service worker controls the page',await p.evaluate(()=>!!navigator.serviceWorker.controller));
   await ctx.setOffline(true);await p.reload();
+  await p.waitForSelector('.hits .bld[data-b="masjid"]',{timeout:15000}).catch(()=>{});
   log('opens offline',!!(await p.$('.bld[data-b="masjid"]')));
-  await p.click('.bld[data-b="library"]');await p.waitForSelector('.ch');log('quiz works offline',true);await p.click('#sh-x');
+  log('Phaser world works offline',await p.evaluate(()=>WORLD.on&&!!document.querySelector('.stage canvas')));
+  await p.click('.bld[data-b="library"]');await p.waitForSelector('#rm-menu',{timeout:15000});await p.click('#rm-menu');
+  await p.click('.act:nth-child(1)');await p.waitForSelector('.ch');log('quiz works offline',true);await p.click('#sh-x');
   await ctx.setOffline(false);
   // a newer page on the server shows the "new version" bar, and Update loads it
   log('no update bar while current',await p.$eval('#upd',e=>e.hidden));

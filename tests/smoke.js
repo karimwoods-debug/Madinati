@@ -7,10 +7,17 @@ const {chromium}=require('playwright');
   const log=(k,v)=>console.log(k.padEnd(34),v);
   // the level-up card shows after a sheet closes; close it before the next tap, and count it
   let levelUps=0;const click=async(s,o)=>{if(await p.$('#lvl:not([hidden])')){levelUps++;await p.click('#lvl-ok')}return p.click(s,o)};
-  log('reward dots on the map',await p.$$eval('.marks .mark:not(.done)',a=>a.length));
+  // the map and the rooms are drawn with Phaser; buttons over the canvas (.hits) make them usable without it
+  const inRoom=()=>p.evaluate(()=>room);
+  const toTown=async()=>{if(await p.$('#rm-out')){await click('#rm-out');await p.waitForSelector('.hits .bld',{timeout:15000})}};
+  const enter=async b=>{if(await inRoom()===b)return;await toTown();await click(`.bld[data-b="${b}"]`);await p.waitForSelector('#rm-menu',{timeout:15000});await p.waitForSelector('.hits .prop')};
+  const visit=async b=>{await enter(b);await click('#rm-menu');await p.waitForSelector('#ov:not([hidden]) .act')};
+  await p.waitForSelector('.hits .bld',{timeout:15000});
+  log('Phaser world is on',await p.evaluate(()=>WORLD.on&&!!document.querySelector('.stage canvas')));
+  log('reward dots on the map',await p.$$eval('.hits .bld[aria-label$="Reward waiting"]',a=>a.length));
   log('overlay hidden at load',await p.$eval('#ov',e=>getComputedStyle(e).display==='none'));
   // open masjid
-  await click('.bld[data-b="masjid"]');await p.waitForSelector('#ov:not([hidden])');
+  await visit('masjid');
   log('masjid menu items',await p.$$eval('.act',a=>a.length));
   // dzikir check quiz: answer all
   await click('.act:nth-child(4)');
@@ -19,18 +26,31 @@ const {chromium}=require('playwright');
   log('result stars',await p.$eval('.stars',e=>e.getAttribute('aria-label')));
   await click('#sh-x');
   log('closed',await p.$eval('#ov',e=>getComputedStyle(e).display==='none'));
-  log('every place has a dot or a tick',await p.$$eval('.marks .mark',a=>a.length)===4);
+  log('every place has a dot or a tick',await (async()=>{await toTown();return (await p.$$eval('.hits .bld[aria-label$="Reward waiting"],.hits .bld[aria-label$="Done today"]',a=>a.length))===4})());
   // the back button closes the sheet instead of leaving the game
-  await click('.bld[data-b="library"]');await p.waitForSelector('#ov:not([hidden])');await p.evaluate(()=>history.back());
-  await p.waitForSelector('#ov',{state:'hidden'});log('back button closes the sheet',p.url().startsWith('file:'));
-  log('menu icons and badges',await (async()=>{await click('.bld[data-b="masjid"]');await p.waitForSelector('.act');const r=await p.$$eval('.act',a=>a.map(x=>!!x.querySelector('.ico svg')+'/'+!!x.querySelector('.pay')).join(' '));await click('#sh-x');return r})());
+  await visit('library');await p.evaluate(()=>history.back());
+  await p.waitForSelector('#ov',{state:'hidden'});log('back button closes the sheet',p.url().startsWith('file:')&&await inRoom()==='library');
+  await p.evaluate(()=>history.back());await p.waitForSelector('.hits .bld',{timeout:15000});
+  log('back button leaves the room',p.url().startsWith('file:')&&await inRoom()===null);
+  // inside a room: activities are things to tap, toys react, the floor can be walked on
+  await enter('masjid');
+  log('masjid room activities',await p.$$eval('.hits .prop',a=>a.map(x=>x.dataset.a).join(',')));
+  const toys=await p.evaluate(()=>ROOMS.masjid.props.filter(q=>q.toy).length);log('masjid room toys',toys);
+  await p.evaluate(()=>{const s=WORLD.props.lamp;s.emit('pointerdown')});await p.waitForTimeout(300);
+  const box=await p.$eval('.stage canvas',e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}});
+  const me0=await p.evaluate(()=>WORLD.me.x);await p.mouse.click(box.x+box.w*.8,box.y+box.h*.9);await p.waitForTimeout(1500);
+  log('tap the floor to walk',await p.evaluate(()=>Math.round(WORLD.me.x))>me0+40);
+  await click('.prop[data-a="2"]');await p.waitForSelector('#ov:not([hidden]) #tap',{timeout:15000});
+  log('tasbih in the room opens dzikir',true);await click('#sh-x');
+  await p.keyboard.press('Escape');await p.waitForSelector('.hits .bld',{timeout:15000});log('Escape leaves the room',await inRoom()===null);
+  log('menu icons and badges',await (async()=>{await visit('masjid');const r=await p.$$eval('.act',a=>a.map(x=>!!x.querySelector('.ico svg')+'/'+!!x.querySelector('.pay')).join(' '));await click('#sh-x');return r})());
   // dzikir counter: tap through first step quickly with delays
-  await click('.bld[data-b="masjid"]');await p.waitForSelector('.act');await click('.act:nth-child(3)');
+  await visit('masjid');await click('.act:nth-child(3)');
   await p.waitForSelector('#tap');await click('#tap');await p.waitForTimeout(400);await click('#tap');
   log('dzikir count after 2 taps',await p.textContent('#tap'));
   await click('#sh-x');
   // madrasa -> recite -> mic unsupported falls back
-  await click('.bld[data-b="madrasa"]');await p.waitForSelector('.act');
+  await visit('madrasa');
   log('madrasa menu items',await p.$$eval('.act',a=>a.length));
   await click('.act:nth-child(1)');await p.waitForSelector('.act');await click('.act:nth-child(2)');
   await p.waitForSelector('#mic');await click('#mic');await p.waitForTimeout(600);
@@ -39,39 +59,39 @@ const {chromium}=require('playwright');
   log('listener confirm enabled',await p.$eval('#ok',e=>!e.disabled));
   await click('#sh-x');
   // memory check
-  await click('.bld[data-b="madrasa"]');await p.waitForSelector('.act');await click('.act:nth-child(2)');await p.waitForSelector('.act');await click('.act:nth-child(2)');
+  await visit('madrasa');await click('.act:nth-child(2)');await p.waitForSelector('.act');await click('.act:nth-child(2)');
   await p.waitForSelector('#rev');await click('#rev');await click('#lk');
   log('memory next enabled',await p.$eval('#ok',e=>!e.disabled));
   await click('#sh-x');
   // hifz quiz
-  await click('.bld[data-b="madrasa"]');await p.waitForSelector('.act');await click('.act:nth-child(3)');await p.waitForSelector('.act');await click('.act:nth-child(1)');
+  await visit('madrasa');await click('.act:nth-child(3)');await p.waitForSelector('.act');await click('.act:nth-child(1)');
   await p.waitForSelector('.ch');log('hifz question',(await p.textContent('.q')));
   await click('#sh-x');
   // riverside quarter: walk through the gate
-  await click('.bld[data-b="gate"]');await p.waitForSelector('.bld[data-b="home"]');
+  await toTown();await click('.bld[data-b="gate"]');await p.waitForSelector('.bld[data-b="home"]',{timeout:15000});
   log('riverside places',await p.$$eval('.bld',a=>a.map(x=>x.dataset.b).join(',')));
   // home: dua of the day, practise with the listener checkboxes
-  await click('.bld[data-b="home"]');await p.waitForSelector('.act');await click('.act:nth-child(1)');
+  await visit('home');await click('.act:nth-child(1)');
   await p.waitForSelector('#pr');log('dua of the day',(await p.textContent('.q')));await click('#pr');
   await p.waitForSelector('[data-ck]');for(const c of await p.$$('[data-ck]'))await c.click();await click('#ok');
   log('dua practised',(await p.textContent('#sh-b')).includes('practised'));await click('#sh-x');
   // which dua quiz
-  await click('.bld[data-b="home"]');await p.waitForSelector('.act');await click('.act:nth-child(2)');
+  await visit('home');await click('.act:nth-child(2)');
   for(let i=0;i<5;i++){await p.waitForSelector('.ch');await click('.ch');await click('#nx');}
   log('dua quiz finished',(await p.textContent('#sh-b')).includes('/'));await click('#sh-x');
   // wudu order game: tap the steps in their true order
-  await click('.bld[data-b="wudu"]');await p.waitForSelector('.act');await click('.act:nth-child(1)');
+  await visit('wudu');await click('.act:nth-child(1)');
   await p.waitForSelector('.step');const n=await p.$$eval('.step',a=>a.length);
   for(let i=0;i<n;i++)await click(`.step[data-i="${i}"]`);
   log('coins fly to the counter',await p.$$eval('.fx',a=>a.length>0));
   log('wudu steps done',(await p.textContent('#fb')).includes('complete'));
   log('wudu stars',await p.$eval('.stars',e=>e.getAttribute('aria-label')));await click('#home');
   // pillars order game
-  await click('.bld[data-b="pillars"]');await p.waitForSelector('.act');await click('.act:nth-child(1)');
+  await visit('pillars');await click('.act:nth-child(1)');
   await p.waitForSelector('.step');for(let i=0;i<5;i++)await click(`.step[data-i="${i}"]`);
   log('pillars done',(await p.textContent('#fb')).includes('Masha'));await click('#home');
   // letter match: peek at every card, then click matching pairs
-  await click('.bld[data-b="park"]');await p.waitForSelector('.act');await click('.act:nth-child(1)');
+  await visit('park');await click('.act:nth-child(1)');
   await p.waitForSelector('.mc');
   const L={};for(let i=0;i<12;i+=2){await click(`.mc[data-i="${i}"]`);await click(`.mc[data-i="${i+1}"]`);
     L[i]=await p.$eval(`.mc[data-i="${i}"]`,e=>e.textContent);L[i+1]=await p.$eval(`.mc[data-i="${i+1}"]`,e=>e.textContent);await p.waitForTimeout(1000);}
@@ -81,17 +101,17 @@ const {chromium}=require('playwright');
     if(await p.$eval(`.mc[data-i="${i}"]`,e=>e.disabled))continue;await click(`.mc[data-i="${i}"]`);await click(`.mc[data-i="${j}"]`);await p.waitForTimeout(50);}
   log('letter match done',(await p.textContent('#fb')).includes('found them all'));await click('#home');
   // kind or not quiz
-  await click('.bld[data-b="park"]');await p.waitForSelector('.act');await click('.act:nth-child(2)');
+  await visit('park');await click('.act:nth-child(2)');
   await p.waitForSelector('.ch');log('kind question',(await p.textContent('.q')));await click('#sh-x');
   // date harvest: a green date is refused, then pick every ripe one
-  await click('.bld[data-b="orchard"]');await p.waitForSelector('.act');await click('.act:nth-child(1)');
+  await visit('orchard');await click('.act:nth-child(1)');
   await p.waitForSelector('.dt');
   const green=await p.$('.dt[aria-label="Green date"]');if(green)await green.click();
   log('green date refused',await p.$eval('#got',e=>e.textContent)==='0');
   while(await p.$('.dt[aria-label="Ripe date"]:not(.fall)')){await click('.dt[aria-label="Ripe date"]:not(.fall)');}
   await p.waitForSelector('#fb .fb');log('harvest done',(await p.textContent('#fb')).includes('picked'));await click('#home');
   // sums
-  await click('.bld[data-b="orchard"]');await p.waitForSelector('.act');await click('.act:nth-child(2)');
+  await visit('orchard');await click('.act:nth-child(2)');
   for(let i=0;i<5;i++){await p.waitForSelector('.ch');await click('.ch');await click('#nx');}
   log('sums finished',(await p.textContent('#sh-b')).includes('/'));await click('#sh-x');
   await p.screenshot({path:(process.env.SHOTS||'.')+'/shot-river.png'});
@@ -99,7 +119,7 @@ const {chromium}=require('playwright');
   await click('[data-gfx="simple"]');log('simple graphics',await p.$eval('[data-gfx="simple"]',e=>e.getAttribute('aria-pressed')));
   await p.screenshot({path:(process.env.SHOTS||'.')+'/shot-river-simple.png'});
   await click('[data-gfx="detailed"]');
-  await click('[data-z="old"]');await p.waitForSelector('.bld[data-b="masjid"]');log('back in old town',true);
+  await toTown();await click('[data-z="old"]');await p.waitForSelector('.bld[data-b="masjid"]',{timeout:15000});log('back in old town',true);
   // wardrobe try-on
   await click('[data-tab="wardrobe"]');await click('[data-w="carry"]');
   await click('[data-k="hand"][data-v="lantern"]');
@@ -126,12 +146,12 @@ const {chromium}=require('playwright');
   log('sound off by default',await p.$eval('[data-snd="off"]',e=>e.getAttribute('aria-pressed')));
   await click('[data-snd="all"]');
   log('narrator available',await p.evaluate(()=>'speechSynthesis' in window));
-  await click('.bld[data-b="library"]');await p.waitForSelector('.ch');
+  await visit('library');await click('.act:nth-child(1)');await p.waitForSelector('.ch');
   const q=await p.textContent('.q');log('narrator read the question',(await p.evaluate(()=>say.last||'')).startsWith(q.slice(0,20)));
   log('read aloud button',!!(await p.$('#ra')));
   await click('#sh-x');
-  await click('[data-z="river"]');await p.waitForSelector('.bld[data-b="home"]');
-  await click('.bld[data-b="home"]');await p.waitForSelector('.act');await click('.act:nth-child(1)');await p.waitForSelector('#pr');
+  await toTown();await click('[data-z="river"]');await p.waitForSelector('.bld[data-b="home"]',{timeout:15000});
+  await visit('home');await click('.act:nth-child(1)');await p.waitForSelector('#pr');
   const spoken=await p.evaluate(()=>say.last||'');
   const tr=await p.textContent('.translit');
   log('dua narration has no Arabic',!/[\u0600-\u06FF]/.test(spoken));

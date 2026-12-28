@@ -70,6 +70,15 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
 
 .scene{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--sky2)}
 .scene svg{display:block;width:100%;height:auto}
+.scene.world{position:relative;aspect-ratio:360/456;background:var(--sky2)}
+.stage{position:absolute;top:0;left:0;right:0;bottom:0}
+.stage canvas{display:block;width:100%!important;height:100%!important}
+.hits{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
+.hits button{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;border-radius:14px;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hits button:focus{outline:none}
+.hits button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;background:rgba(14,124,107,.12)}
+.roombar{display:flex;gap:8px}
+.roombar .btn{flex:1;min-height:46px;padding:8px 12px}
 .bld{cursor:pointer}
 .bld:focus,.bld:focus-visible{outline:none}
 .bld:focus-visible .hit{stroke:var(--accent);stroke-width:3;fill:rgba(14,124,107,.12)}
@@ -286,9 +295,10 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
   <button class="btn" id="lvl-ok">Continue</button></div></div>
 <div id="upd" hidden role="status"><span>A new version of Madinati is ready.</span><button class="btn" id="upd-go">Update</button></div>
 
+<script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-12-27.1';
+const VERSION='2026-12-28.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -570,7 +580,7 @@ function showLevel(){
   const l=pendingLevel;pendingLevel=-1;if(l<0)return;
   $('#lvl-n').textContent=l+1;$('#lvl-t').textContent='Level '+(l+1)+': '+LEVELS[l];
   $('#lvl-s').textContent=l>=LEVELS.length-1?'You reached the top level. Keep learning every day.':'Your stars are growing. Keep learning to reach the next level.';
-  const el=$('#lvl');el.hidden=false;pushModal();sfx('level');say('Masha Allah! You reached level '+(l+1)+': '+LEVELS[l]+'.');$('#lvl-ok').focus();
+  const el=$('#lvl');el.hidden=false;if(LAYERS[LAYERS.length-1]==='sheet')LAYERS[LAYERS.length-1]='lvl';else pushModal('lvl');sfx('level');say('Masha Allah! You reached level '+(l+1)+': '+LEVELS[l]+'.');$('#lvl-ok').focus();
   if(calm()||!el.animate)return;
   const cols=['var(--gold)','var(--accent)','var(--good)','#E3919F','#7EC3D8'];
   for(let i=0;i<28;i++){const d=document.createElement('div'),s=7+Math.random()*8;d.className='conf';
@@ -578,12 +588,19 @@ function showLevel(){
     d.animate([{transform:'translateY(0) rotate(45deg)'},{transform:`translateY(${innerHeight+50}px) rotate(${405+Math.random()*360}deg)`}],
       {duration:2300+Math.random()*1500,delay:Math.random()*600,easing:'cubic-bezier(.3,.6,.6,1)',fill:'both'}).onfinish=()=>d.remove()}
 }
-function hideLevel(fromPop){const el=$('#lvl');if(el.hidden)return;el.hidden=true;el.querySelectorAll('.conf').forEach(c=>c.remove());if(window.speechSynthesis)speechSynthesis.cancel();if(fromPop!==true)popModal()}
-/* the Android back button closes the open sheet (or the level-up card) instead of leaving the game */
-let histOpen=false;
-function pushModal(){if(histOpen)return;try{history.pushState({madinati:1},'');histOpen=true}catch(e){}}
-function popModal(){if(!histOpen)return;histOpen=false;try{history.back()}catch(e){}}
-window.addEventListener('popstate',()=>{histOpen=false;if(!$('#lvl').hidden)hideLevel(true);else if(!$('#ov').hidden)closeSheet(true)});
+function hideLevel(fromPop){const el=$('#lvl');if(el.hidden)return;el.hidden=true;el.querySelectorAll('.conf').forEach(c=>c.remove());if(window.speechSynthesis)speechSynthesis.cancel();if(fromPop!==true)popModal('lvl')}
+/* the Android back button closes the top layer (level-up card, sheet, then the room) instead of leaving the game.
+   Each layer adds one history entry. LAYERS lists them; skipPops counts the entries the game removed itself.
+   A layer opened while the game is still going back waits (owed) until that step has finished. */
+const LAYERS=[];let skipPops=0,owed=0;
+const histPush=()=>{try{history.pushState({madinati:1},'')}catch(e){}};
+function pushModal(name='sheet'){if(LAYERS[LAYERS.length-1]===name)return;LAYERS.push(name);if(skipPops>0)owed++;else histPush()}
+function popModal(name='sheet'){if(LAYERS[LAYERS.length-1]!==name)return;LAYERS.pop();if(owed>0){owed--;return}skipPops++;try{history.back()}catch(e){skipPops--}}
+window.addEventListener('popstate',()=>{
+  if(skipPops>0){skipPops--;if(!skipPops)for(;owed>0;owed--)histPush();return}
+  const top=LAYERS.pop();
+  if(top==='lvl'||!$('#lvl').hidden)hideLevel(true);else if(top==='sheet'||!$('#ov').hidden)closeSheet(true);else if(top==='room')exitRoom(true);
+});
 
 /* small icons for the menu buttons (24 by 24, drawn in the accent colour) */
 const IC={
@@ -656,7 +673,16 @@ const SFX={
   open:()=>{hiss(.16,1500,.07);tone(jit(330),520,.12,'sine',.035)},
   close:()=>tone(jit(480),300,.11,'sine',.035),
   buy:()=>{bell(jit(1180,.03),.45,.07);hiss(.06,3200,.12)},
-  level:()=>{bell(784,1.6,.11);hiss(.9,6500,.04,.05)}
+  level:()=>{bell(784,1.6,.11);hiss(.9,6500,.04,.05)},
+  door:()=>{tone(jit(180),120,.12,'triangle',.07);hiss(.1,700,.12,.02)},
+  pop:()=>tone(jit(600,.08),jit(980,.08),.07,'sine',.08),
+  ding:()=>bell(jit(1320,.04),.5,.05),
+  tick:()=>{tone(2400,2300,.02,'square',.02);tone(1900,1800,.02,'square',.018,.16)},
+  rustle:()=>{hiss(.25,jit(3200,.2),.12);hiss(.18,jit(2400,.2),.08,.08)},
+  splash:()=>{hiss(.3,jit(1800,.15),.2);tone(jit(900),300,.12,'sine',.04)},
+  purr:()=>{for(let k=0;k<5;k++)tone(jit(52,.1),48,.09,'sawtooth',.025,k*.1)},
+  boing:()=>tone(jit(200),jit(520),.22,'sine',.09),
+  chirp:()=>tone(jit(2600,.06),jit(3600,.06),.07,'sine',.03)
 };
 function sfx(n){if(S.sound==='off'||!SFX[n])return;try{SFX[n]()}catch(e){}}
 const narrOn=()=>S.sound==='all'&&'speechSynthesis' in window;
@@ -819,14 +845,19 @@ function artRiver(D){
 /* ---------- town ---------- */
 function renderTown(fade){
   const lvl=lvlOf(S.stars), into=S.stars%10, p=lvl>=LEVELS.length-1&&S.stars>=50?100:into*10;
-  const Z=ZONES[zone], [x,y]=Z.spots[pos]||Z.spots.start, nm=S.name.trim(), D=GFX();
-  $('#view').innerHTML=`
-  <div class="hello">${nm?'Assalamu alaykum, '+esc(nm)+'!':'Assalamu alaykum!'} Tap a place to walk there. A gold dot means a reward is waiting today.</div>
-  <div class="seg zonebar" role="group" aria-label="District">${Object.entries(ZONES).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zone}">${z.n}</button>`).join('')}</div>
-  <div class="scene${fade?' zone-in':''}"><svg viewBox="0 0 360 456" role="group" aria-label="${Z.n} map">
+  const Z=ZONES[zone], [x,y]=Z.spots[pos]||Z.spots.start, nm=S.name.trim(), D=GFX(), W=WORLD.on;
+  if(!W)room=null;
+  const top=room
+    ?`<div class="hello">${roomWhere(room)} Tap something in the room to play, or tap the floor to walk.</div>
+  <div class="roombar"><button class="btn alt" id="rm-out">Back to town</button><button class="btn" id="rm-menu">Things to do here</button></div>`
+    :`<div class="hello">${nm?'Assalamu alaykum, '+esc(nm)+'!':'Assalamu alaykum!'} Tap a place to walk there${W?' and go inside':''}. A gold dot means a reward is waiting today.</div>
+  <div class="seg zonebar" role="group" aria-label="District">${Object.entries(ZONES).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zone}">${z.n}</button>`).join('')}</div>`;
+  $('#view').innerHTML=top+(W
+    ?`<div class="scene world" role="group" aria-label="${room?PLACES[room]:Z.n+' map'}"><div class="hits"></div></div>`
+    :`<div class="scene${fade?' zone-in':''}"><svg viewBox="0 0 360 456" role="group" aria-label="${Z.n} map">
     ${sceneDefs()}${sceneBg(D)}${zone==='old'?artOld(D):artRiver(D)}
     <g class="me" id="me" style="transform:translate(${x-22.5}px,${y-68}px) scale(.45)"><g class="sway"><g class="bob">${avatar(S)}</g></g></g>
-  </svg></div>
+  </svg></div>`)+`
   <div class="card level"><div style="display:flex;justify-content:space-between;gap:8px"><b>Level ${lvl+1}: ${LEVELS[lvl]}</b><span class="hint">${S.stars} stars</span></div>
     <div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
     <p class="hint">Stars show how much you have learned.</p></div>
@@ -843,7 +874,7 @@ function renderTown(fade){
   <div class="card"><h3>Sound</h3>
     <div class="seg" role="group" aria-label="Sound">${[['off','Off'],['fx','Effects'],['all','Effects and narrator']].map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S.sound===k}">${n}</button>`).join('')}</div>
     <p class="hint">Off by default. Effects are short taps and chimes, never music. The narrator reads questions and instructions in English. It never reads Arabic, so learn the Qur’an and duas from a real teacher.</p></div>`;
-  markPlaces();
+  if(W)worldMount();else markPlaces();
 }
 /* a gold dot beside each place that still pays a reward today, or a green tick when it is all done */
 function markPlaces(){
@@ -871,6 +902,7 @@ function tapRing(svg,e){
 const PLACES={masjid:'Masjid',madrasa:'Madrasa',library:'Library',garden:'Garden of Adab',market:'Sadaqah Market',home:'My Home',wudu:'Wudu Fountain',park:'Play Park',pillars:'Pillars Hall',orchard:'Date Orchard'};
 let walking=false;
 function goPlace(b){
+  if(WORLD.on){worldGo(b);return}
   const Z=ZONES[zone]; if(!Z.spots[b]||walking)return;
   const [ox]=Z.spots[pos]||Z.spots.start; pos=b; const me=$('#me'); if(!me)return; const [x,y]=Z.spots[b];
   const g=$(`#view .bld[data-b="${b}"]`);if(g){g.classList.add('lift');setTimeout(()=>g.classList.remove('lift'),220)}
@@ -884,13 +916,560 @@ function goPlace(b){
   },delay);
 }
 
+/* ---------- world: the town map and the rooms inside the buildings, drawn with Phaser ----------
+   Phaser (vendor/phaser.min.js) draws the map and the rooms on a canvas. The art is still written here as
+   SVG and turned into textures, so Detailed and Simple graphics share it. Every place on the map and every
+   activity in a room also gets an invisible button over the canvas (.hits), so keyboards, screen readers
+   and the tests can use them. Without Phaser, or with ?classic in the address, the plain SVG map is used.
+   Phaser draws with the 2D canvas, not WebGL: the scenes are a few large pictures, and on a slowed CPU
+   (tests/perf.js) the 2D canvas kept 60 frames a second where WebGL managed about 25. */
+const MW=360,MH=456;
+const WORLD={on:!!window.Phaser&&!/[?&]classic\b/.test(location.search),game:null,scene:null,stage:null,built:'',pending:'',gen:0,me:null,busy:false,marks:[],labels:[],props:{},exitFrom:null};
+let room=null; // the place the avatar is inside, or null on the town map
+const darkMode=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function cssVars(s){const cs=getComputedStyle(document.documentElement);return s.replace(/var\((--[\w-]+)\)/g,(m,v)=>(cs.getPropertyValue(v).trim()||'#999').replace(/"/g,"'"))}
+const cssHex=v=>parseInt(cssVars('var('+v+')').replace('#','').slice(0,6),16)||0;
+const hashStr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+/* turn SVG into a texture, drawn at twice the size for sharp edges; vx,vy let props use room coordinates */
+function svgTex(sc,key,inner,w,h,vx=0,vy=0){
+  return new Promise(ok=>{
+    if(sc.textures.exists(key))return ok(key);
+    const img=new Image();
+    img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.ceil(w*2);c.height=Math.ceil(h*2);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);if(!WORLD.readOk){x.getImageData(0,0,1,1);WORLD.readOk=true}if(!sc.textures.exists(key))sc.textures.addCanvas(key,c)}catch(e){worldFail(e);return ok(null)}ok(key)};
+    img.onerror=()=>ok(null);
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(w*2)}" height="${Math.ceil(h*2)}" viewBox="${vx} ${vy} ${w} ${h}">${cssVars(inner)}</svg>`);
+  });
+}
+/* the player's avatar and the townsfolk: textures keyed by what they wear */
+const LOOK=['gender','skin','garment','head','hat','hand','back','badge','shoe','sstyle','trim','hlen','vest','pattern','gloves','veil'];
+const lookKey=s=>'av:'+hashStr(LOOK.map(k=>s[k]).join('|')+S.face+GFX());
+const FOLK_BASE={gender:'girl',skin:1,garment:'forest',head:'navy',hat:'kufi',hand:'none',back:'none',badge:'none',shoe:'black',sstyle:'shoes',trim:'none',hlen:'regular',vest:'none',pattern:'none',gloves:'none',veil:'none'};
+const FOLK=[{gender:'boy',skin:2,garment:'white',head:'white',hat:'taqiyah',shoe:'brown'},{gender:'girl',skin:0,garment:'plum',head:'rose',back:'tote'},
+  {gender:'girl',skin:3,garment:'navy',head:'sky',hand:'notebook'},{gender:'boy',skin:4,garment:'olive',head:'white',hat:'kufi',vest:'brown'},
+  {gender:'girl',skin:1,garment:'slate',head:'lavender',hlen:'long'},{gender:'boy',skin:1,garment:'sky',head:'navy',hat:'imamah',back:'bag'}].map(f=>Object.assign({},FOLK_BASE,f));
+function walker(sc,key,x,y,k){const c=sc.add.container(x,y);const sp=sc.add.image(0,0,key).setOrigin(.5,.944).setScale(k/2);c.add(sp);c.sp=sp;c.k=k;c.setDepth(y);return c}
+/* walk along a list of points; the avatar bobs, leans into each turn and its steps are heard */
+function walkStop(c){
+  if(c.walkT){c.walkT.stop();c.walkT=null}if(c.bobT){c.bobT.stop();c.bobT=null}if(c.stepT){c.stepT.remove();c.stepT=null}
+  c.sp.y=0;c.sp.angle=0;
+}
+function walkPath(sc,c,pts,speed,done,steps){
+  walkStop(c);
+  if(!pts.length){if(done)done();return}
+  if(calm()){const p=pts[pts.length-1];c.setPosition(p[0],p[1]);c.setDepth(p[1]);if(done)done();return}
+  c.bobT=sc.tweens.add({targets:c.sp,y:-7*c.k,duration:170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+  if(steps){sfx('steps');c.stepT=sc.time.addEvent({delay:720,loop:true,callback:()=>sfx('steps')})}
+  let px=c.x,py=c.y;const tw=[];
+  pts.forEach(([x,y])=>{const d=Math.hypot(x-px,y-py),dx=x-px;tw.push({x,y,duration:Math.max(60,d/speed*1000),ease:'Linear',onStart:()=>{c.sp.angle=dx>2?5:dx<-2?-5:0},onUpdate:()=>c.setDepth(c.y)});px=x;py=y});
+  c.walkT=sc.tweens.chain({targets:c,tweens:tw,onComplete:()=>{c.walkT=null;walkStop(c);if(done)done()}});
+}
+/* roads on the map: the avatar walks along them instead of straight through buildings */
+const ROADS={
+  old:{j:{jl:[72,306],jr:[288,306]},e:[['start','masjid'],['start','jl'],['jl','madrasa'],['start','jr'],['jr','library'],['madrasa','garden'],['library','market'],['start','gate']]},
+  river:{j:{j:[180,262]},e:[['gate','j'],['start','j'],['j','home'],['j','wudu'],['j','pillars'],['pillars','park'],['pillars','orchard']]}};
+const roadPts=z=>Object.assign({},ZONES[z].spots,ROADS[z].j);
+function route(z,a,b){
+  const P=roadPts(z),E=ROADS[z].e,dist={},prev={},Q=new Set(Object.keys(P));Object.keys(P).forEach(k=>dist[k]=Infinity);dist[a]=0;
+  while(Q.size){let u=null;Q.forEach(k=>{if(u===null||dist[k]<dist[u])u=k});Q.delete(u);if(u===b||dist[u]===Infinity)break;
+    E.forEach(([p,q])=>{const v=p===u?q:q===u?p:null;if(!v||!Q.has(v))return;const d=dist[u]+Math.hypot(P[p][0]-P[q][0],P[p][1]-P[q][1]);if(d<dist[v]){dist[v]=d;prev[v]=u}})}
+  const out=[];let k=b;while(k&&k!==a){out.unshift(P[k]);k=prev[k]}return k===a?out:[P[b]];
+}
+/* each place's tap area, label and name, read from the map art */
+const GEO={};
+function townGeom(z){
+  if(GEO[z])return GEO[z];
+  const doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${z==='old'?artOld(false):artRiver(false)}</svg>`,'image/svg+xml');
+  return GEO[z]=[...doc.getElementsByTagName('g')].filter(g=>g.getAttribute('class')==='bld').map(g=>{
+    const r=[...g.getElementsByTagName('rect')].find(x=>x.getAttribute('class')==='hit'),t=g.getElementsByTagName('text')[0],n=a=>+r.getAttribute(a);
+    return {b:g.getAttribute('data-b'),label:g.getAttribute('aria-label'),x:n('x'),y:n('y'),w:n('width'),h:n('height'),lx:+t.getAttribute('x'),ly:+t.getAttribute('y'),name:t.textContent}});
+}
+const worldKey=()=>(room?'room:'+room:'town:'+zone+':'+darkMode())+':'+GFX()+':'+lookKey(S);
+function worldInit(){
+  const st=document.createElement('div');st.className='stage';WORLD.stage=st;
+  WORLD.game=new Phaser.Game({type:Phaser.CANVAS,parent:st,width:MW*2,height:MH*2,backgroundColor:'#CFE6E0',banner:false,
+    audio:{noAudio:true},
+    input:{touch:{capture:false},keyboard:false,mouse:{preventDefaultWheel:false}},
+    scale:{mode:Phaser.Scale.WIDTH_CONTROLS_HEIGHT,expandParent:false},
+    scene:{key:'w',create(){
+      WORLD.scene=this;this.cameras.main.setZoom(2).centerOn(MW/2,MH/2);
+      this.input.on('pointerdown',worldTap);
+      if(this.game.canvas)this.game.canvas.style.touchAction='pan-y';
+      worldMount();
+    }}});
+}
+/* if the canvas cannot be drawn here (an old browser, no WebGL or canvas, SVG pictures refused), go back to the plain SVG map */
+function worldFail(e){if(!WORLD.on)return;console.warn('Madinati world off:',e);WORLD.on=false;WORLD.gen++;room=null;WORLD.busy=false;try{WORLD.game&&WORLD.game.destroy(true)}catch(x){}WORLD.game=null;WORLD.scene=null;if(tab==='town')renderTown()}
+function worldSleep(on){const g=WORLD.game;if(!g||!g.loop)return;try{on?g.loop.sleep():g.loop.wake()}catch(e){}}
+/* called by renderTown: put the canvas into the page, add the buttons, rebuild only when something changed */
+function worldMount(){
+  const box=$('#view .scene');if(!box)return;
+  if(!WORLD.game){try{worldInit()}catch(e){worldFail(e);return}box.insertBefore(WORLD.stage,box.firstChild);return}
+  if(WORLD.stage.parentNode!==box)box.insertBefore(WORLD.stage,box.firstChild);
+  try{WORLD.game.scale.refresh()}catch(e){}
+  worldSleep(false);worldHits();
+  if(!WORLD.scene)return;
+  const want=worldKey();
+  if(want!==WORLD.built&&want!==WORLD.pending)worldBuild(want);else if(want===WORLD.built)worldMarks();
+}
+async function worldBuild(want){
+  const sc=WORLD.scene,gen=++WORLD.gen;WORLD.pending=want;
+  if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))]);
+  let ok=false;
+  try{ok=room?await buildRoom(sc,gen,room):await buildTown(sc,gen)}catch(e){worldFail(e);return}
+  if(gen!==WORLD.gen||!ok)return;
+  WORLD.built=want;WORLD.pending='';worldMarks();
+  const cam=sc.cameras.main;cam.resetFX();cam.setZoom(2).centerOn(MW/2,MH/2);if(!calm())cam.fadeIn(300,255,250,240);
+}
+function worldClear(sc,keep){
+  sc.tweens.killAll();sc.time.removeAllEvents();sc.children.list.slice().forEach(o=>o.destroy());
+  WORLD.marks=[];WORLD.labels=[];WORLD.props={};WORLD.me=null;
+  sc.textures.getTextureKeys().forEach(k=>{if(/^(town|room|av):/.test(k)&&!keep.includes(k))sc.textures.remove(k)});
+}
+async function buildTown(sc,gen){
+  const D=GFX(),dark=darkMode(),z=zone,geo=townGeom(z),key=`town:${z}:${D?1:0}:${dark?1:0}`,ak=lookKey(S);
+  const art=(z==='old'?artOld(D):artRiver(D)).replace(/<text class="lbl"[^>]*>[^<]*<\/text>/g,'');
+  const css=`<style>.hit{fill:none;stroke:none}.nite{display:${dark?'inline':'none'}}${D?'.drift{display:none}':''}</style>`;
+  const folk=D&&!calm()?shuffle(FOLK).slice(0,2).map(f=>Object.assign({key:lookKey(f)},f)):[];
+  await Promise.all([svgTex(sc,key,css+sceneDefs()+sceneBg(D)+art,MW,MH),svgTex(sc,ak,avatar(S),100,160),
+    ...folk.map(f=>svgTex(sc,f.key,avatar(f),100,160)),D?svgTex(sc,'cloud:'+dark,cloud(31,20,1),62,30):0]);
+  if(gen!==WORLD.gen)return false;
+  worldClear(sc,[key,ak,...folk.map(f=>f.key)]);
+  sc.add.image(0,0,key).setOrigin(0).setScale(.5);
+  const ink=cssVars('var(--ink)'),moving=D&&!calm();
+  if(D){
+    [[56,40,1,38000],[250,26,.8,47000]].forEach(([x,y,k,t])=>{const c=sc.add.image(x,y,'cloud:'+dark).setScale(k/2).setAlpha(.92).setDepth(1);if(moving)sc.tweens.add({targets:c,x:x+40,duration:t,yoyo:true,repeat:-1,ease:'Sine.easeInOut'})});
+    if(moving){
+      if(!sc.textures.exists('bird:'+dark)){const g=sc.add.graphics();g.lineStyle(2.2,cssHex('--ink'),.7);g.beginPath();g.moveTo(1,6);g.lineTo(7,2);g.lineTo(13,6);g.strokePath();g.generateTexture('bird:'+dark,14,9);g.destroy()}
+      const fly=()=>{const y=60+Math.random()*50,b=sc.add.image(-12,y,'bird:'+dark).setDepth(2);sc.tweens.add({targets:b,scaleY:.4,duration:180,yoyo:true,repeat:-1});
+        sc.tweens.add({targets:b,x:380,y:y-20+Math.random()*30,duration:7000,onComplete:()=>b.destroy()})};
+      fly();sc.time.addEvent({delay:9000,loop:true,callback:fly});
+      if(z==='river')[[34,318],[96,326],[140,312],[226,322],[300,312],[340,326]].forEach(([x,y],i)=>{const d=sc.add.ellipse(x,y,7,2,0xffffff,.8).setDepth(1);sc.tweens.add({targets:d,alpha:.1,duration:900+i*170,yoyo:true,repeat:-1})});
+    }
+  }
+  geo.forEach(g=>{const t=sc.add.text(g.lx,g.ly,g.name,{fontFamily:'Nunito, system-ui, sans-serif',fontStyle:'800',fontSize:'12px',color:ink,stroke:cssVars('var(--sky2)'),strokeThickness:3,resolution:3}).setOrigin(.5,.8).setDepth(3000);WORLD.labels.push({b:g.b,t,lx:g.lx,ly:g.ly})});
+  const P=roadPts(z);
+  folk.forEach(f=>{const nodes=Object.keys(P).filter(k=>k!==pos);const n=nodes[Math.floor(Math.random()*nodes.length)];const c=walker(sc,f.key,P[n][0],P[n][1],.36);c.node=n;sc.time.delayedCall(600+Math.random()*1500,()=>wander(sc,c,z))});
+  const [x,y]=ZONES[z].spots[pos]||ZONES[z].spots.start;
+  const me=WORLD.me=walker(sc,ak,x,y,.45);
+  if(WORLD.exitFrom&&!calm()){me.setAlpha(0);me.y=y-12;sc.tweens.add({targets:me,alpha:1,y,duration:360,ease:'Quad.easeOut'})}
+  WORLD.exitFrom=null;
+  return true;
+}
+function wander(sc,c,z){
+  if(!c.active)return;const E=ROADS[z].e,P=roadPts(z);
+  const nb=E.filter(e=>e.includes(c.node)).map(e=>e[0]===c.node?e[1]:e[0]),n=nb[Math.floor(Math.random()*nb.length)];
+  if(!n)return;c.node=n;walkPath(sc,c,[P[n]],34,()=>sc.time.delayedCall(700+Math.random()*2600,()=>wander(sc,c,z)));
+}
+async function buildRoom(sc,gen,b){
+  const R=ROOMS[b],D=GFX(),key=`room:${b}:${D?1:0}`,ak=lookKey(S);
+  R.props.forEach(p=>p.key=`prop:${b}:${p.id}:${D?1:0}`);
+  await Promise.all([svgTex(sc,key,R.bg(D),MW,MH),svgTex(sc,ak,avatar(S),100,160),...R.props.map(p=>svgTex(sc,p.key,p.svg(D),p.w,p.h,p.x,p.y))]);
+  if(gen!==WORLD.gen)return false;
+  worldClear(sc,[key,ak]);
+  sc.add.image(0,0,key).setOrigin(0).setScale(.5);
+  R.props.forEach(p=>{
+    const [px,py]=p.pivot||[p.x,p.y],s=sc.add.image(px,py,p.key).setOrigin((px-p.x)/p.w,(py-p.y)/p.h).setScale(.5).setDepth(p.wall||p.flat?2:p.y+p.h);
+    s.x0=px;s.y0=py;WORLD.props[p.id]=s;
+    if(p.glow&&p.toy==='light'){const [gx,gy,gr,gc]=p.glow;p.glowObj=sc.add.circle(gx,gy,gr,gc).setAlpha(p.on?.3:0).setBlendMode(Phaser.BlendModes.ADD).setDepth(1999)}
+    if(p.act==null&&p.toy){s.setInteractive({useHandCursor:true});s.on('pointerdown',()=>toy(sc,s,p))}
+    if(p.idle&&D&&!calm())sc.tweens.add({targets:s,angle:{from:-p.idle,to:p.idle},duration:1800+Math.random()*800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+  });
+  const me=WORLD.me=walker(sc,ak,R.doorStand[0],R.doorStand[1],R.scale||.8);
+  if(calm())me.setPosition(R.enter[0],R.enter[1]).setDepth(R.enter[1]);
+  else{me.setAlpha(0);sc.tweens.add({targets:me,alpha:1,duration:300});walkPath(sc,me,[R.enter],170,null,true)}
+  return true;
+}
+/* gold dots for places and activities that still pay a reward today, green ticks when done */
+function worldMarks(){
+  const sc=WORLD.scene;if(!sc||!WORLD.built)return;
+  WORLD.marks.forEach(o=>o.destroy());WORLD.marks=[];
+  const gold=cssHex('--gold'),good=cssHex('--good');
+  const mk=(x,y,done)=>{
+    if(done){const g=sc.add.graphics().setDepth(3001);g.fillStyle(good,1).fillCircle(x,y,7).lineStyle(1.5,0xffffff,1).strokeCircle(x,y,7);
+      g.lineStyle(1.8,0xffffff,1).beginPath();g.moveTo(x-3.2,y);g.lineTo(x-1,y+2.3);g.lineTo(x+3.2,y-2.3);g.strokePath();WORLD.marks.push(g);return}
+    const ring=sc.add.circle(x,y,6).setStrokeStyle(2,gold).setDepth(3001),dot=sc.add.circle(x,y,5.5,gold).setStrokeStyle(1.5,0xffffff).setDepth(3002);
+    if(!calm())sc.tweens.add({targets:ring,scale:{from:.7,to:1.9},alpha:{from:.9,to:0},duration:1800,repeat:-1});
+    WORLD.marks.push(ring,dot);
+  };
+  if(room){const P=PAYS[room]?PAYS[room]():[];ROOMS[room].props.forEach(p=>{if(p.act==null||!P[p.act])return;const [x,y]=p.mark||[p.x+p.w-6,p.y+6];mk(x,y,P[p.act].every(paid))})}
+  else WORLD.labels.forEach(l=>{const f=PAYS[l.b];if(f)mk(l.lx+l.t.displayWidth/2+9,l.ly-4,f().every(ids=>ids.every(paid)))});
+}
+/* invisible buttons over the canvas, one for each place or activity */
+function worldHits(){
+  const h=$('#view .hits');if(!h)return;
+  const pct=(x,y,w,ht)=>`left:${(x/MW*100).toFixed(2)}%;top:${(y/MH*100).toFixed(2)}%;width:${(w/MW*100).toFixed(2)}%;height:${(ht/MH*100).toFixed(2)}%`;
+  const state=ids=>ids?(ids.every(paid)?'. Done today':'. Reward waiting'):'';
+  if(!room){h.innerHTML=townGeom(zone).map(g=>{const f=PAYS[g.b];return `<button class="bld" data-b="${g.b}" style="${pct(g.x,g.y,g.w,g.h)}" aria-label="${esc(g.label+(f?state(f().flat()):''))}"></button>`}).join('');return}
+  const R=ROOMS[room],acts=placeActs(room),P=PAYS[room]?PAYS[room]():[];
+  h.innerHTML=`<button class="prop" data-a="exit" style="${pct(...R.door)}" aria-label="Door: back to town"></button>`+
+    R.props.filter(p=>p.act!=null).map(p=>`<button class="prop" data-a="${p.act}" style="${pct(...(p.hit||[p.x,p.y,p.w,p.h]))}" aria-label="${esc(acts[p.act][0]+': '+acts[p.act][1]+state(P[p.act]))}"></button>`).join('');
+}
+function worldRipple(x,y){
+  const sc=WORLD.scene;if(!sc||calm())return;
+  const c=sc.add.circle(x,y,15).setStrokeStyle(3,cssHex('--accent')).setDepth(5000);
+  sc.tweens.add({targets:c,scale:{from:.3,to:1.6},alpha:{from:.9,to:0},duration:550,onComplete:()=>c.destroy()});
+}
+function worldTap(ptr,over){
+  worldRipple(ptr.worldX,ptr.worldY);
+  if((over&&over.length)||!room||WORLD.busy||!WORLD.me)return;
+  const f=ROOMS[room].floor||[344,446];
+  if(ptr.worldY>=f[0]-40)walkPath(WORLD.scene,WORLD.me,[[Math.max(24,Math.min(336,ptr.worldX)),Math.max(f[0],Math.min(f[1],ptr.worldY))]],170,null,true);
+}
+/* a tap on one of the buttons over the canvas also shows the ring */
+function hitRipple(btn,e){
+  const r=WORLD.stage.getBoundingClientRect();if(!r.width)return;
+  const b=btn.getBoundingClientRect(),cx=e.detail?e.clientX:b.left+b.width/2,cy=e.detail?e.clientY:b.top+b.height/2;
+  worldRipple((cx-r.left)/r.width*MW,(cy-r.top)/r.height*MH);
+}
+/* walk along the roads to a place, then go in through its door (or through the gate to the other district) */
+function worldGo(b){
+  const sc=WORLD.scene,me=WORLD.me,Z=ZONES[zone];if(!sc||!me||WORLD.busy||room||!Z.spots[b])return;
+  const g=WORLD.labels.find(l=>l.b===b);
+  WORLD.busy=true;const pts=pos===b?[]:route(zone,pos,b);pos=b;
+  walkPath(sc,me,pts,150,()=>{
+    if(tab!=='town'){WORLD.busy=false;return}
+    const cam=sc.cameras.main;
+    if(b==='gate'){
+      const go=()=>{WORLD.busy=false;zone=Z.other;S.zone=zone;save();pos='gate';sfx('whoosh');renderTown(true);toast('Welcome to the '+ZONES[zone].n+'!')};
+      if(calm())go();else{cam.fadeOut(260,255,250,240);cam.once('camerafadeoutcomplete',go)}
+      return;
+    }
+    const go=()=>{WORLD.busy=false;room=b;pushModal('room');renderTown();say(PLACES[b]+'. Tap the things in the room to play.')};
+    if(calm()){go();return}
+    sfx('door');sc.tweens.add({targets:me,alpha:0,y:me.y-12,duration:280});
+    cam.pan(me.x,me.y-34,480,'Sine.easeInOut');cam.zoomTo(4.4,480,'Sine.easeIn');cam.fadeOut(480,255,250,240);
+    cam.once('camerafadeoutcomplete',go);
+  },true);
+}
+function exitRoom(fromPop){
+  if(!room)return;const b=room;room=null;pos=b;WORLD.busy=false;WORLD.exitFrom=b;
+  if(fromPop!==true)popModal('room');
+  if(tab==='town')renderTown();
+}
+/* use something in the room: walk to it, then start the activity (or walk out through the door) */
+function worldUse(a){
+  const sc=WORLD.scene,me=WORLD.me,R=room&&ROOMS[room];if(!sc||!me||!R||WORLD.busy)return;
+  if(a==='exit'){
+    WORLD.busy=true;
+    walkPath(sc,me,[R.doorStand],170,()=>{sfx('door');const go=()=>exitRoom();if(calm())go();else{sc.tweens.add({targets:me,alpha:0,duration:250});sc.cameras.main.fadeOut(320,255,250,240);sc.cameras.main.once('camerafadeoutcomplete',go)}},true);
+    return;
+  }
+  const i=+a,p=R.props.find(q=>q.act===i),act=placeActs(room)[i];if(!p||!act)return;
+  const s=WORLD.props[p.id];if(s&&!calm())sc.tweens.add({targets:s,scaleX:.54,scaleY:.54,duration:120,yoyo:true});
+  sfx('tap');WORLD.busy=true;
+  walkPath(sc,me,[p.stand],170,()=>{WORLD.busy=false;if(tab==='town'&&room&&$('#ov').hidden)act[2]()},true);
+}
+/* toys: things in a room that only react when tapped */
+function toy(sc,s,p){
+  sfx(p.snd||'pop');
+  if(p.toy==='light'){p.on=!p.on;if(p.glowObj){if(calm())p.glowObj.setAlpha(p.on?.3:0);else sc.tweens.add({targets:p.glowObj,alpha:p.on?.3:0,duration:250})}}
+  if(calm())return;
+  sc.tweens.killTweensOf(s);s.setAngle(0).setPosition(s.x0,s.y0).setScale(.5);
+  const T=p.toy;
+  if(T==='swing')sc.tweens.chain({targets:s,tweens:[{angle:12,duration:380,ease:'Sine.easeOut'},{angle:-9,duration:600,ease:'Sine.easeInOut'},{angle:5,duration:500,ease:'Sine.easeInOut'},{angle:0,duration:400,ease:'Sine.easeIn'}]});
+  if(T==='wiggle'||T==='light')sc.tweens.add({targets:s,angle:{from:-6,to:6},duration:90,yoyo:true,repeat:2,onComplete:()=>s.setAngle(0)});
+  if(T==='hop')sc.tweens.add({targets:s,y:s.y0-12,scaleY:.54,scaleX:.48,duration:160,yoyo:true,ease:'Quad.easeOut'});
+  if(T==='spin')sc.tweens.add({targets:s,scaleX:{from:.5,to:-.5},duration:220,yoyo:true,repeat:1});
+  if(T==='bloom')sc.tweens.add({targets:s,scaleX:.58,scaleY:.58,duration:180,yoyo:true,ease:'Back.easeOut'});
+  if(T==='bounce')sc.tweens.chain({targets:s,tweens:[{y:s.y0-46,duration:260,ease:'Quad.easeOut'},{y:s.y0,duration:640,ease:'Bounce.easeOut'}]});
+  if(T==='fly')sc.tweens.chain({targets:s,tweens:[{x:s.x0+150,y:s.y0-90,duration:900,ease:'Sine.easeIn'},{x:s.x0,y:s.y0,duration:1200,delay:700,ease:'Sine.easeOut'}]});
+  if(p.fx&&GFX())fxBurst(sc,p.fx[0],p.fx[1],p.fx[2]);
+}
+function fxBurst(sc,x,y,kind){
+  const C={water:{speed:{min:20,max:70},angle:{min:70,max:110},gravityY:420,lifespan:650,tint:0x5DB8E0,scale:{start:.55,end:.25},frequency:25,quantity:2},
+    splash:{speed:{min:60,max:140},angle:{min:220,max:320},gravityY:520,lifespan:700,tint:0x6EC6E8,scale:{start:.6,end:.2},frequency:20,quantity:3},
+    bubbles:{speed:{min:12,max:36},angle:{min:240,max:300},gravityY:-30,lifespan:1500,tint:0xD8F1FA,alpha:{start:.85,end:0},scale:{start:.4,end:1},frequency:70,quantity:1},
+    sparkle:{speed:{min:40,max:110},angle:{min:0,max:360},lifespan:520,tint:[0xF2B84B,0xF7E08A,0x3BAE9C],scale:{start:.55,end:0},frequency:30,quantity:2},
+    leaves:{speed:{min:20,max:60},angle:{min:60,max:120},gravityY:60,lifespan:1300,tint:[0x5DBB63,0x8CCB6A],scale:{start:.6,end:.3},rotate:{min:0,max:360},frequency:60,quantity:1},
+    hearts:{speed:{min:15,max:40},angle:{min:250,max:290},gravityY:-20,lifespan:1100,tint:0xE3919F,scale:{start:.6,end:.2},frequency:120,quantity:1}}[kind];
+  if(!C)return;
+  /* the 2D canvas cannot tint pictures, so each colour gets its own small dot texture and emitter */
+  const cols=[].concat(C.tint);delete C.tint;
+  cols.forEach(col=>{
+    const k='dot:'+col;if(!sc.textures.exists(k)){const g=sc.add.graphics();g.fillStyle(col,1).fillCircle(4,4,4);g.generateTexture(k,8,8);g.destroy()}
+    const em=sc.add.particles(x,y,k,Object.assign({},C,{quantity:Math.max(1,Math.round(C.quantity/cols.length))})).setDepth(4000);
+    sc.time.delayedCall(kind==='bubbles'||kind==='hearts'?900:600,()=>em.stop());sc.time.delayedCall(2600,()=>em.destroy());
+  });
+}
+/* the town is redrawn when the device switches between light and dark mode */
+(()=>{const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',()=>{if(WORLD.on&&tab==='town')renderTown()})})();
+/* ---------- rooms: the inside of each building ----------
+   Each room is 360 by 456, like the map. The back wall runs down to y=322 and the floor fills the rest.
+   bg(D) draws everything that never moves. props are drawn on their own so they can move: a prop with
+   act is one of the place's activities (placeActs order), a prop with toy only reacts when tapped.
+   stand is where the avatar walks to before an activity starts. Text in the art is decoration only. */
+const OL='#4B3426';
+const ol=(w=1.6)=>`stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const st8=(cx,cy,r,f,more='')=>{const a=(r*.7).toFixed(1),b=(r*1.4).toFixed(1);return `<g transform="translate(${cx} ${cy})" fill="${f}" ${more}><rect x="-${a}" y="-${a}" width="${b}" height="${b}"/><rect x="-${a}" y="-${a}" width="${b}" height="${b}" transform="rotate(45)"/></g>`};
+const BOOKC=['#E06A5E','#3BAE9C','#F2B84B','#6F8FD8','#9B7BD1','#5DBB63','#F4A9B8','#E8963A'];
+const RA={
+  shell(D,o){
+    let s=`<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.wd||o.wall}"/><stop offset=".5" stop-color="${o.wall}"/></linearGradient>
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.f2}"/><stop offset=".35" stop-color="${o.f1}"/></linearGradient>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86CDEA"/><stop offset="1" stop-color="#E2F4F6"/></linearGradient>
+      <radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient></defs>`;
+    s+=o.out?`<rect width="360" height="330" fill="url(#sk)"/>`+(D?'<circle cx="306" cy="52" r="36" fill="#FFF3B8" opacity=".55"/>':'')+'<circle cx="306" cy="52" r="20" fill="#FFE07A"/>'+(D?RA.cloud(70,62,1)+RA.cloud(206,34,.7):'')
+      :`<rect width="360" height="324" fill="${D?'url(#wg)':o.wall}"/>`;
+    s+=`<rect y="322" width="360" height="134" fill="${D?'url(#fg)':o.f1}"/>`+RA.floor(D,o.floor,o.f3||o.f2);
+    if(!o.out)s+=`<rect x="-4" y="311" width="368" height="13" fill="${o.base}" ${ol(1.4)}/>`;
+    return s;
+  },
+  cloud:(x,y,k)=>`<g fill="#FFFFFF"><ellipse cx="${x}" cy="${y}" rx="${30*k}" ry="${10*k}"/><circle cx="${x-10*k}" cy="${y-6*k}" r="${11*k}"/><circle cx="${x+9*k}" cy="${y-9*k}" r="${13*k}"/></g>`,
+  floor(D,k,c){
+    let s='';const L=(i,t)=>180+i*(32+32*t);
+    if(k==='wood'||k==='tile'){
+      for(let i=-6;i<=6;i++)s+=`<path d="M${L(i,0)} 324 L${L(i,1)} 456" stroke="${c}" stroke-width="${k==='tile'?1.4:1.8}"/>`;
+      if(k==='tile')[348,378,414,454].forEach(y=>s+=`<path d="M0 ${y} H360" stroke="${c}" stroke-width="1.4"/>`);
+      else if(D)[[352,0],[388,1],[428,0]].forEach(([y,o])=>{const t=(y-324)/132;for(let i=-6+o;i<6;i+=2)s+=`<path d="M${L(i,t).toFixed(1)} ${y} H${L(i+1,t).toFixed(1)}" stroke="${c}" stroke-width="1.6"/>`});
+    }
+    if(k==='carpet')[[328,30,34],[364,38,42],[408,48,52]].forEach(([y,h,w])=>{for(let x=-w/2+((y/2)%w);x<360;x+=w)s+=`<path d="M${x+4} ${y+h} V${y+h*.5} Q${x+4} ${y+5} ${x+w/2} ${y+3} Q${x+w-4} ${y+5} ${x+w-4} ${y+h*.5} V${y+h}" fill="${c}" stroke="#E8C66A" stroke-width="1.5"/>`});
+    if(k==='grass'||k==='sand'){const T=[[22,344],[70,372],[128,350],[196,366],[248,342],[300,380],[340,352],[40,420],[110,440],[176,410],[236,436],[316,424]];
+      s+=T.map(([x,y])=>k==='grass'?`<path d="M${x} ${y} l-3 -7 M${x} ${y} l0 -9 M${x} ${y} l3 -7" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${y}" rx="4" ry="2.2" fill="${c}"/>`).join('')}
+    return s;
+  },
+  door(D,c='#B9784A',fr='#8A5634'){const x=18,y=198,w=48,h=116;
+    return `<path d="M${x-7} ${y+h} V${y+w/2} A${w/2+7} ${w/2+7} 0 0 1 ${x+w+7} ${y+w/2} V${y+h}Z" fill="${fr}" ${ol()}/><path d="M${x} ${y+h} V${y+w/2} A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2} V${y+h}Z" fill="${c}" ${ol()}/>`+
+      (D?`<path d="M${x+7} ${y+h-8} V${y+w/2+3} A${w/2-7} ${w/2-7} 0 0 1 ${x+w-7} ${y+w/2+3} V${y+h-8}Z" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="2"/><path d="M${x+6} ${y+w/2} A${w/2-6} ${w/2-6} 0 0 1 ${x+w/2} ${y+6}" stroke="rgba(255,255,255,.3)" stroke-width="2" fill="none"/>`:'')+
+      `<circle cx="${x+w-10}" cy="${y+h*.6}" r="3.4" fill="#F2B84B" ${ol(1.2)}/><path d="M${x-12} ${y+h+1} H${x+w+12}" stroke="${OL}" stroke-width="2"/>`},
+  gate(D){return `<path d="M10 324 V232 M74 324 V232" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M10 324 V232 M74 324 V232" stroke="#B9784A" stroke-width="6" stroke-linecap="round"/>
+    <path d="M6 236 Q42 186 78 236" fill="none" stroke="${OL}" stroke-width="9"/><path d="M6 236 Q42 186 78 236" fill="none" stroke="#4AA552" stroke-width="6"/>`+
+    [[8,232],[20,214],[34,204],[50,204],[64,214],[76,232]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${7+i%2*2}" fill="${i%2?'#5DBB63':'#4AA552'}" ${ol(1.2)}/>`).join('')+
+    (D?'<circle cx="22" cy="214" r="2.6" fill="#F4A9B8"/><circle cx="62" cy="212" r="2.6" fill="#F2B84B"/>':'')+
+    `<g fill="#D9A46A" ${ol(1.3)}>${[16,28,40,52,64].map(x=>`<rect x="${x-4}" y="262" width="9" height="60" rx="2"/>`).join('')}</g><path d="M12 276 H72 M12 306 H72" stroke="${OL}" stroke-width="2.4"/>`},
+  win(D,x,y,w,h,o={}){
+    const fr=o.fr||'#FFFFFF',shape=o.arch?`M${x} ${y+h} V${y+w/2} A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2} V${y+h}Z`:`M${x} ${y} H${x+w} V${y+h} H${x}Z`;
+    let s=(o.cur?RA.curtain(D,x-16,y-10,h+22,o.cur)+RA.curtain(D,x+w+16,y-10,h+22,o.cur,1):'')+
+      `<path d="${shape}" fill="none" stroke="${OL}" stroke-width="11"/><path d="${shape}" fill="#BFE6F2" stroke="${fr}" stroke-width="8"/>`;
+    if(o.glass)s+=`<path d="${shape}" fill="${o.glass}" opacity=".55"/>`+(D?[0,1,2,3].map(i=>st8(x+w/2,y+w/2+i*(h-w/2)/4+8,6,i%2?'#F2B84B':'#E06A5E','opacity=".8"')).join(''):'');
+    else s+=`<path d="M${x+4} ${y+h*.78} Q${x+w*.3} ${y+h*.62} ${x+w*.55} ${y+h*.74} T${x+w-4} ${y+h*.7} V${y+h-4} H${x+4}Z" fill="#9ED37A"/>`+(D?RA.cloud(x+w*.4,y+h*.32,.35):'');
+    s+=`<path d="M${x+w/2} ${y+4} V${y+h-4}${o.arch?'':` M${x+4} ${y+h/2} H${x+w-4}`}" stroke="${fr}" stroke-width="4"/><rect x="${x-8}" y="${y+h}" width="${w+16}" height="7" rx="2" fill="${fr}" ${ol(1.3)}/>`;
+    return s;
+  },
+  curtain(D,x,y,h,c,flip){const k=flip?-1:1;return `<path d="M${x-10*k} ${y} H${x+12*k} Q${x+4*k} ${y+h*.45} ${x+14*k} ${y+h} H${x-12*k} Q${x-4*k} ${y+h*.5} ${x-10*k} ${y}Z" fill="${c}" ${ol(1.4)}/>`+(D?`<path d="M${x} ${y+6} Q${x-4*k} ${y+h*.5} ${x+2*k} ${y+h-4}" stroke="rgba(0,0,0,.14)" stroke-width="2" fill="none"/>`:'')},
+  frame(D,x,y,w,h,inner,c='#D9A441'){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" ${ol()}/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" fill="#FFF8E8" ${ol(1.2)}/>${inner}`},
+  shelf(D,x,y,w,c='#B9784A'){return `<rect x="${x}" y="${y}" width="${w}" height="7" rx="1.5" fill="${c}" ${ol(1.4)}/><path d="M${x+8} ${y+7} l6 8 M${x+w-8} ${y+7} l-6 8" stroke="${OL}" stroke-width="2"/>`},
+  books(D,x,y,w,seed=1){let s='',cx=x,i=seed;while(true){const bw=7+(i*7)%5,bh=20+(i*13)%12;if(cx+bw>x+w)break;s+=`<rect x="${cx}" y="${y-bh}" width="${bw}" height="${bh}" rx="1" fill="${BOOKC[i%8]}" ${ol(1.1)}/>`+(D?`<rect x="${cx+1.5}" y="${y-bh+4}" width="${bw-3}" height="2" fill="rgba(255,255,255,.55)"/>`:'');cx+=bw+1;i++}return s},
+  bookcase(D,x,y,w,h,c='#A8683D',seed=1){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" ${ol()}/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" fill="#7A4A2A"/>`;
+    const n=Math.floor((h-12)/44);for(let i=0;i<n;i++){const sy=y+6+(i+1)*(h-12)/n;s+=RA.books(D,x+8,sy-3,w-16,seed+i*3)+`<rect x="${x+6}" y="${sy-4}" width="${w-12}" height="5" fill="${c}"/>`}return s},
+  plant(D,x,y,s=1,pot='#E07A5F'){return `<g transform="translate(${x} ${y}) scale(${s})">${[-40,-16,10,34].map((a,i)=>`<ellipse cx="0" cy="-38" rx="8" ry="22" fill="${i%2?'#5DBB63':'#43A04E'}" transform="rotate(${a} 0 -16)" ${ol(1.4/s)}/>`).join('')}<path d="M-15 -18 H15 L11 0 H-11Z" fill="${pot}" ${ol(1.6/s)}/>${D?'<path d="M-13 -13 H13" stroke="rgba(255,255,255,.35)" stroke-width="3"/>':''}</g>`},
+  rug(D,cx,cy,rx,ry,c1,c2){return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c1}" ${ol(1.4)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx-9}" ry="${ry-5}" fill="none" stroke="${c2}" stroke-width="3"/>`+(D?st8(cx,cy,ry*.45,c2):'')},
+  table(D,x,y,w,h,c='#C48A55'){return `<rect x="${x+6}" y="${y+6}" width="7" height="${h-6}" fill="${c}" ${ol(1.3)}/><rect x="${x+w-13}" y="${y+6}" width="7" height="${h-6}" fill="${c}" ${ol(1.3)}/><rect x="${x}" y="${y}" width="${w}" height="9" rx="3" fill="${c}" ${ol(1.5)}/>`+(D?`<rect x="${x+3}" y="${y+2}" width="${w-6}" height="2.5" rx="1" fill="rgba(255,255,255,.3)"/>`:'')},
+  lantern(D,x,y0,y,c='#F2B84B'){return `<path d="M${x} ${y0} V${y}" stroke="${OL}" stroke-width="1.5"/><path d="M${x-9} ${y+6} H${x+9} L${x+5} ${y} H${x-5}Z" fill="${c}" ${ol(1.3)}/><path d="M${x-11} ${y+6} H${x+11} L${x+8} ${y+32} H${x-8}Z" fill="#FFE9A8" ${ol(1.3)}/>`+
+    (D?`<path d="M${x-4} ${y+9} V${y+29} M${x+4} ${y+9} V${y+29}" stroke="${c}" stroke-width="2"/>`:'')+`<path d="M${x-9} ${y+32} H${x+9} L${x+4} ${y+39} H${x-4}Z" fill="${c}" ${ol(1.3)}/>`},
+  clock(D,cx,cy,r){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF" ${ol()}/><circle cx="${cx}" cy="${cy}" r="${r-3.5}" fill="none" stroke="#F2B84B" stroke-width="2"/><path d="M${cx} ${cy} V${cy-r*.6} M${cx} ${cy} L${cx+r*.45} ${cy+2}" stroke="${OL}" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="1.8" fill="${OL}"/>`},
+  bunting(D,x1,x2,y,cols,marks=[]){const n=marks.length||Math.floor((x2-x1)/26),step=(x2-x1)/n;let s=`<path d="M${x1} ${y} Q${(x1+x2)/2} ${y+14} ${x2} ${y}" stroke="${OL}" stroke-width="1.5" fill="none"/>`;
+    for(let i=0;i<n;i++){const cx=x1+step*(i+.5),t=(cx-x1)/(x2-x1),yy=y+14*4*t*(1-t)*.5+1;s+=`<path d="M${cx-10} ${yy} H${cx+10} L${cx} ${yy+22}Z" fill="${cols[i%cols.length]}" ${ol(1.2)}/>`+(marks[i]?`<text x="${cx}" y="${yy+13}" text-anchor="middle" style="font:700 11px serif" fill="#FFFFFF">${marks[i]}</text>`:'')}return s},
+  tree(D,x,y,r,c='#4AA552'){return `<rect x="${x-5}" y="${y-r*.3}" width="10" height="${r*1.3}" fill="#8A5634" ${ol(1.4)}/><circle cx="${x}" cy="${y-r*.6}" r="${r}" fill="${c}" ${ol(1.6)}/><circle cx="${x-r*.45}" cy="${y-r*.25}" r="${r*.62}" fill="${c}" ${ol(1.4)}/><circle cx="${x+r*.5}" cy="${y-r*.3}" r="${r*.58}" fill="${c}" ${ol(1.4)}/>`+(D?`<circle cx="${x-r*.35}" cy="${y-r*.95}" r="${r*.3}" fill="rgba(255,255,255,.22)"/>`:'')},
+  palm(D,x,y,h,dates){const tx=x+6,ty=y-h;let s=`<path d="M${x} ${y} Q${x-8} ${y-h/2} ${tx} ${ty}" stroke="${OL}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M${x} ${y} Q${x-8} ${y-h/2} ${tx} ${ty}" stroke="#B9784A" stroke-width="12" fill="none" stroke-linecap="round"/>`+
+    (D?`<path d="M${x} ${y} Q${x-8} ${y-h/2} ${tx} ${ty}" stroke="#8A5634" stroke-width="12" fill="none" stroke-dasharray="3 9"/>`:'');
+    s+=[[-62,18],[-50,-14],[-22,-34],[14,-36],[46,-18],[62,14]].map(([dx,dy])=>`<path d="M${tx} ${ty} Q${tx+dx*.5} ${ty+dy-22} ${tx+dx} ${ty+dy}" stroke="${OL}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M${tx} ${ty} Q${tx+dx*.5} ${ty+dy-22} ${tx+dx} ${ty+dy}" stroke="#4AA552" stroke-width="10" fill="none" stroke-linecap="round"/>`).join('');
+    if(dates)s+=[[-14,10],[12,12]].map(([dx,dy])=>`<g ${ol(1)}>${[[0,0],[-5,5],[5,5],[0,9],[-6,12],[6,12]].map(([a,b])=>`<ellipse cx="${tx+dx+a}" cy="${ty+dy+b}" rx="3.4" ry="4.4" fill="#7A3E14"/>`).join('')}</g>`).join('');
+    return s},
+  sign(D,x,y,w,h,c,text,sub){return `<rect x="${x+w/2-4}" y="${y+h-4}" width="8" height="${322-y-h+8}" fill="#8A5634" ${ol(1.4)}/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}" ${ol()}/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" rx="4" fill="#FFF8E8" ${ol(1.2)}/><text x="${x+w/2}" y="${y+h/2+(sub?-2:5)}" text-anchor="middle" style="font:700 ${text.length>3?12:18}px Trebuchet MS,Arial,sans-serif" fill="${OL}">${text}</text>`+(sub?`<text x="${x+w/2}" y="${y+h/2+13}" text-anchor="middle" style="font:700 9px Trebuchet MS,Arial,sans-serif" fill="#8A5634">${sub}</text>`:'')},
+  qmark(x,y,c='#3BAE9C'){return `<circle cx="${x}" cy="${y}" r="11" fill="${c}" ${ol(1.3)}/><text x="${x}" y="${y+5.5}" text-anchor="middle" style="font:800 15px Trebuchet MS,Arial,sans-serif" fill="#FFFFFF">?</text>`},
+  beads(x,y,r,c='#2E8B74'){let s='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2;s+=`<circle cx="${(x+Math.cos(a)*r).toFixed(1)}" cy="${(y+Math.sin(a)*r*.7).toFixed(1)}" r="3" fill="${c}" ${ol(.9)}/>`}return s+`<path d="M${x} ${y+r*.7} v8" stroke="#F2B84B" stroke-width="2.5"/>`}
+};
+const ROOMS={
+  masjid:{door:[8,190,72,134],doorStand:[42,392],enter:[108,404],
+    bg:D=>RA.shell(D,{wall:'#E4F2EC',wd:'#CDE6DB',f1:'#2E8B74',f2:'#24715F',f3:'#1F6352',floor:'carpet',base:'#C9A46A'})+
+      `<rect width="360" height="30" fill="#2E8B74"/><path d="M0 30 H360" stroke="#E8C66A" stroke-width="3"/>`+(D?[...Array(12)].map((_,i)=>st8(15+i*30,15,6,'#E8C66A')).join(''):'')+
+      (D?`<rect y="236" width="360" height="76" fill="#CDE9E0"/>`+[...Array(13)].map((_,i)=>st8(i*30,274,9,'#BFE0D6','stroke="#9FCFC0" stroke-width="1"')).join('')+'<path d="M0 236 H360" stroke="#9FCFC0" stroke-width="2"/>':'')+
+      `<path d="M126 312 V170 Q126 104 180 88 Q234 104 234 170 V312Z" fill="#E8C66A" ${ol()}/><path d="M140 312 V174 Q140 122 180 106 Q220 122 220 174 V312Z" fill="#1F6E5E" ${ol()}/>`+
+      (D?[[180,150],[164,184],[196,184],[180,218],[164,252],[196,252],[180,286]].map(([x,y])=>st8(x,y,7,'#2E8B74')).join('')+'<path d="M146 174 Q146 128 180 114" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none"/>':'')+
+      RA.win(D,244,66,48,118,{arch:true,glass:'#F2B84B'})+
+      `<path d="M298 312 V236 L322 214 H350 V312Z" fill="#B9784A" ${ol()}/><path d="M304 312 V246 L324 228 H344 V312" fill="none" stroke="#8A5634" stroke-width="2"/><path d="M322 214 Q336 188 350 214" fill="#2E8B74" ${ol(1.4)}/>`+
+      (D?'<path d="M304 300 H344 M304 280 H344 M304 260 H344" stroke="#8A5634" stroke-width="2"/>':'')+RA.door(D,'#2E8B74','#C9A46A'),
+    props:[
+      {id:'mat',act:0,flat:true,x:120,y:332,w:120,h:48,stand:[180,368],mark:[234,338],
+        svg:D=>`<path d="M136 336 H224 L236 378 H124Z" fill="#B6463F" ${ol()}/><path d="M146 374 V356 Q146 342 180 340 Q214 342 214 356 V374" fill="none" stroke="#E8C66A" stroke-width="2.5"/>`+(D?st8(180,360,6,'#E8C66A')+'<path d="M128 378 l-3 4 M136 378 l-2 4 M144 378 l-1 4 M216 378 l1 4 M224 378 l2 4 M232 378 l3 4" stroke="#E8C66A" stroke-width="1.5"/>':'')},
+      {id:'board',act:1,wall:true,x:82,y:104,w:40,h:62,stand:[104,394],
+        svg:D=>`<rect x="84" y="106" width="36" height="58" rx="3" fill="#C48A55" ${ol()}/><rect x="88" y="110" width="28" height="50" fill="#E9C99A"/>`+RA.qmark(102,128)+`<rect x="91" y="144" width="22" height="12" rx="1" fill="#FFFFFF" ${ol(1)}/>`+(D?'<path d="M94 148 H110 M94 152 H106" stroke="#9AA6A3" stroke-width="1.2"/>':'')},
+      {id:'tasbih',act:2,x:236,y:318,w:58,h:40,stand:[262,398],mark:[290,322],
+        svg:D=>RA.table(D,240,336,50,20,'#B9784A')+RA.beads(265,328,12)},
+      {id:'card',act:3,wall:true,x:242,y:196,w:52,h:40,stand:[262,398],
+        svg:D=>RA.frame(D,244,198,48,36,RA.beads(268,214,8,'#9B7BD1'),'#C9A46A')},
+      {id:'lamp',toy:'swing',snd:'ding',x:164,y:28,w:32,h:84,pivot:[180,30],glow:[180,88,34,0xFFE08A],idle:2,
+        svg:D=>RA.lantern(D,180,30,64)},
+      {id:'shoes',toy:'hop',snd:'pop',x:86,y:300,w:52,h:30,
+        svg:D=>`<rect x="88" y="314" width="48" height="12" rx="2" fill="#B9784A" ${ol(1.3)}/><g ${ol(1.1)}><ellipse cx="98" cy="311" rx="7" ry="4" fill="#3E474D"/><ellipse cx="112" cy="311" rx="7" ry="4" fill="#3E474D"/><ellipse cx="126" cy="311" rx="7" ry="4" fill="#6F8FD8"/></g>`},
+      {id:'clock',toy:'wiggle',snd:'tick',wall:true,x:90,y:58,w:28,h:28,pivot:[104,72],svg:D=>RA.clock(D,104,72,12)},
+      {id:'plant',toy:'wiggle',snd:'rustle',x:318,y:254,w:40,h:66,pivot:[338,318],svg:D=>RA.plant(D,338,318,.9,'#C9A46A')}]},
+  madrasa:{door:[8,190,72,134],doorStand:[42,392],enter:[110,406],
+    bg:D=>RA.shell(D,{wall:'#FCEFC7',wd:'#F1DCA2',f1:'#D9A26A',f2:'#C08850',floor:'wood',base:'#B9784A'})+
+      RA.bunting(D,90,350,22,['#E06A5E','#3BAE9C','#F2B84B','#6F8FD8','#9B7BD1'],['ا','ب','ت','ث','ج','ح','خ','د','ذ'])+
+      RA.win(D,296,74,46,92,{fr:'#FFFFFF'})+RA.door(D,'#E06A5E','#B9784A')+
+      `<rect x="246" y="272" width="104" height="10" rx="3" fill="#A8683D" ${ol()}/><rect x="252" y="282" width="92" height="40" fill="#C48A55" ${ol()}/><rect x="262" y="290" width="30" height="24" rx="2" fill="#B9784A" ${ol(1.2)}/><circle cx="288" cy="302" r="2" fill="#F2B84B"/>`+
+      (D?'<rect x="300" y="290" width="36" height="24" rx="2" fill="#B9784A" stroke="#4B3426" stroke-width="1.2"/><circle cx="304" cy="302" r="2" fill="#F2B84B"/>':''),
+    props:[
+      {id:'lectern',act:0,x:88,y:246,w:52,h:108,stand:[118,410],mark:[134,252],
+        svg:D=>`<path d="M104 352 H124 L120 296 H108Z" fill="#B9784A" ${ol()}/><rect x="96" y="350" width="36" height="6" rx="2" fill="#8A5634" ${ol(1.3)}/><path d="M90 296 H138 L130 276 H98Z" fill="#C48A55" ${ol()}/>`+
+          `<path d="M126 276 Q128 262 120 254" stroke="${OL}" stroke-width="2" fill="none"/><rect x="114" y="248" width="10" height="13" rx="5" fill="#3E474D" ${ol(1.2)}/>`+(D?'<rect x="116" y="250" width="3" height="8" rx="1.5" fill="rgba(255,255,255,.4)"/>':'')},
+      {id:'memo',act:1,x:252,y:244,w:44,h:32,stand:[262,406],hit:[246,236,56,44],
+        svg:D=>`<path d="M256 272 L262 252 H292 L288 272Z" fill="#2E8B74" ${ol()}/><path d="M262 256 H288" stroke="#E8C66A" stroke-width="1.5"/><path d="M266 264 Q274 258 282 264 Q274 270 266 264Z" fill="#FFFFFF" ${ol(1)}/><path d="M266 270 L282 258" stroke="${OL}" stroke-width="1.4"/>`},
+      {id:'puzzle',act:2,x:148,y:318,w:82,h:54,stand:[190,414],
+        svg:D=>RA.table(D,150,338,78,32,'#E8963A')+`<g ${ol(1.1)}><path d="M160 336 h12 a3 3 0 1 1 6 0 h10 v-12 h-28Z" fill="#6F8FD8"/><path d="M192 336 h14 v-12 h-6 a3 3 0 1 0 -6 0 h-2Z" fill="#5DBB63"/><path d="M210 336 h12 v-10 h-12Z" fill="#F2B84B"/></g>`},
+      {id:'cards',act:3,wall:true,x:294,y:182,w:52,h:44,stand:[300,404],
+        svg:D=>RA.shelf(D,294,214,52,'#B9784A')+`<rect x="304" y="190" width="32" height="24" rx="2" fill="#3BAE9C" ${ol(1.3)}/>`+RA.qmark(320,202,'#E06A5E')},
+      {id:'board',act:4,wall:true,x:102,y:66,w:156,h:116,stand:[182,402],mark:[252,72],
+        svg:D=>`<rect x="104" y="68" width="152" height="112" rx="5" fill="#B9784A" ${ol()}/><rect x="112" y="76" width="136" height="96" fill="#2F5D4E" ${ol(1.3)}/>`+
+          `<g style="font:700 30px serif" fill="#F4F1E6" text-anchor="middle"><text x="140" y="124">ا</text><text x="180" y="124">ب</text><text x="220" y="124">ت</text></g><path d="M124 148 H236" stroke="#F4F1E6" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`+
+          `<rect x="116" y="172" width="128" height="6" fill="#8A5634" ${ol(1.2)}/><rect x="212" y="166" width="16" height="6" rx="2" fill="#FFFFFF" ${ol(1)}/>`},
+      {id:'globe',toy:'spin',snd:'whoosh',x:312,y:226,w:34,h:48,pivot:[329,272],
+        svg:D=>`<path d="M320 272 H338 L334 262 H324Z" fill="#8A5634" ${ol(1.3)}/><circle cx="329" cy="244" r="15" fill="#6EC6E8" ${ol()}/><path d="M318 238 Q324 232 330 238 Q334 246 326 252 Q320 250 318 238Z M334 236 q6 2 8 8 q-6 0 -8 -8Z" fill="#5DBB63"/><path d="M329 229 V262" stroke="${OL}" stroke-width="1.3"/>`},
+      {id:'clock',toy:'wiggle',snd:'tick',wall:true,x:28,y:150,w:30,h:30,pivot:[42,164],svg:D=>RA.clock(D,42,164,13)}]},
+  library:{door:[8,190,72,134],doorStand:[42,392],enter:[112,406],
+    bg:D=>RA.shell(D,{wall:'#E9C89B',wd:'#D8B07E',f1:'#B9784A',f2:'#9C5F36',floor:'wood',base:'#7A4A2A'})+
+      (D?[...Array(9)].map((_,i)=>`<path d="M${20+i*40} 0 V312" stroke="#D8B07E" stroke-width="2"/>`).join(''):'')+
+      RA.bookcase(D,84,40,74,272,'#A8683D',1)+RA.bookcase(D,272,40,80,272,'#A8683D',4)+
+      RA.win(D,176,64,80,92,{fr:'#FFFFFF',cur:'#9B7BD1'})+RA.door(D,'#8A5634','#5E3A22')+
+      RA.rug(D,214,410,118,30,'#9B7BD1','#F2B84B')+
+      `<path d="M244 312 V286 Q244 262 270 262 H272 V312Z" fill="#E06A5E" ${ol()}/>`,
+    props:[
+      {id:'book',act:0,x:150,y:230,w:70,h:116,stand:[186,408],mark:[214,236],hit:[146,224,78,124],
+        svg:D=>(D?'<ellipse cx="185" cy="252" rx="30" ry="18" fill="#FFF6C8" opacity=".55"/>':'')+`<path d="M178 344 H194 L190 280 H182Z" fill="#8A5634" ${ol()}/><rect x="168" y="340" width="36" height="6" rx="2" fill="#5E3A22" ${ol(1.2)}/>`+
+          `<path d="M154 282 L184 272 L216 282 L214 290 L184 280 L156 290Z" fill="#8A5634" ${ol(1.3)}/><path d="M156 278 Q170 268 185 274 Q200 268 214 278 L214 284 Q200 276 185 282 Q170 276 156 284Z" fill="#FFF8E8" ${ol(1.3)}/>`+
+          (D?'<path d="M162 276 Q172 272 180 276 M190 276 Q198 272 208 276" stroke="#9AA6A3" stroke-width="1.2" fill="none"/>':'')+st8(185,252,5,'#F2B84B')},
+      {id:'lamp',toy:'light',snd:'tap',x:226,y:190,w:40,h:128,glow:[246,212,26,0xFFE08A],on:true,
+        svg:D=>`<path d="M246 312 V222" stroke="${OL}" stroke-width="4"/><path d="M246 312 V222" stroke="#F2B84B" stroke-width="2"/><ellipse cx="246" cy="314" rx="13" ry="4" fill="#8A5634" ${ol(1.3)}/><path d="M232 222 H260 L254 196 H238Z" fill="#F4A9B8" ${ol()}/>`},
+      {id:'cat',toy:'hop',snd:'purr',x:268,y:372,w:58,h:40,fx:[296,372,'hearts'],
+        svg:D=>`<ellipse cx="296" cy="402" rx="24" ry="9" fill="#E8963A" ${ol()}/><circle cx="316" cy="394" r="9" fill="#E8963A" ${ol()}/><path d="M309 388 l2 -9 l5 6 M318 386 l4 -8 l2 9" fill="#E8963A" ${ol(1.3)}/><path d="M273 400 Q262 390 272 384" stroke="${OL}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M273 400 Q262 390 272 384" stroke="#E8963A" stroke-width="3" fill="none" stroke-linecap="round"/>`+(D?'<path d="M286 396 v8 M296 395 v9 M306 397 v6" stroke="#C96F1E" stroke-width="2"/>':'')},
+      {id:'books',toy:'hop',snd:'pop',wall:true,x:280,y:96,w:64,h:30,svg:D=>RA.books(D,280,124,64,11)},
+      {id:'clock',toy:'wiggle',snd:'tick',wall:true,x:196,y:10,w:40,h:40,pivot:[216,30],svg:D=>RA.clock(D,216,30,16)}]},
+  garden:{door:[4,186,80,138],doorStand:[42,394],enter:[112,408],
+    bg:D=>RA.shell(D,{out:1,f1:'#8CCB6A',f2:'#7AB95A',f3:'#5E9E45',floor:'grass'})+
+      RA.tree(D,300,232,46,'#43A04E')+RA.tree(D,212,220,34,'#4AA552')+
+      `<rect y="262" width="360" height="62" fill="#5DBB63" ${ol(1.4)}/>`+(D?[...Array(18)].map((_,i)=>`<circle cx="${i*21}" cy="262" r="12" fill="#5DBB63"/>`).join('')+'<path d="M0 280 H360" stroke="#4AA552" stroke-width="2"/>':'')+
+      [[100,320],[176,322],[236,320],[290,318],[338,322]].map(([x,y],i)=>`<g ${ol(1)}>${[[-4,0],[4,0],[0,-4],[0,4]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="4" fill="${['#F4A9B8','#F2B84B','#9B7BD1','#E06A5E'][i%4]}"/>`).join('')}<circle cx="${x}" cy="${y}" r="2.4" fill="#FFFFFF"/></g>`).join('')+
+      `<rect x="270" y="300" width="72" height="8" rx="3" fill="#C48A55" ${ol(1.4)}/><rect x="270" y="286" width="72" height="7" rx="3" fill="#C48A55" ${ol(1.4)}/><path d="M278 308 v14 M334 308 v14" stroke="${OL}" stroke-width="4"/>`+RA.gate(D),
+    props:[
+      {id:'sign',act:0,x:194,y:208,w:72,h:118,stand:[230,402],mark:[258,216],
+        svg:D=>RA.sign(D,196,212,68,50,'#E06A5E','Adab','manners')},
+      {id:'tree',toy:'wiggle',snd:'rustle',x:80,y:212,w:90,h:112,pivot:[124,322],fx:[124,250,'leaves'],svg:D=>RA.tree(D,124,282,40,'#4AA552')},
+      {id:'bath',toy:'wiggle',snd:'splash',x:300,y:350,w:52,h:50,pivot:[326,398],fx:[326,356,'splash'],
+        svg:D=>`<path d="M318 398 H334 L330 366 H322Z" fill="#CFC8BA" ${ol()}/><ellipse cx="326" cy="362" rx="23" ry="8" fill="#CFC8BA" ${ol()}/><ellipse cx="326" cy="360" rx="17" ry="4.5" fill="#6EC6E8"/>`},
+      {id:'flowers',toy:'bloom',snd:'pop',x:148,y:404,w:66,h:50,pivot:[181,452],fx:[181,420,'sparkle'],
+        svg:D=>`<path d="M152 452 H210 L206 438 H156Z" fill="#B9784A" ${ol()}/>`+[[164,424,'#F4A9B8'],[181,418,'#F2B84B'],[198,424,'#9B7BD1']].map(([x,y,c])=>`<path d="M${x} ${y} V440" stroke="#43A04E" stroke-width="2.5"/><g ${ol(1)}><circle cx="${x-4}" cy="${y}" r="4.5" fill="${c}"/><circle cx="${x+4}" cy="${y}" r="4.5" fill="${c}"/><circle cx="${x}" cy="${y-4}" r="4.5" fill="${c}"/><circle cx="${x}" cy="${y+4}" r="4.5" fill="${c}"/></g><circle cx="${x}" cy="${y}" r="2.6" fill="#FFFFFF"/>`).join('')},
+      {id:'fly',toy:'fly',snd:'chirp',x:276,y:150,w:30,h:22,
+        svg:D=>`<path d="M290 160 Q280 148 278 162 Q284 166 290 160Z M292 160 Q302 148 304 162 Q298 166 292 160Z" fill="#F2B84B" ${ol(1.2)}/><path d="M291 154 V168" stroke="${OL}" stroke-width="2"/>`}]},
+  market:{door:[8,190,72,134],doorStand:[42,392],enter:[112,406],
+    bg:D=>RA.shell(D,{wall:'#FCE6D6',wd:'#F3D3BC',f1:'#E6D3B3',f2:'#CDB68F',floor:'tile',base:'#B9784A'})+
+      `<path d="M0 0 H360 V44 H0Z" fill="#FFFFFF"/>`+[...Array(9)].map((_,i)=>`<path d="M${i*40} 0 H${i*40+20} V44 H${i*40}Z" fill="#E06A5E"/>`).join('')+`<path d="M0 44 ${[...Array(18)].map((_,i)=>`Q${i*20+10} 58 ${i*20+20} 44`).join(' ')}" fill="#E06A5E" ${ol(1.4)}/>`+
+      RA.shelf(D,90,118,60)+`<g ${ol(1.1)}>${[98,112,126,140].map((x,i)=>`<rect x="${x-5}" y="${100}" width="11" height="18" rx="3" fill="${['#F2B84B','#E8963A','#5DBB63','#E06A5E'][i]}"/>`).join('')}</g>`+
+      RA.shelf(D,248,118,90)+`<g ${ol(1.1)}>${[258,276,294,312,328].map((x,i)=>`<circle cx="${x}" cy="${110}" r="7" fill="${['#F2B84B','#E06A5E','#5DBB63','#E8963A','#9B7BD1'][i]}"/>`).join('')}</g>`+
+      `<rect x="244" y="250" width="112" height="62" fill="#C48A55" ${ol()}/><rect x="240" y="244" width="120" height="10" rx="3" fill="#A8683D" ${ol()}/>`+(D?'<path d="M252 262 H348 M252 280 H348 M252 298 H348" stroke="#A8683D" stroke-width="2"/>':'')+RA.door(D,'#E8963A','#B9784A'),
+    props:[
+      {id:'well',act:0,x:136,y:204,w:92,h:146,stand:[182,408],
+        svg:D=>`<path d="M150 214 H214 L222 232 H142Z" fill="#E06A5E" ${ol()}/><path d="M154 232 V290 M210 232 V290" stroke="${OL}" stroke-width="6"/><path d="M154 232 V290 M210 232 V290" stroke="#8A5634" stroke-width="3.5"/><path d="M154 252 H210" stroke="${OL}" stroke-width="2"/><path d="M182 252 V266" stroke="${OL}" stroke-width="1.4"/><path d="M175 266 H189 L187 278 H177Z" fill="#C48A55" ${ol(1.2)}/>`+
+          `<path d="M142 290 H222 V340 Q182 350 142 340Z" fill="#CFC8BA" ${ol()}/>`+(D?'<path d="M142 306 H222 M142 322 H222 M162 290 V306 M202 290 V306 M182 306 V322 M152 322 V338 M212 322 V338" stroke="#ADA595" stroke-width="1.5"/>':'')+
+          `<rect x="196" y="318" width="22" height="16" rx="3" fill="#F2B84B" ${ol(1.2)}/><path d="M201 322 H213" stroke="${OL}" stroke-width="2"/>`},
+      {id:'crate',toy:'hop',snd:'boing',x:252,y:206,w:60,h:40,fx:[282,214,'sparkle'],
+        svg:D=>`<rect x="256" y="226" width="52" height="18" fill="#C48A55" ${ol()}/><g ${ol(1)}>${[264,276,288,300,270,282,294].map((x,i)=>`<circle cx="${x}" cy="${i<4?222:214}" r="6" fill="${i%2?'#E8963A':'#E06A5E'}"/>`).join('')}</g>`},
+      {id:'scale',toy:'wiggle',snd:'ding',x:316,y:200,w:40,h:46,pivot:[336,244],
+        svg:D=>`<path d="M336 244 V208 M320 214 H352" stroke="${OL}" stroke-width="2.5"/><path d="M314 214 L320 226 L326 214 M346 214 L352 226 L358 214" fill="none" stroke="${OL}" stroke-width="1.3"/><path d="M312 226 H328 M344 226 H360" stroke="#F2B84B" stroke-width="4" stroke-linecap="round"/><rect x="328" y="240" width="16" height="5" rx="2" fill="#8A5634"/>`},
+      {id:'lan1',toy:'swing',snd:'ding',x:86,y:44,w:30,h:84,pivot:[101,46],glow:[101,100,30,0xFFD27A],idle:3,svg:D=>RA.lantern(D,101,46,76,'#E06A5E')},
+      {id:'lan2',toy:'swing',snd:'ding',x:256,y:44,w:30,h:70,pivot:[271,46],glow:[271,86,26,0xFFD27A],idle:3,svg:D=>RA.lantern(D,271,46,62,'#3BAE9C')}]},
+  home:{door:[8,190,72,134],doorStand:[42,392],enter:[112,408],
+    bg:D=>RA.shell(D,{wall:'#FBE3D6',wd:'#F2CDB9',f1:'#D9A26A',f2:'#C08850',floor:'wood',base:'#B9784A'})+
+      (D?[...Array(10)].map((_,r)=>[...Array(10)].map((_,c)=>`<circle cx="${c*38+(r%2)*19+10}" cy="${r*32+14}" r="2" fill="#F2C4AE"/>`).join('')).join(''):'')+
+      RA.win(D,104,76,64,84,{cur:'#3BAE9C'})+RA.frame(D,200,70,40,32,`<path d="M206 96 L216 84 L224 92 L230 86 L236 96Z" fill="#5DBB63"/>`)+
+      RA.frame(D,246,62,28,40,st8(260,82,7,'#E06A5E'),'#3BAE9C')+RA.door(D,'#3BAE9C','#B9784A')+
+      RA.rug(D,196,406,104,26,'#F2B84B','#E06A5E')+
+      `<path d="M168 312 V268 Q168 256 180 256 H262 Q274 256 274 268 V312Z" fill="#6F8FD8" ${ol()}/><rect x="160" y="282" width="122" height="30" rx="8" fill="#6F8FD8" ${ol()}/><rect x="156" y="276" width="16" height="36" rx="7" fill="#5A79C4" ${ol()}/><rect x="270" y="276" width="16" height="36" rx="7" fill="#5A79C4" ${ol()}/>`+
+      (D?'<path d="M221 260 V282" stroke="#5A79C4" stroke-width="2"/>':''),
+    props:[
+      {id:'fridge',act:0,x:292,y:130,w:62,h:186,stand:[302,404],mark:[346,138],
+        svg:D=>`<rect x="296" y="134" width="54" height="180" rx="6" fill="#EEF4F4" ${ol()}/><path d="M296 196 H350" stroke="${OL}" stroke-width="1.5"/><rect x="302" y="150" width="4" height="30" rx="2" fill="#9AA6A3"/><rect x="302" y="206" width="4" height="40" rx="2" fill="#9AA6A3"/>`+
+          `<rect x="314" y="212" width="30" height="36" rx="2" fill="#FFF3B8" ${ol(1.2)}/><circle cx="329" cy="212" r="3" fill="#E06A5E"/>`+st8(329,230,6,'#3BAE9C')+(D?'<path d="M318 242 H340" stroke="#C9A46A" stroke-width="1.5"/>':'')},
+      {id:'duabook',act:1,x:150,y:330,w:90,h:44,stand:[196,418],hit:[148,320,94,56],
+        svg:D=>RA.table(D,154,346,82,26,'#A8683D')+`<rect x="180" y="336" width="30" height="10" rx="2" fill="#9B7BD1" ${ol(1.2)}/>`+st8(195,341,3,'#F2B84B')},
+      {id:'shelf',act:2,wall:true,x:178,y:150,w:92,h:52,stand:[222,404],
+        svg:D=>RA.shelf(D,180,196,88)+RA.books(D,186,196,76,3)},
+      {id:'lamp',toy:'light',snd:'tap',x:72,y:232,w:34,h:86,glow:[89,246,36,0xFFE08A],
+        svg:D=>`<path d="M89 314 V254" stroke="${OL}" stroke-width="4"/><path d="M89 314 V254" stroke="#B9784A" stroke-width="2"/><ellipse cx="89" cy="315" rx="12" ry="4" fill="#8A5634" ${ol(1.3)}/><path d="M76 256 H102 L96 234 H82Z" fill="#F2B84B" ${ol()}/>`},
+      {id:'cushion',toy:'hop',snd:'pop',x:226,y:262,w:40,h:30,svg:D=>`<rect x="230" y="266" width="32" height="22" rx="8" fill="#F2B84B" ${ol(1.4)}/>`+st8(246,277,4,'#E06A5E')},
+      {id:'plant',toy:'wiggle',snd:'rustle',x:250,y:330,w:44,h:76,pivot:[272,404],svg:D=>RA.plant(D,272,404,1,'#3BAE9C')},
+      {id:'clock',toy:'wiggle',snd:'tick',wall:true,x:110,y:20,w:32,h:32,pivot:[126,36],svg:D=>RA.clock(D,126,36,14)}]},
+  wudu:{door:[8,190,72,134],doorStand:[42,392],enter:[112,406],
+    bg:D=>RA.shell(D,{wall:'#E3F2F7',wd:'#CCE6EF',f1:'#BFD9E3',f2:'#A5C6D2',floor:'tile',base:'#6FA8BC'})+
+      (D?[...Array(13)].map((_,i)=>`<path d="M${i*30} 0 V312" stroke="#CCE6EF" stroke-width="1.5"/>`).join('')+[...Array(11)].map((_,i)=>`<path d="M0 ${i*30} H360" stroke="#CCE6EF" stroke-width="1.5"/>`).join(''):'')+
+      `<rect x="92" y="264" width="196" height="48" fill="#EEF4F4" ${ol()}/><rect x="88" y="256" width="204" height="12" rx="3" fill="#CFE3EA" ${ol()}/>`+
+      [118,158,198,238,272].slice(0,4).map(x=>`<rect x="${x+4}" y="${330}" width="22" height="10" rx="4" fill="#6FA8BC" ${ol(1.3)}/><path d="M${x+8} 340 v12 M${x+22} 340 v12" stroke="${OL}" stroke-width="3"/>`).join('')+
+      RA.door(D,'#6FA8BC','#3F7F95'),
+    props:[
+      {id:'taps',act:0,wall:true,x:100,y:196,w:180,h:64,stand:[190,404],mark:[274,202],hit:[94,190,192,122],
+        svg:D=>[128,168,208,248].map(x=>`<path d="M${x} 206 V222 Q${x} 230 ${x+10} 230 V238" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M${x} 206 V222 Q${x} 230 ${x+10} 230 V238" fill="none" stroke="#C9D3D6" stroke-width="4.5" stroke-linecap="round"/><rect x="${x-7}" y="200" width="14" height="6" rx="3" fill="#C9D3D6" ${ol(1.2)}/>`+(D?`<path d="M${x+10} 242 v10" stroke="#6EC6E8" stroke-width="3" stroke-linecap="round" opacity=".8"/>`:'')).join('')},
+      {id:'towels',act:1,wall:true,x:296,y:150,w:58,h:110,stand:[312,404],
+        svg:D=>`<path d="M300 160 H350" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path d="M300 160 H350" stroke="#C9D3D6" stroke-width="3" stroke-linecap="round"/><path d="M306 160 V214 H322 V160" fill="#F4A9B8" ${ol(1.4)}/><path d="M328 160 V224 H344 V160" fill="#6F8FD8" ${ol(1.4)}/>`+RA.qmark(325,240,'#3BAE9C')},
+      {id:'mirror',toy:'wiggle',snd:'ding',wall:true,x:134,y:84,w:112,h:96,pivot:[190,132],fx:[190,124,'sparkle'],
+        svg:D=>`<rect x="138" y="88" width="104" height="88" rx="40" fill="#C9A46A" ${ol()}/><rect x="146" y="96" width="88" height="72" rx="34" fill="#DDF2F7" ${ol(1.2)}/>`+(D?'<path d="M162 112 L178 100 M164 124 L190 104" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>':'')},
+      {id:'soap',toy:'hop',snd:'pop',x:262,y:240,w:26,h:18,fx:[275,240,'bubbles'],svg:D=>`<ellipse cx="275" cy="252" rx="11" ry="4" fill="#9AA6A3" ${ol(1.1)}/><rect x="266" y="243" width="18" height="9" rx="4" fill="#F4A9B8" ${ol(1.1)}/>`},
+      {id:'plant',toy:'wiggle',snd:'rustle',x:312,y:330,w:44,h:76,pivot:[334,404],svg:D=>RA.plant(D,334,404,1,'#6FA8BC')}]},
+  park:{door:[4,186,80,138],doorStand:[42,394],enter:[112,408],
+    bg:D=>RA.shell(D,{out:1,f1:'#8CCB6A',f2:'#7AB95A',f3:'#5E9E45',floor:'grass'})+
+      RA.tree(D,130,262,34,'#43A04E')+RA.tree(D,262,256,30,'#4AA552')+
+      `<g ${ol(1.3)}>${[...Array(18)].map((_,i)=>`<rect x="${i*21}" y="270" width="12" height="52" rx="5" fill="#FFF3DF"/>`).join('')}</g><path d="M0 284 H360 M0 308 H360" stroke="${OL}" stroke-width="2"/>`+
+      `<path d="M278 322 L300 214 H318 L324 322" fill="none" stroke="${OL}" stroke-width="6"/><path d="M278 322 L300 214 H318 L324 322" fill="none" stroke="#6F8FD8" stroke-width="3.5"/><path d="M318 214 Q350 250 350 322" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M318 214 Q350 250 350 322" fill="none" stroke="#F2B84B" stroke-width="10" stroke-linecap="round"/>`+
+      (D?'<path d="M286 290 H316 M290 266 H314 M294 242 H316" stroke="#6F8FD8" stroke-width="3"/>':'')+
+      `<path d="M160 322 L180 150 M250 322 L230 150 M180 150 H230" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M160 322 L180 150 M250 322 L230 150 M180 150 H230" fill="none" stroke="#E06A5E" stroke-width="4.5" stroke-linecap="round"/>`+RA.gate(D),
+    props:[
+      {id:'cards',act:0,x:208,y:330,w:100,h:56,stand:[256,418],mark:[300,336],
+        svg:D=>RA.table(D,212,348,92,34,'#C48A55')+`<g ${ol(1.1)}>${[226,244,262,280].map((x,i)=>`<rect x="${x}" y="${334+(i%2)*2}" width="14" height="14" rx="2" fill="${i===1?'#FFFFFF':'#3BAE9C'}"/>`).join('')}</g><text x="251" y="346" text-anchor="middle" style="font:700 10px serif" fill="${OL}">ب</text>`},
+      {id:'kind',act:1,x:92,y:226,w:64,h:100,stand:[124,404],mark:[150,232],
+        svg:D=>RA.sign(D,94,230,60,46,'#F4A9B8','Kind?','')+`<path d="M124 268 C118 262 112 268 117 273 L124 279 L131 273 C136 268 130 262 124 268Z" fill="#E06A5E" ${ol(1)}/>`},
+      {id:'swing',toy:'swing',snd:'whoosh',x:184,y:150,w:42,h:132,pivot:[205,152],idle:1,
+        svg:D=>`<path d="M192 152 V270 M218 152 V270" stroke="${OL}" stroke-width="1.6"/><rect x="186" y="268" width="38" height="8" rx="3" fill="#F2B84B" ${ol(1.4)}/>`},
+      {id:'ball',toy:'bounce',snd:'boing',x:150,y:416,w:30,h:30,svg:D=>`<circle cx="165" cy="431" r="13" fill="#E06A5E" ${ol()}/><path d="M152 431 Q165 422 178 431 M165 418 Q158 431 165 444" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>`},
+      {id:'kite',toy:'wiggle',snd:'whoosh',x:24,y:30,w:60,h:96,pivot:[52,58],idle:6,
+        svg:D=>`<path d="M52 34 L70 56 L52 82 L34 56Z" fill="#9B7BD1" ${ol()}/><path d="M52 34 V82 M34 56 H70" stroke="${OL}" stroke-width="1.2"/><path d="M52 82 Q42 96 54 104 Q62 112 50 122" stroke="${OL}" stroke-width="1.4" fill="none"/><path d="M48 98 l6 -2 M52 112 l6 -2" stroke="#F2B84B" stroke-width="3"/>`}]},
+  pillars:{door:[8,190,72,134],doorStand:[42,392],enter:[112,406],
+    bg:D=>RA.shell(D,{wall:'#F3E7D3',wd:'#E6D3B3',f1:'#E6D3B3',f2:'#CDB68F',floor:'tile',base:'#B9784A'})+
+      `<rect width="360" height="40" fill="#3BAE9C"/><path d="M0 40 H360" stroke="#E8C66A" stroke-width="3"/>`+(D?[...Array(12)].map((_,i)=>st8(15+i*30,20,6,'#E8C66A')).join(''):'')+
+      RA.door(D,'#3BAE9C','#C9A46A'),
+    props:[
+      {id:'cols',act:0,wall:true,x:88,y:80,w:212,h:238,stand:[194,406],mark:[296,180],
+        svg:D=>[104,148,192,236,280].map((x,i)=>`<path d="M${x-22} 312 V128 A22 22 0 0 1 ${x+22} 128" fill="none" stroke="#E8C66A" stroke-width="3" opacity="${i<4?1:0}"/>`).join('')+
+          [104,148,192,236,280].map((x,i)=>`<rect x="${x-11}" y="96" width="22" height="214" fill="#FFF8E8" ${ol()}/><rect x="${x-15}" y="84" width="30" height="14" rx="2" fill="#E6D3B3" ${ol(1.4)}/><rect x="${x-15}" y="300" width="30" height="12" rx="2" fill="#E6D3B3" ${ol(1.4)}/>`+
+            (D?`<path d="M${x-5} 100 V298 M${x+5} 100 V298" stroke="#E6D3B3" stroke-width="2"/>`:'')+`<circle cx="${x}" cy="190" r="11" fill="#3BAE9C" ${ol(1.3)}/><text x="${x}" y="195" text-anchor="middle" style="font:800 13px Trebuchet MS,Arial,sans-serif" fill="#FFFFFF">${i+1}</text>`).join('')},
+      {id:'note',act:1,x:300,y:248,w:52,h:110,stand:[312,406],
+        svg:D=>`<path d="M312 356 L320 300 M340 356 L332 300" stroke="${OL}" stroke-width="5"/><path d="M312 356 L320 300 M340 356 L332 300" stroke="#8A5634" stroke-width="3"/><rect x="302" y="252" width="48" height="56" rx="3" fill="#C48A55" ${ol()}/><rect x="307" y="257" width="38" height="46" fill="#FFF8E8"/>`+RA.qmark(326,280)},
+      ...[126,170,214,258].map((x,i)=>({id:'lan'+i,toy:'swing',snd:'ding',x:x-16,y:40,w:32,h:88+(i%2)*12,pivot:[x,42],glow:[x,112+(i%2)*12,24,0xFFE08A],idle:2,svg:D=>RA.lantern(D,x,42,84+(i%2)*12,i%2?'#E06A5E':'#F2B84B')}))]},
+  orchard:{door:[4,186,80,138],doorStand:[42,394],enter:[112,410],
+    bg:D=>RA.shell(D,{out:1,f1:'#EED9A6',f2:'#E2C78C',f3:'#C9AE76',floor:'sand'})+
+      (D?RA.palm(D,300,300,150,false)+RA.palm(D,246,312,120,false):'')+
+      `<path d="M0 300 Q90 280 180 296 T360 288 V330 H0Z" fill="#E2C78C"/>`+RA.gate(D),
+    props:[
+      {id:'palm',act:0,x:96,y:20,w:156,h:330,stand:[160,408],mark:[200,60],hit:[100,40,130,300],
+        svg:D=>RA.palm(D,162,346,280,true)},
+      {id:'crates',act:1,x:250,y:322,w:100,h:66,stand:[230,404],mark:[344,330],
+        svg:D=>`<rect x="254" y="346" width="44" height="38" fill="#C48A55" ${ol()}/><rect x="300" y="346" width="44" height="38" fill="#C48A55" ${ol()}/>`+(D?'<path d="M254 358 H298 M254 372 H298 M300 358 H344 M300 372 H344" stroke="#A8683D" stroke-width="2"/>':'')+
+          `<ellipse cx="276" cy="342" rx="18" ry="5" fill="#FFFFFF" ${ol(1.2)}/><ellipse cx="322" cy="342" rx="18" ry="5" fill="#FFFFFF" ${ol(1.2)}/><g ${ol(.9)}>${[268,276,284,314,322,330].map(x=>`<ellipse cx="${x}" cy="339" rx="3" ry="3.8" fill="#7A3E14"/>`).join('')}</g>`},
+      {id:'basket',toy:'hop',snd:'pop',x:196,y:412,w:46,h:36,svg:D=>`<path d="M200 424 H238 L232 446 H206Z" fill="#D9A46A" ${ol()}/><path d="M204 424 Q219 406 234 424" fill="none" stroke="${OL}" stroke-width="2.5"/><g ${ol(.9)}><ellipse cx="212" cy="422" rx="3.4" ry="4.2" fill="#7A3E14"/><ellipse cx="220" cy="420" rx="3.4" ry="4.2" fill="#7A3E14"/><ellipse cx="228" cy="422" rx="3.4" ry="4.2" fill="#7A3E14"/></g>`},
+      {id:'bird',toy:'fly',snd:'chirp',x:276,y:132,w:30,h:24,svg:D=>`<ellipse cx="290" cy="146" rx="11" ry="8" fill="#6F8FD8" ${ol(1.3)}/><circle cx="299" cy="140" r="5.5" fill="#6F8FD8" ${ol(1.2)}/><path d="M304 140 l5 1.5 l-5 1.5Z" fill="#F2B84B"/><path d="M282 146 Q288 140 294 147" stroke="${OL}" stroke-width="1.2" fill="#5A79C4"/>`},
+      {id:'barrow',toy:'wiggle',snd:'boing',x:286,y:404,w:62,h:44,pivot:[316,446],svg:D=>`<path d="M292 412 H334 L328 432 H298Z" fill="#3BAE9C" ${ol()}/><circle cx="314" cy="438" r="7" fill="#4B4B4B" ${ol(1.2)}/><path d="M334 414 L346 408" stroke="${OL}" stroke-width="3"/>`}]}
+};
+/* the things to do at each place, in the same order as PAYS: [title, description, action, icon] */
+function placeActs(b){
+  if(b==='masjid')return [['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat'],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz'],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads'],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz']];
+  if(b==='madrasa')return [['Recite with a listener','Microphone check or a listener confirms',reciteMenu,'mic'],['Say it from memory','Hifz check with the text hidden',memMenu,'memory'],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu,'puzzle'],['Qur\u2019an questions','The book of Allah',()=>quiz('quran'),'book'],['Arabic letters','Find the letter by its name',letterQuiz,'letter']];
+  if(b==='library')return [['Stories of the Prophets','5 quick questions',()=>quiz('prophets'),'book']];
+  if(b==='garden')return [['Good manners','5 quick questions about adab',()=>quiz('adab'),'heart']];
+  if(b==='market')return [['Give sadaqah','Share coins with the village well fund',market,'heart']];
+  if(b==='home'){const d=todayDua();return [['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua'],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz'],['All duas',DUAS.length+' everyday duas to learn',duaList,'list']]}
+  if(b==='wudu')return [['Steps of wudu','Put the steps in the right order',wuduGame,'drop'],['Wudu questions','5 quick questions',()=>quiz('wudu'),'quiz']];
+  if(b==='park')return [['Letter match','Find the pairs: each letter and its name',matchGame,'cards'],['Kind or not?','Is it a kind thing to do?',()=>quiz('kind'),'heart']];
+  if(b==='pillars')return [['Five pillars in order','Tap them from the first to the fifth',pillarsGame,'pillars'],['Pillars questions','5 quick questions',()=>quiz('pillars'),'quiz']];
+  if(b==='orchard')return [['Date harvest','Pick only the ripe dates',harvest,'dates'],['Share the dates','Counting, sharing and adding up',mathQuiz,'sums']];
+  return [];
+}
+const roomWhere=b=>({home:'You are at home.',garden:'You are in the Garden of Adab.',park:'You are in the Play Park.',orchard:'You are in the Date Orchard.'})[b]||'You are inside the '+PLACES[b]+'.';
+
 /* ---------- sheet ---------- */
 let sheetGen=0;
 function stopAudio(){if(listen.stop)listen.stop();if(window.speechSynthesis)speechSynthesis.cancel()}
 function openSheet(title){stopAudio();sheetGen++;if($('#ov').hidden){sfx('open');pushModal()}$('#sh-t').textContent=title;$('#ov').hidden=false;$('#sh-x').focus()}
 function closeSheet(fromPop){
   const was=!$('#ov').hidden;stopAudio();sheetGen++;$('#ov').hidden=true;if(was)sfx('close');if(tab==='town')renderTown();
-  if(was&&pendingLevel>=0)showLevel();else if(fromPop!==true)popModal();
+  if(was&&pendingLevel>=0)showLevel();else if(fromPop!==true)popModal('sheet');
 }
 function body(html){const b=$('#sh-b');b.innerHTML=html;return b}
 function menu(title,items){
@@ -901,6 +1480,7 @@ function menu(title,items){
 }
 function openPlace(b){
   const P=PAYS[b]?PAYS[b]():[];
+  if(WORLD.on){menu(PLACES[b],placeActs(b).map((a,i)=>[a[0],a[1],a[2],a[3],P[i]]));return}
   if(b==='masjid')menu('Masjid',[['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat',P[0]],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz',P[1]],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads',P[2]],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz',P[3]]]);
   if(b==='madrasa')menu('Madrasa',[['Recite with a listener','Microphone check or a listener confirms',reciteMenu,'mic',P[0]],['Say it from memory','Hifz check with the text hidden',memMenu,'memory',P[1]],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu,'puzzle',P[2]],['Qur\u2019an questions','The book of Allah',()=>quiz('quran'),'book',P[3]],['Arabic letters','Find the letter by its name',letterQuiz,'letter',P[4]]]);
   if(b==='library')quiz('prophets');
@@ -1490,6 +2070,7 @@ function renderParents(){
 /* ---------- wiring ---------- */
 function render(){
   if(tab!=='wardrobe')trial={};
+  if(tab!=='town')worldSleep(true);
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   ({town:renderTown,wardrobe:renderWardrobe,deeds:renderDeeds,parents:renderParents})[tab]();
 }
@@ -1497,7 +2078,11 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('.tabs button');if(t){tab=t.dataset.tab;sfx('tap');stopAudio();render();return}
   if(e.target.id==='lvl-ok'||e.target.id==='lvl'){hideLevel();return}
   const sv=e.target.closest('#view .scene svg');if(sv)tapRing(sv,e);
+  const hb=e.target.closest('#view .hits button');if(hb)hitRipple(hb,e);
   const b=e.target.closest('.bld');if(b&&tab==='town'){goPlace(b.dataset.b);return}
+  const pr=e.target.closest('#view .prop');if(pr&&tab==='town'){worldUse(pr.dataset.a);return}
+  if(e.target.id==='rm-out'){sfx('tap');worldUse('exit');return}
+  if(e.target.id==='rm-menu'){openPlace(room);return}
   const z=e.target.closest('#view [data-z]');if(z){if(z.dataset.z!==zone)goPlace('gate');return}
   const sn=e.target.closest('#view [data-snd]');if(sn){S.sound=sn.dataset.snd;save();renderTown();sfx('right');say('The narrator is on. I will read the questions to you.');return}
   const gx=e.target.closest('#view [data-gfx]');if(gx){S.gfx=gx.dataset.gfx;save();renderTown();return}
@@ -1509,9 +2094,9 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sh-x'||e.target.id==='ov')closeSheet();
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(!$('#lvl').hidden)hideLevel();else if(!$('#ov').hidden)closeSheet()}
+  if(e.key==='Escape'){if(!$('#lvl').hidden)hideLevel();else if(!$('#ov').hidden)closeSheet();else if(room&&tab==='town')worldUse('exit')}
   const b=e.target.closest&&e.target.closest('.bld');
-  if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goPlace(b.dataset.b)}
+  if(b&&b.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goPlace(b.dataset.b)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value;save()}});
 /* ---------- installable app and offline play ---------- */
