@@ -2,9 +2,11 @@
    - The page itself is fetched from the network first, so a new version arrives as soon as the
      device is online, and the saved copy is used only when offline.
    - Phaser (vendor/phaser.min.js), icons, the manifest and Google Fonts are served from the cache first.
+   - The recorded narrator clips (voice/) are kept once played, in their own cache (VOICE) that new versions keep.
    - Nothing is tracked or sent anywhere. Progress stays in localStorage.
    Change CACHE when this file or the list of app files changes. */
-const CACHE = 'madinati-2026-12-28.1';
+const CACHE = 'madinati-2026-12-28.5';
+const VOICE = 'madinati-voice-1';
 const APP = ['./', './index.html', './vendor/phaser.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -13,7 +15,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('madinati-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('madinati-') && k !== CACHE && k !== VOICE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -32,6 +34,15 @@ self.addEventListener('fetch', e => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
       return res;
     }).catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
+    return;
+  }
+
+  // Narrator clips: cache first, kept across versions (a clip's name changes whenever its words change)
+  if (url.origin === location.origin && url.pathname.includes('/voice/')) {
+    e.respondWith(caches.open(VOICE).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) c.put(req, res.clone());
+      return res;
+    }))));
     return;
   }
 

@@ -2,7 +2,7 @@
 // node tests/pwa.js /absolute/path/to/repo   (serves the folder like GitHub Pages does)
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=process.argv[2];
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg'};
 let bumped=false;
 (async()=>{
   const srv=http.createServer((q,r)=>{
@@ -24,12 +24,20 @@ let bumped=false;
   await p.waitForFunction(()=>navigator.serviceWorker&&navigator.serviceWorker.controller,null,{timeout:10000}).catch(()=>{});
   if(!await p.evaluate(()=>!!navigator.serviceWorker.controller)){await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:10000})}
   log('service worker controls the page',await p.evaluate(()=>!!navigator.serviceWorker.controller));
+  // the recorded narrator: a recorded sentence plays from voice/ana and is kept for offline use
+  const clipTest=t=>p.evaluate(async t=>{window.__dev=[];speechSynthesis.speak=u=>__dev.push(u.text);S.sound='all';S.voice='';
+    say(t);const how=say.how;await new Promise(r=>setTimeout(r,2500));stopAudio();return how+(__dev.length?' then device: '+__dev[0]:'')},t);
+  log('recorded clips listed',await p.evaluate(()=>CLIPS.size));
+  log('recorded line plays the clip',await clipTest('Masha Allah, correct!'));
+  log('clip kept for offline',await p.evaluate(async()=>(await (await caches.open('madinati-voice-1')).keys()).length>0));
+  log('unrecorded line uses the device',await clipTest('Five plus seven is twelve.'));
   await ctx.setOffline(true);await p.reload();
   await p.waitForSelector('.hits .bld[data-b="masjid"]',{timeout:15000}).catch(()=>{});
   log('opens offline',!!(await p.$('.bld[data-b="masjid"]')));
   log('Phaser world works offline',await p.evaluate(()=>WORLD.on&&!!document.querySelector('.stage canvas')));
   await p.click('.bld[data-b="library"]');await p.waitForSelector('#rm-menu',{timeout:15000});await p.click('#rm-menu');
   await p.click('.act:nth-child(1)');await p.waitForSelector('.ch');log('quiz works offline',true);await p.click('#sh-x');
+  log('recorded clip plays offline',await clipTest('Masha Allah, correct!'));
   await ctx.setOffline(false);
   // a newer page on the server shows the "new version" bar, and Update loads it
   log('no update bar while current',await p.$eval('#upd',e=>e.hidden));

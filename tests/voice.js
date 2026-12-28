@@ -15,13 +15,14 @@ const {chromium}=require('playwright');
     speechSynthesis.speak=u=>{__spoken.push({t:u.text,v:u.voice&&u.voice.name,p:u.pitch});if(u.voice&&!u.voice.localService&&window.__offline)setTimeout(()=>u.onerror&&u.onerror({error:'network'}),10)};
   });
   await p.goto('file://'+process.argv[2]);
+  await p.evaluate(()=>CLIPS.clear()); // device voices only here; tests/pwa.js checks the recorded clips
   console.log('ranked',await p.evaluate(()=>VOICES.map(v=>v.name.slice(0,22)).join(' | ')));
   await p.click('#set');await p.click('[data-snd="all"]');
   console.log('voice buttons',await p.$$eval('[data-voice]',a=>a.map(x=>x.textContent).join(' | ')));
   console.log('spoke with',await p.evaluate(()=>JSON.stringify(__spoken.at(-1))));
   await p.click('[data-voice="Samantha"]');
   console.log('chosen',await p.evaluate(()=>S.voice+' -> '+JSON.stringify(__spoken.at(-1))));
-  await p.reload();console.log('kept after reload',await p.evaluate(()=>VOICE.name));
+  await p.reload();await p.evaluate(()=>CLIPS.clear());console.log('kept after reload',await p.evaluate(()=>VOICE.name));
   await p.click('#set');await p.click('[data-voice=""]');await p.evaluate(()=>{window.__offline=true;say('Offline test')});await p.waitForTimeout(100);
   console.log('offline fallback',await p.evaluate(()=>JSON.stringify(__spoken.slice(-2).map(x=>x.v))));
   console.log('page errors:',errs);await b.close();if(errs.length)process.exit(1);
