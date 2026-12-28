@@ -236,6 +236,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 .fx svg{display:block}
 .spark{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;z-index:80;pointer-events:none;background:var(--gold)}
 .chips.lift{position:relative;z-index:55}
+button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-width:44px;min-height:36px;justify-content:center}
 .chip.bump{animation:bump .3s ease-out}
 @keyframes bump{40%{transform:scale(1.18)}}
 .ch.right,.step.ok,.mc.done{animation:pop .32s ease-out}
@@ -270,6 +271,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
     <div class="chips">
       <div class="chip" title="Barakah coins"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--gold)"/><path d="M11.6 5.1a5 5 0 1 0 0 9.8 4 4 0 1 1 0-9.8z" fill="#fff"/></svg><span id="coins">0</span><span class="sr" hidden>coins</span></div>
       <div class="chip" title="Stars of knowledge"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" fill="var(--accent)"/><rect x="4" y="4" width="12" height="12" fill="var(--accent)" transform="rotate(45 10 10)"/><circle cx="10" cy="10" r="2.6" fill="var(--surface)"/></svg><span id="stars">0</span></div>
+    <button class="chip gear" id="set" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="var(--muted)"><rect x="8.6" y="1.5" width="2.8" height="17" rx="1"/><rect x="8.6" y="1.5" width="2.8" height="17" rx="1" transform="rotate(45 10 10)"/><rect x="8.6" y="1.5" width="2.8" height="17" rx="1" transform="rotate(90 10 10)"/><rect x="8.6" y="1.5" width="2.8" height="17" rx="1" transform="rotate(135 10 10)"/><circle cx="10" cy="10" r="6"/></g><circle cx="10" cy="10" r="2.6" fill="var(--surface)"/></svg></button>
     </div>
   </header>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -298,7 +300,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-12-28.3';
+const VERSION='2026-12-28.4';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -694,7 +696,7 @@ function speakable(t){
 /* the narrator's voice: the most natural English voice on this device, and a girl's voice where there is one.
    Every device has different voices, so they are ranked by name. Microsoft's natural voices Ana and Maisie
    (Microsoft Edge) sound like young girls. Natural women's voices come next, spoken a little higher.
-   Joke voices (Bubbles, Zarvox and so on) are never used. Parents can choose another voice on the Sound card (S.voice). */
+   Joke voices (Bubbles, Zarvox and so on) are never used. Parents can choose another voice in Settings, under Sound (S.voice). */
 const V_CHILD=/\b(Ana|Maisie)\b/i;
 const V_WOMAN=/\b(female|woman|Aria|Jenny|Sonia|Libby|Natasha|Clara|Emma|Michelle|Molly|Samantha|Karen|Moira|Tessa|Serena|Fiona|Victoria|Allison|Ava|Susan|Zira|Hazel|Kate|Catherine|Zoe|Nicky|Martha|Stephanie|Kathy|Vicki|Joelle|Kiri)\b/i;
 const V_MAN=/\b(male|man|Daniel|Alex|Fred|David|Mark|George|Guy|Ryan|Thomas|Oliver|Arthur|Rishi|Aaron|Gordon|Lee|Christopher|Eric|Roger|Ralph|Albert|Junior|Reed|Rocko|Grandpa|Eddy|Brian|Andrew|Brandon|Steffan|William|Tom|Evan|Nathan)\b/i;
@@ -734,7 +736,7 @@ function speakWith(t,v,retry){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-/* the voice choice on the Sound card, shown while the narrator is on */
+/* the voice choice in Settings, shown while the narrator is on */
 function voiceRow(){
   if(S.sound!=='all'||!VOICES.length)return '<div id="vrow"></div>';
   const top=VOICES.slice(0,4),cur=S.voice&&VOICES.some(v=>v.name===S.voice)?S.voice:'';
@@ -912,13 +914,7 @@ function renderTown(fade){
     <p class="hint"><b>Riverside games:</b> letter match, date harvest and the dua of the day pay once a day too.</p>
     <p class="hint"><b>Daily deeds:</b> 3 coins for every good deed you tick.</p></div>
     <p class="hint">Spend coins in the Wardrobe on colours, trim, shoes and accessories. Give some at the Sadaqah Market too.</p></div>
-  <div class="card"><h3>Graphics</h3>
-    <div class="seg" role="group" aria-label="Graphics"><button data-gfx="detailed" aria-pressed="${D}">Detailed</button><button data-gfx="simple" aria-pressed="${!D}">Simple</button></div>
-    <p class="hint">Simple uses plainer pictures and no moving clouds. It can be faster on older phones.</p></div>
-  ${installCard()}
-  <div class="card"><h3>Sound</h3>
-    <div class="seg" role="group" aria-label="Sound">${[['off','Off'],['fx','Effects'],['all','Effects and narrator']].map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S.sound===k}">${n}</button>`).join('')}</div>
-    <p class="hint">Off by default. Effects are short taps and chimes, never music. The narrator reads questions and instructions in English. It never reads Arabic, so learn the Qur’an and duas from a real teacher.</p>${voiceRow()}</div>`;
+  <p class="hint setnote">Sound, the narrator and graphics are under <b>Settings</b> (the cog at the top).</p></div>`;
   if(W)worldMount();else markPlaces();
 }
 /* a gold dot beside each place that still pays a reward today, or a green tick when it is all done */
@@ -1001,7 +997,7 @@ function walkStop(c){
 function walkPath(sc,c,pts,speed,done,steps){
   walkStop(c);
   if(!pts.length){if(done)done();return}
-  if(calm()){const p=pts[pts.length-1];c.setPosition(p[0],p[1]);c.setDepth(p[1]);if(done)done();return}
+  if(calm()){const p=pts[pts.length-1];c.setPosition(p[0],p[1]);c.setDepth(p[1]);worldWake();if(done)done();return}
   c.bobT=sc.tweens.add({targets:c.sp,y:-7*c.k,duration:170,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
   if(steps){sfx('steps');c.stepT=sc.time.addEvent({delay:720,loop:true,callback:()=>sfx('steps')})}
   let px=c.x,py=c.y;const tw=[];
@@ -1031,20 +1027,57 @@ function townGeom(z){
 const worldKey=()=>(room?'room:'+room:'town:'+zone+':'+darkMode())+':'+GFX()+':'+lookKey(S);
 function worldInit(){
   const st=document.createElement('div');st.className='stage';WORLD.stage=st;
+  WORLD.lite=!!S.lite||oldIOS();
   WORLD.game=new Phaser.Game({type:Phaser.CANVAS,parent:st,width:MW*2,height:MH*2,backgroundColor:'#CFE6E0',banner:false,
+    render:{clearBeforeRender:false},fps:{limit:WORLD.lite?30:0},
     audio:{noAudio:true},
     input:{touch:{capture:false},keyboard:false,mouse:{preventDefaultWheel:false}},
     scale:{mode:Phaser.Scale.WIDTH_CONTROLS_HEIGHT,expandParent:false},
-    scene:{key:'w',create(){
+    scene:{key:'w',update(t,dt){worldPace(dt)},create(){
       WORLD.scene=this;this.cameras.main.setZoom(2).centerOn(MW/2,MH/2);
       this.input.on('pointerdown',worldTap);
+      worldWatch(this);
       if(this.game.canvas)this.game.canvas.style.touchAction='pan-y';
       worldMount();
     }}});
 }
+/* speed on older phones.
+   Every picture is drawn over the whole canvas, so the canvas is never cleared first.
+   worldPace: when nothing on the canvas moves (Simple graphics, or reduced motion), the game loop stops
+   drawing until something changes (worldWake). On a slow device (an iPhone on iOS 15 or older, or when
+   the first seconds of the town run below about 45 frames a second) the town is drawn 30 times a second,
+   which looks steady instead of jerky. S.lite remembers that for the next visit. */
+const oldIOS=()=>{const u=navigator.userAgent,m=u.match(/OS (\d+)_\d+(?:_\d+)? like Mac OS X/)||(isIOS()&&u.match(/Version\/(\d+)/));return !!m&&+m[1]<=15};
+function worldQuiet(sc){
+  const t=sc.time,c=sc.cameras.main;
+  if(!t||!t._active||!t._pendingInsertion)return false;
+  return !WORLD.pending&&!WORLD.busy&&sc.tweens.getTweens().length===0&&t._active.length===0&&t._pendingInsertion.length===0&&
+    !c.fadeEffect.isRunning&&!c.panEffect.isRunning&&!c.zoomEffect.isRunning&&!c.flashEffect.isRunning;
+}
+function worldPace(dt){
+  const sc=WORLD.scene,l=WORLD.game&&WORLD.game.loop;if(!sc||!l)return;
+  if(!WORLD.lite&&WORLD.built&&!WORLD.pending&&document.visibilityState==='visible'){
+    const f=WORLD.frames||(WORLD.frames=[]);if(WORLD.settle>0)WORLD.settle--;else f.push(dt);
+    if(f.length>=90){const m=f.slice().sort((a,b)=>a-b)[45];WORLD.frames=[];
+      if(m>22){WORLD.lite=true;S.lite=1;save();l.fpsLimit=30;l.hasFpsLimit=true;l._limitRate=1000/30;l.sleep();l.wake()}
+      else WORLD.paced=true}
+  }
+  if(worldQuiet(sc)){if(++WORLD.still>6&&(WORLD.lite||WORLD.paced))l.sleep()}else WORLD.still=0;
+}
+function worldWake(){
+  const l=WORLD.game&&WORLD.game.loop;WORLD.still=0;
+  if(l&&!l.running&&tab==='town'&&WORLD.stage&&WORLD.stage.isConnected)try{l.wake()}catch(e){}
+}
+function worldWatch(sc){
+  const wrap=(o,k)=>{const f=o[k];o[k]=function(){worldWake();return f.apply(this,arguments)}};
+  wrap(sc.tweens,'add');wrap(sc.tweens,'chain');wrap(sc.time,'addEvent');wrap(sc.time,'delayedCall');
+  sc.events.on('addedtoscene',worldWake);sc.events.on('removedfromscene',worldWake);
+  WORLD.stage.addEventListener('pointerdown',worldWake,true);
+  addEventListener('resize',worldWake);
+}
 /* if the canvas cannot be drawn here (an old browser, no WebGL or canvas, SVG pictures refused), go back to the plain SVG map */
 function worldFail(e){if(!WORLD.on)return;console.warn('Madinati world off:',e);WORLD.on=false;WORLD.gen++;room=null;WORLD.busy=false;try{WORLD.game&&WORLD.game.destroy(true)}catch(x){}WORLD.game=null;WORLD.scene=null;if(tab==='town')renderTown()}
-function worldSleep(on){const g=WORLD.game;if(!g||!g.loop)return;try{on?g.loop.sleep():g.loop.wake()}catch(e){}}
+function worldSleep(on){const g=WORLD.game;if(!g||!g.loop)return;WORLD.still=0;try{on?g.loop.sleep():g.loop.wake()}catch(e){}}
 /* called by renderTown: put the canvas into the page, add the buttons, rebuild only when something changed */
 function worldMount(){
   const box=$('#view .scene');if(!box)return;
@@ -1062,7 +1095,7 @@ async function worldBuild(want){
   let ok=false;
   try{ok=room?await buildRoom(sc,gen,room):await buildTown(sc,gen)}catch(e){worldFail(e);return}
   if(gen!==WORLD.gen||!ok)return;
-  WORLD.built=want;WORLD.pending='';worldMarks();
+  WORLD.built=want;WORLD.pending='';WORLD.settle=30;WORLD.frames=[];if(!WORLD.lite)WORLD.paced=false;worldWake();worldMarks();
   const cam=sc.cameras.main;cam.resetFX();cam.setZoom(2).centerOn(MW/2,MH/2);if(!calm())cam.fadeIn(300,255,250,240);
 }
 function worldClear(sc,keep){
@@ -1126,14 +1159,14 @@ async function buildRoom(sc,gen,b){
 }
 /* gold dots for places and activities that still pay a reward today, green ticks when done */
 function worldMarks(){
-  const sc=WORLD.scene;if(!sc||!WORLD.built)return;
+  const sc=WORLD.scene;if(!sc||!WORLD.built)return;worldWake();
   WORLD.marks.forEach(o=>o.destroy());WORLD.marks=[];
   const gold=cssHex('--gold'),good=cssHex('--good');
   const mk=(x,y,done)=>{
     if(done){const g=sc.add.graphics().setDepth(3001);g.fillStyle(good,1).fillCircle(x,y,7).lineStyle(1.5,0xffffff,1).strokeCircle(x,y,7);
       g.lineStyle(1.8,0xffffff,1).beginPath();g.moveTo(x-3.2,y);g.lineTo(x-1,y+2.3);g.lineTo(x+3.2,y-2.3);g.strokePath();WORLD.marks.push(g);return}
     const ring=sc.add.circle(x,y,6).setStrokeStyle(2,gold).setDepth(3001),dot=sc.add.circle(x,y,5.5,gold).setStrokeStyle(1.5,0xffffff).setDepth(3002);
-    if(!calm())sc.tweens.add({targets:ring,scale:{from:.7,to:1.9},alpha:{from:.9,to:0},duration:1800,repeat:-1});
+    if(!calm()&&GFX())sc.tweens.add({targets:ring,scale:{from:.7,to:1.9},alpha:{from:.9,to:0},duration:1800,repeat:-1});else ring.setScale(1.45).setAlpha(.55);
     WORLD.marks.push(ring,dot);
   };
   if(room){const P=PAYS[room]?PAYS[room]():[];ROOMS[room].props.forEach(p=>{if(p.act==null||!P[p.act])return;const [x,y]=p.mark||[p.x+p.w-6,p.y+6];mk(x,y,P[p.act].every(paid))})}
@@ -1206,7 +1239,7 @@ function worldUse(a){
 }
 /* toys: things in a room that only react when tapped */
 function toy(sc,s,p){
-  sfx(p.snd||'pop');
+  sfx(p.snd||'pop');worldWake();
   if(p.toy==='light'){p.on=!p.on;if(p.glowObj){if(calm())p.glowObj.setAlpha(p.on?.3:0);else sc.tweens.add({targets:p.glowObj,alpha:p.on?.3:0,duration:250})}}
   if(calm())return;
   sc.tweens.killTweensOf(s);s.setAngle(0).setPosition(s.x0,s.y0).setScale(.5);
@@ -1508,6 +1541,21 @@ function placeActs(b){
 }
 const roomWhere=b=>({home:'You are at home.',garden:'You are in the Garden of Adab.',park:'You are in the Play Park.',orchard:'You are in the Date Orchard.'})[b]||'You are inside the '+PLACES[b]+'.';
 
+/* the Settings sheet (cog button at the top): graphics, sound, narrator voice and installing */
+function settingsSheet(){openSheet('Settings');settingsBody()}
+function settingsBody(){
+  const D=GFX();
+  body(`<div id="setb">
+  <div class="card"><h3>Sound</h3>
+    <div class="seg" role="group" aria-label="Sound">${[['off','Off'],['fx','Effects'],['all','Effects and narrator']].map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S.sound===k}">${n}</button>`).join('')}</div>
+    <p class="hint">Off by default. Effects are short taps and chimes, never music. The narrator reads questions and instructions in English. It never reads Arabic, so learn the Qur’an and duas from a real teacher.</p>${voiceRow()}</div>
+  <div class="card"><h3>Graphics</h3>
+    <div class="seg" role="group" aria-label="Graphics"><button data-gfx="detailed" aria-pressed="${D}">Detailed</button><button data-gfx="simple" aria-pressed="${!D}">Simple</button></div>
+    <p class="hint">Simple uses plainer pictures and nothing moves on its own, so it is smoother and saves battery on older phones.${WORLD.lite?' This device draws the town 30 times a second to stay smooth.':''}</p></div>
+  ${installCard()}
+  <p class="hint">Faces and the progress report are on the Parents tab.</p></div>`);
+}
+const settingsOpen=()=>!!$('#setb')&&!$('#ov').hidden;
 /* ---------- sheet ---------- */
 let sheetGen=0;
 function stopAudio(){if(listen.stop)listen.stop();if(window.speechSynthesis)speechSynthesis.cancel()}
@@ -2129,9 +2177,10 @@ document.addEventListener('click',e=>{
   if(e.target.id==='rm-out'){sfx('tap');worldUse('exit');return}
   if(e.target.id==='rm-menu'){openPlace(room);return}
   const z=e.target.closest('#view [data-z]');if(z){if(z.dataset.z!==zone)goPlace('gate');return}
-  const sn=e.target.closest('#view [data-snd]');if(sn){S.sound=sn.dataset.snd;save();renderTown();sfx('right');say('The narrator is on. I will read the questions to you.');return}
-  const vc=e.target.closest('#view [data-voice]');if(vc){S.voice=vc.dataset.voice;save();pickVoice();say('Hello! This is how I will read the questions to you.');return}
-  const gx=e.target.closest('#view [data-gfx]');if(gx){S.gfx=gx.dataset.gfx;save();renderTown();return}
+  if(e.target.closest('#set')){sfx('tap');settingsSheet();return}
+  const sn=e.target.closest('#setb [data-snd]');if(sn){S.sound=sn.dataset.snd;save();settingsBody();sfx('right');say('The narrator is on. I will read the questions to you.');return}
+  const vc=e.target.closest('#setb [data-voice]');if(vc){S.voice=vc.dataset.voice;save();pickVoice();say('Hello! This is how I will read the questions to you.');return}
+  const gx=e.target.closest('#setb [data-gfx]');if(gx){S.gfx=gx.dataset.gfx;save();settingsBody();sfx('tap');return}
   const bu=e.target.closest('#view [data-buy]');if(bu){buy(bu.dataset.buy);return}
   const rm=e.target.closest('#view [data-rm]');if(rm){delete trial[rm.dataset.rm];renderWardrobe();return}
   const w=e.target.closest('#view [data-w]');if(w){wtab=w.dataset.w;renderWardrobe();return}
@@ -2155,9 +2204,9 @@ function installCard(){
   if(isIOS())return `<div class="card"><h3>Add Madinati to your home screen</h3><p class="hint">In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>. It then opens full screen and works without the internet. Note: on iPhone and iPad, the home screen app keeps its own progress, separate from Safari.</p></div>`;
   return '';
 }
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='town'&&$('#ov').hidden)renderTown()});
-window.addEventListener('appinstalled',()=>{installEvt=null;toast('Madinati is on your home screen.');if(tab==='town')renderTown()});
-document.addEventListener('click',e=>{if(e.target.id==='inst'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;if(tab==='town')renderTown()})}});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(settingsOpen())settingsBody()});
+window.addEventListener('appinstalled',()=>{installEvt=null;toast('Madinati is on your home screen.');if(settingsOpen())settingsBody()});
+document.addEventListener('click',e=>{if(e.target.id==='inst'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;if(settingsOpen())settingsBody()})}});
 /* "A new version is ready": shown when a new service worker takes over, or when the app comes back
    to the screen and the page on the server has a different VERSION (checked at most every 15 minutes). */
 const showUpdate=()=>{$('#upd').hidden=false};

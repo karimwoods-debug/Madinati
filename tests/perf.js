@@ -1,7 +1,8 @@
 // Speed check: node tests/perf.js /absolute/path/to/index.html (needs playwright).
 // Slows the CPU down 6 times (roughly an older Android phone) and measures building the town and a room
 // with Phaser, the frame rate while the avatar walks, inside a room and while reward effects play, and
-// opening a quiz. Set CLASSIC=1 to measure the plain SVG map instead (the page with ?classic).
+// opening a quiz. It also measures how busy the page keeps the processor while the town sits still
+// (Simple graphics should rest at 0 percent once nothing moves). Set CLASSIC=1 to measure the plain SVG map instead (the page with ?classic).
 const {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:400,height:800}});const p=await ctx.newPage();
@@ -16,6 +17,9 @@ const {chromium}=require('playwright');
   const fps=ms=>new Promise(r=>{let n=0,worst=0,last=performance.now();const t0=last;
     const f=now=>{n++;worst=Math.max(worst,now-last);last=now;if(now-t0<ms)requestAnimationFrame(f);else r({fps:Math.round(n*1000/(now-t0)),worst:Math.round(worst)})};requestAnimationFrame(f)});
   const F=fps.toString();
+  await cdp.send('Performance.enable');
+  const busy=async ms=>{const m=async()=>(await cdp.send('Performance.getMetrics')).metrics.find(x=>x.name==='TaskDuration').value;
+    const a=await m();await p.waitForTimeout(ms);return Math.round((await m()-a)/(ms/1000)*100)+'%'};
   const built=()=>p.waitForFunction(()=>WORLD.built&&!WORLD.pending,null,{timeout:30000});
   for(const g of ['detailed','simple']){
     await p.evaluate(g=>{S.gfx=g;save();render()},g);
@@ -26,6 +30,7 @@ const {chromium}=require('playwright');
       await built();
       const t0=await p.evaluate(()=>{WORLD.built='';WORLD.pending='';const a=performance.now();renderTown();return a});
       await built();log(g+': build town with Phaser (ms)',Math.round(await p.evaluate(a=>performance.now()-a,t0)));
+      await p.waitForTimeout(6000);log(g+': processor busy, town standing still',await busy(3000));
     }
     const walk=await p.evaluate(F=>{const m=new Function('return '+F)();goPlace(pos==='library'?'madrasa':'library');return m(900)},F);
     log(g+': walking fps / worst frame ms',walk.fps+' / '+walk.worst);
