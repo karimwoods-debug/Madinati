@@ -298,7 +298,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-12-28.2';
+const VERSION='2026-12-28.3';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1570,7 +1570,7 @@ function quiz(id,custom){
       b.querySelectorAll('.ch').forEach(c=>{c.disabled=true;if(q.o[+c.dataset.k]===q.a)c.classList.add('right');else if(c!==btn)c.classList.add('dim')});
       if(!ok)btn.classList.add('wrong','shake'); else {score++;burst(btn)}
       $('#fb').innerHTML=`<p class="fb"><b>${ok?'Masha’Allah, correct!':'Not this time.'}</b> ${esc(q.e)}</p><button class="btn" id="nx" style="margin-top:10px;width:100%">${i+1<list.length?'Next':'See result'}</button>`;
-      say(ok?'Masha Allah, correct!':'Not this time. The answer is '+(q.big||q.long?'shown in green':q.a)+'.',q.e);
+      say(ok?'Masha Allah, correct!':'Not this time. The answer is '+(q.big||q.long?'shown in green':q.a)+'.',q.se!=null?q.se:q.e);
       $('#nx').focus();$('#nx').onclick=()=>{i++;i<list.length?ask():finish()};
     });
   };
@@ -1630,7 +1630,7 @@ function duaList(){
   menu('All duas',DUAS.map(d=>[d.n+(d===todayDua()?' (today)':''),`We say it ${d.when}.`,()=>duaCard(d,false),'dua',['dua:'+d.id]]));
 }
 function duaQuiz(){
-  const items=shuffle(DUAS).slice(0,5).map(d=>({q:`Which dua do we say ${d.when}?`,o:[d.ar,...shuffle(DUAS.filter(x=>x!==d)).slice(0,2).map(x=>x.ar)],a:d.ar,e:`${d.t}: “${d.m}”`,long:true}));
+  const items=shuffle(DUAS).slice(0,5).map(d=>({q:`Which dua do we say ${d.when}?`,o:[d.ar,...shuffle(DUAS.filter(x=>x!==d)).slice(0,2).map(x=>x.ar)],a:d.ar,e:`${d.t}: “${d.m}”`,se:`It means: ${d.m}`,long:true})); /* se: what the narrator says, never the transliteration */
   quiz('duas',{id:'duas',again:duaQuiz,title:'Which dua?',items});
 }
 
