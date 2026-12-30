@@ -2,7 +2,7 @@
 // node tests/pwa.js /absolute/path/to/repo   (serves the folder like GitHub Pages does)
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=process.argv[2];
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.mp4':'video/mp4','.jpg':'image/jpeg'};
 let bumped=false;
 (async()=>{
   const srv=http.createServer((q,r)=>{
@@ -60,6 +60,16 @@ let bumped=false;
   await p.click('[data-tab="parents"]');await p.click('[data-face="none"]');
   // iPhone 7 (iOS 15) has no color-mix(): CSS must not use it
   const css=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  // the opening film and the title screen (test robots only see them with ?splash and ?title)
+  await p.goto(base+'?splash&title');
+  log('opening film shows',await p.evaluate(()=>Splash.on&&!document.querySelector('#splash').hidden));
+  await p.waitForFunction(()=>!Splash.on,null,{timeout:20000});
+  log('title screen after the film',await p.evaluate(()=>titleOn()&&document.activeElement.id==='t-play'));
+  log('town rests behind the title',await p.evaluate(()=>!WORLD.game||!WORLD.game.loop.running));
+  await p.click('#t-play');
+  log('play goes to the town',await p.evaluate(()=>!titleOn()&&tab==='town'));
+  await p.click('.brand');log('the name at the top goes back to the title',await p.evaluate(()=>titleOn()));
+  await p.goto(base);log('no film or title for test robots by default',await p.evaluate(()=>!Splash.on&&!titleOn()));
   log('no color-mix in CSS',!css.includes('color-mix('));
   console.log('page errors:',errs);await b.close();srv.close();
   if(errs.length)process.exit(1);

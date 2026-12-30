@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="Madinati">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head><body>
+<div id="splash" hidden aria-hidden="true"><video muted playsinline preload="auto" disablepictureinpicture></video></div>
+<script>/* the opening film: decided first, so the game never flashes before it (see Splash in the main script) */
+(function(){var again=null;try{again=sessionStorage.getItem('splash-skip');sessionStorage.removeItem('splash-skip')}catch(e){}
+if(again||(navigator.webdriver&&!/[?&]splash\b/.test(location.search)))return;document.getElementById('splash').hidden=false})();</script>
+<div id="title" hidden></div>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -236,6 +241,21 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 .fx svg{display:block}
 .spark{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;z-index:80;pointer-events:none;background:var(--gold)}
 .chips.lift{position:relative;z-index:55}
+.brand{cursor:pointer}
+#splash{position:fixed;inset:0;z-index:90;background:#0d0d11;transition:opacity .4s;touch-action:none}
+#splash video{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+#title{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto;background:var(--sky2)}
+.t-bg{position:fixed;inset:0}.t-bg svg{width:100%;height:100%;display:block}
+.t-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:20px 22px 18px;width:min(340px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 12px 34px rgba(0,0,0,.2);animation:up .35s ease-out}
+.t-card h1{font-size:40px;line-height:1.05}
+.t-logo{border-radius:18px;width:64px;height:64px}
+.t-sub{color:var(--muted);margin-top:-4px}
+.t-me svg{display:block;width:84px;height:134px}
+.t-hi{font-weight:800}
+.t-play{min-width:220px;font-size:20px;min-height:56px;margin-top:4px}
+.t-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.t-credit{position:relative;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:var(--surface);padding:4px 12px;border-radius:99px;opacity:.9}
+@media (prefers-reduced-motion:reduce){.t-card{animation:none}#splash{transition:none}}
 button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-width:44px;min-height:36px;justify-content:center}
 .chip.bump{animation:bump .3s ease-out}
 @keyframes bump{40%{transform:scale(1.18)}}
@@ -267,7 +287,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1>Madinati</h1><small>My city of learning</small></div>
+    <div class="brand" role="button" tabindex="0" title="Title screen" aria-label="Madinati, back to the title screen"><h1>Madinati</h1><small>My city of learning</small></div>
     <div class="chips">
       <div class="chip" title="Barakah coins"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--gold)"/><path d="M11.6 5.1a5 5 0 1 0 0 9.8 4 4 0 1 1 0-9.8z" fill="#fff"/></svg><span id="coins">0</span><span class="sr" hidden>coins</span></div>
       <div class="chip" title="Stars of knowledge"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" fill="var(--accent)"/><rect x="4" y="4" width="12" height="12" fill="var(--accent)" transform="rotate(45 10 10)"/><circle cx="10" cy="10" r="2.6" fill="var(--surface)"/></svg><span id="stars">0</span></div>
@@ -300,7 +320,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-12-28.5';
+const VERSION='2026-12-30.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1115,6 +1135,7 @@ function worldQuiet(sc){
 }
 function worldPace(dt){
   const sc=WORLD.scene,l=WORLD.game&&WORLD.game.loop;if(!sc||!l)return;
+  if(titleOn()){l.sleep();return}
   if(!WORLD.lite&&WORLD.built&&!WORLD.pending&&document.visibilityState==='visible'){
     const f=WORLD.frames||(WORLD.frames=[]);if(WORLD.settle>0)WORLD.settle--;else f.push(dt);
     if(f.length>=90){const m=f.slice().sort((a,b)=>a-b)[45];WORLD.frames=[];
@@ -1125,7 +1146,7 @@ function worldPace(dt){
 }
 function worldWake(){
   const l=WORLD.game&&WORLD.game.loop;WORLD.still=0;
-  if(l&&!l.running&&tab==='town'&&WORLD.stage&&WORLD.stage.isConnected)try{l.wake()}catch(e){}
+  if(l&&!l.running&&tab==='town'&&!titleOn()&&WORLD.stage&&WORLD.stage.isConnected)try{l.wake()}catch(e){}
 }
 function worldWatch(sc){
   const wrap=(o,k)=>{const f=o[k];o[k]=function(){worldWake();return f.apply(this,arguments)}};
@@ -1136,7 +1157,7 @@ function worldWatch(sc){
 }
 /* if the canvas cannot be drawn here (an old browser, no WebGL or canvas, SVG pictures refused), go back to the plain SVG map */
 function worldFail(e){if(!WORLD.on)return;console.warn('Madinati world off:',e);WORLD.on=false;WORLD.gen++;room=null;WORLD.busy=false;try{WORLD.game&&WORLD.game.destroy(true)}catch(x){}WORLD.game=null;WORLD.scene=null;if(tab==='town')renderTown()}
-function worldSleep(on){const g=WORLD.game;if(!g||!g.loop)return;WORLD.still=0;try{on?g.loop.sleep():g.loop.wake()}catch(e){}}
+function worldSleep(on){const g=WORLD.game;if(!g||!g.loop)return;WORLD.still=0;if(!on&&titleOn())return;try{on?g.loop.sleep():g.loop.wake()}catch(e){}}
 /* called by renderTown: put the canvas into the page, add the buttons, rebuild only when something changed */
 function worldMount(){
   const box=$('#view .scene');if(!box)return;
@@ -1615,12 +1636,58 @@ function settingsBody(){
   <p class="hint">Faces and the progress report are on the Parents tab.</p></div>`);
 }
 const settingsOpen=()=>!!$('#setb')&&!$('#ov').hidden;
+/* ---------- opening film and title screen ----------
+   Splash: True Dawn Interactive's film (media/splash.mp4, the studio's own, also used in VirtuaRuqyah) plays at each start.
+   It is always silent here, because Madinati has no music. A tap, Enter or Space skips it after 1.5 seconds. It never
+   holds the game up: no file, an error, or nothing playing after 4 seconds goes straight on. With reduced motion the
+   studio's logo (media/splash.jpg) shows still for 1.5 seconds instead. It is not shown again when the page reloads
+   itself for an update (splash-skip in sessionStorage). Test robots skip it, except with ?splash in the address.
+   Title: the first screen after the film. Play goes to the town, Settings opens the Settings sheet over it, and
+   For parents goes to the Parents tab. Tapping the Madinati name at the top comes back to it. While it shows, the
+   town's game loop rests. Test robots skip it, except with ?title. */
+const Splash={
+  on:false,
+  start(){
+    const d=$('#splash');if(!d||d.hidden)return;this.on=true;const v=this.v=d.querySelector('video'),stop=()=>this.end();
+    this.skip=e=>{if(e.type==='keydown'&&!['Enter',' ','Escape'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();if(this.t0&&performance.now()-this.t0>1500)stop()};
+    d.addEventListener('pointerdown',this.skip);addEventListener('keydown',this.skip,true);
+    if(calm()){v.remove();this.v=null;d.style.background='#0d0d11 url(media/splash.jpg) center/contain no-repeat';this.t0=performance.now();this.t=setTimeout(stop,1500);return}
+    this.t=setTimeout(stop,4000);
+    v.onplaying=()=>{if(this.t0)return;this.t0=performance.now();clearTimeout(this.t);this.t=setTimeout(stop,((v.duration||10)+3)*1000)};
+    v.onended=v.onerror=stop;
+    /* fetched whole, then played from memory: Safari asks for videos in pieces, which the offline cache cannot answer */
+    v.muted=true;
+    fetch('media/splash.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(!this.on)return;v.src=this.url=URL.createObjectURL(b);return v.play()}).catch(stop);
+  },
+  end(){
+    if(!this.on)return;this.on=false;clearTimeout(this.t);removeEventListener('keydown',this.skip,true);
+    const d=$('#splash'),v=this.v;if(v){v.onended=v.onerror=v.onplaying=null;try{v.pause()}catch(e){}}
+    d.style.opacity=0;setTimeout(()=>{d.remove();if(this.url)URL.revokeObjectURL(this.url)},calm()?0:420);
+    if(titleOn()&&$('#ov').hidden)$('#t-play').focus();
+  }
+};
+const titleOn=()=>{const t=$('#title');return !!t&&!t.hidden};
+function showTitle(){
+  const t=$('#title'),nm=S.name.trim(),D=GFX(),old=S.stars>0||S.coins!==10;
+  t.innerHTML=`<div class="t-bg" aria-hidden="true"><svg viewBox="0 0 360 456" preserveAspectRatio="xMidYMid slice">${sceneDefs()}${sceneBg(D)}${artOld(D).replace(/<text class="lbl"[^>]*>[^<]*<\/text>/g,'')}</svg></div>
+  <div class="t-card" role="dialog" aria-modal="true" aria-labelledby="t-h">
+    <img class="t-logo" src="icons/icon-192.png" alt="">
+    <h1 id="t-h">Madinati</h1><p class="t-sub">My city of learning</p>
+    <div class="t-me" aria-hidden="true"><svg viewBox="0 0 100 160">${avatar(S)}</svg></div>
+    <p class="t-hi">${nm?'Assalamu alaykum, '+esc(nm)+'!':'Assalamu alaykum!'}</p>
+    <button class="btn t-play" id="t-play">${old?'Continue':'Play'}</button>
+    <div class="t-row"><button class="btn alt" id="t-set">Settings</button><button class="btn alt" id="t-par">For parents</button></div>
+  </div>
+  <p class="t-credit">True Dawn Interactive</p>`;
+  t.hidden=false;worldSleep(true);if(!Splash.on&&$('#ov').hidden)$('#t-play').focus();
+}
+function hideTitle(){const t=$('#title');t.hidden=true;t.innerHTML='';if(tab==='town'){worldSleep(false);worldWake()}}
 /* ---------- sheet ---------- */
 let sheetGen=0;
 function stopAudio(){if(listen.stop)listen.stop();stopClips();if(window.speechSynthesis)speechSynthesis.cancel()}
 function openSheet(title){stopAudio();sheetGen++;if($('#ov').hidden){sfx('open');pushModal()}$('#sh-t').textContent=title;$('#ov').hidden=false;$('#sh-x').focus()}
 function closeSheet(fromPop){
-  const was=!$('#ov').hidden;stopAudio();sheetGen++;$('#ov').hidden=true;if(was)sfx('close');if(tab==='town')renderTown();
+  const was=!$('#ov').hidden;stopAudio();sheetGen++;$('#ov').hidden=true;if(was)sfx('close');if(tab==='town')renderTown();if(titleOn())showTitle();
   if(was&&pendingLevel>=0)showLevel();else if(fromPop!==true)popModal('sheet');
 }
 function body(html){const b=$('#sh-b');b.innerHTML=html;return b}
@@ -2236,7 +2303,10 @@ document.addEventListener('click',e=>{
   if(e.target.id==='rm-out'){sfx('tap');worldUse('exit');return}
   if(e.target.id==='rm-menu'){openPlace(room);return}
   const z=e.target.closest('#view [data-z]');if(z){if(z.dataset.z!==zone)goPlace('gate');return}
-  if(e.target.closest('#set')){sfx('tap');settingsSheet();return}
+  if(e.target.closest('#set')||e.target.id==='t-set'){sfx('tap');settingsSheet();return}
+  if(e.target.id==='t-play'){sfx('tap');hideTitle();return}
+  if(e.target.id==='t-par'){sfx('tap');hideTitle();tab='parents';render();return}
+  if(e.target.closest('.brand')){sfx('tap');stopAudio();showTitle();return}
   const sn=e.target.closest('#setb [data-snd]');if(sn){S.sound=sn.dataset.snd;save();settingsBody();sfx('right');say('The narrator is on. I will read the questions to you.');return}
   const vc=e.target.closest('#setb [data-voice]');if(vc){S.voice=vc.dataset.voice;save();pickVoice();say('Hello! This is how I will read the questions to you.');return}
   const gx=e.target.closest('#setb [data-gfx]');if(gx){S.gfx=gx.dataset.gfx;save();settingsBody();sfx('tap');return}
@@ -2248,7 +2318,8 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sh-x'||e.target.id==='ov')closeSheet();
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(!$('#lvl').hidden)hideLevel();else if(!$('#ov').hidden)closeSheet();else if(room&&tab==='town')worldUse('exit')}
+  if(e.key==='Escape'){if(!$('#lvl').hidden)hideLevel();else if(!$('#ov').hidden)closeSheet();else if(room&&tab==='town'&&!titleOn())worldUse('exit')}
+  if(e.key==='Enter'&&e.target.closest&&e.target.closest('.brand')){sfx('tap');showTitle();return}
   const b=e.target.closest&&e.target.closest('.bld');
   if(b&&b.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goPlace(b.dataset.b)}
 });
@@ -2269,7 +2340,7 @@ document.addEventListener('click',e=>{if(e.target.id==='inst'&&installEvt){insta
 /* "A new version is ready": shown when a new service worker takes over, or when the app comes back
    to the screen and the page on the server has a different VERSION (checked at most every 15 minutes). */
 const showUpdate=()=>{$('#upd').hidden=false};
-$('#upd-go').onclick=()=>location.reload();
+$('#upd-go').onclick=()=>{try{sessionStorage.setItem('splash-skip',1)}catch(e){}location.reload()};
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   const had=!!navigator.serviceWorker.controller;
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
@@ -2284,6 +2355,7 @@ async function checkVersion(force){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 renderTop();render();
+Splash.start();if(!navigator.webdriver||/[?&]title\b/.test(location.search))showTitle();
 $('#ver').textContent='Version '+VERSION+'.';
 </script>
 </body></html>
