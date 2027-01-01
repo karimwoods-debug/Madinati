@@ -16,7 +16,7 @@ const FAKE=`(()=>{
   Fake.count=0;window.webkitSpeechRecognition=Fake;window.SpeechRecognition=Fake;
 })()`;
 (async()=>{
-  const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:400,height:800}})).newPage();
+  const b=await chromium.launch();let p=await (await b.newContext({viewport:{width:400,height:800}})).newPage();
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   // serve over http (like github.io) so file-specific messages do not apply
   const fs=require('fs'),dir=require('path').dirname(process.argv[2]),html=fs.readFileSync(process.argv[2]);
@@ -62,6 +62,28 @@ const FAKE=`(()=>{
   await p.click('#mic');await p.waitForFunction(()=>!document.querySelector('#mic.live'),null,{timeout:8000});
   log('wrong words result',(await p.textContent('#res')).trim().slice(0,30));
   log('note removed once recognition works',!(await p.$('#nosr'))&&await p.evaluate(()=>!S.noSR));
+  // 5) a restart that is refused is not a blocked microphone (Safari only lets a tap start a session)
+  await p.evaluate(()=>{window.__sessions=0;__plan.length=0;__plan.push({end:true},{error:'not-allowed'})});
+  await p.click('#mic');await p.waitForFunction(()=>!document.querySelector('#mic.live'),null,{timeout:8000});await p.waitForTimeout(300);
+  log('refused restart: message',(await p.textContent('#res')).trim().slice(0,30));
+  log('refused restart: no device flag',await p.evaluate(()=>!S.noSR));
+  // 6) iPhone Safari: one continuous session, and iPhone steps when speech recognition is off
+  const ip=await (await b.newContext({viewport:{width:375,height:667},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1'})).newPage();
+  ip.on('pageerror',e=>errs.push(e.message));await ip.addInitScript(FAKE);await ip.goto('http://127.0.0.1:'+srv.address().port+'/');
+  const P0=p;p=ip;await open();
+  await p.evaluate(()=>{window.__sessions=0;__plan.length=0;__plan.push({results:[{t:'بسم الله الرحمن الرحيم',final:true}]})});
+  await p.click('#mic');await p.waitForFunction(()=>!document.querySelector('#mic.live'),null,{timeout:8000});
+  log('iPhone: words heard',(await p.textContent('#res')).trim().slice(0,30));
+  log('iPhone: continuous, one session',await p.evaluate(()=>window.__sessions));
+  await p.evaluate(()=>{window.__sessions=0;__plan.length=0;__plan.push({end:true})});
+  await p.click('#mic');await p.waitForFunction(()=>!document.querySelector('#mic.live'),null,{timeout:8000});
+  log('iPhone: silence, no restart',await p.evaluate(()=>window.__sessions)+' / '+(await p.textContent('#res')).trim().slice(0,25));
+  await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[{stop(){}}]});__plan.length=0;__plan.push({error:'service-not-allowed'})});
+  await p.click('#mic');await p.waitForFunction(()=>document.querySelector('#res').textContent.includes('mic: ok'));
+  const t=await p.textContent('#res');
+  log('iPhone: Siri and Dictation steps',t.includes('Siri')&&t.includes('Dictation')&&t.includes('Arabic'));
+  log('iPhone: no Huawei or Google advice',!/Huawei|Google/.test(t));
+  p=P0;
   console.log('page errors:',errs);await b.close();srv.close();
   if(errs.length)process.exit(1);
 })().catch(e=>{console.error('FAIL',e.message);process.exit(1)});
