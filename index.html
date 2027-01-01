@@ -320,7 +320,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2026-12-30.1';
+const VERSION='2027-01-01.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1903,12 +1903,14 @@ function grade(expected,alts){let best={ok:[],score:-1};for(const a of alts){con
 /* Android Chrome often ends a recognition session at once, before the child speaks.
    So keep restarting until we hear something, then keep going until a short silence.
    Recognition asks for the microphone itself: opening it first with getUserMedia
-   can make Android end the session straight away. */
+   can make Android end the session straight away.
+   iPhone and iPad (Safari) are different: a new session may only start from a tap, so a restart is refused with
+   "not-allowed". There one continuous session listens instead, and a refused restart anywhere just ends listening. */
 let lastLog='';
 function listen(done,opt={}){
   if(!SRC){done({err:'unsupported'});return}
-  if(window.speechSynthesis)speechSynthesis.cancel();
-  const gen=sheetGen,t0=Date.now(),LIMIT=opt.limit||25000,log=[];
+  if(window.speechSynthesis)speechSynthesis.cancel();stopClips();
+  const gen=sheetGen,t0=Date.now(),LIMIT=opt.limit||25000,log=[],IOS=isIOS();
   let fin=false,rec=null,segs=[],interim='',gotNew=false,sessions=0,idle=0,cap=0;
   const text=()=>[...segs.map(a=>a[0]),interim].join(' ').trim();
   const alts=()=>{const t=text();if(!t)return null;const out=[t];
@@ -1924,7 +1926,7 @@ function listen(done,opt={}){
   const start=()=>{
     if(fin)return;sessions++;gotNew=false;
     try{rec=new SRC()}catch(e){finish('unsupported');return}
-    rec.lang='ar-SA';rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=false;
+    rec.lang='ar-SA';rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=IOS;
     rec.onresult=e=>{
       clearTimeout(idle);interim='';
       for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
@@ -1933,10 +1935,14 @@ function listen(done,opt={}){
       if(opt.onHear)opt.onHear(text());
       if(opt.enough&&opt.enough(text()))finish();
     };
-    rec.onerror=e=>{log.push(e.error);if(HARD.includes(e.error))finish(e.error)};
+    rec.onerror=e=>{log.push(e.error);
+      /* only the first session is started by the tap; a later one refused is a restart rule, not a blocked microphone */
+      if(sessions>1&&(e.error==='not-allowed'||e.error==='service-not-allowed')){finish();return}
+      if(HARD.includes(e.error))finish(e.error)};
     rec.onend=()=>{
       log.push('end');if(fin)return;
       if(interim){segs.push([interim]);interim=''}
+      if(IOS){finish();return}
       const more=Date.now()-t0<LIMIT&&sessions<20;
       if(!text()){more?setTimeout(start,120):finish('no-speech');return}
       if(gotNew&&more){setTimeout(start,120);clearTimeout(idle);idle=setTimeout(()=>finish(),2500);return}
@@ -1976,8 +1982,16 @@ const HUAWEI=/huawei|honor|harmonyos|hmscore|huaweibrowser/i.test(navigator.user
 const noSRNote=()=>S.noSR?'<p class="note" id="nosr">Last time, the microphone check could not run on this device, so a listener can tick the boxes instead. You can still try the microphone.</p>':'';
 function errMsg(c,probe){
   const embedded=window.top!==window, secure=window.isSecureContext!==false, file=location.protocol==='file:', local=file||location.protocol==='content:';
-  const code=` <small>(code: ${esc(c)}, ${esc(lastLog)}${probe?', mic: '+esc(probe):''}, ${embedded?'embedded':'own page'}, ${local?'saved file':'web page'}, ${secure?'secure':'not secure'}, v${VERSION})</small>`;
+  const ios=isIOS(),code=` <small>(code: ${esc(c)}, ${esc(lastLog)}${probe?', mic: '+esc(probe):''}${ios?', ios':''}, ${embedded?'embedded':'own page'}, ${local?'saved file':'web page'}, ${secure?'secure':'not secure'}, v${VERSION})</small>`;
   if(c==='no-speech')return 'I did not hear you. Tap the button, wait a moment, then say it clearly close to the phone.'+code;
+  const iosSteps=`<ol style="margin:6px 0 0;padding-left:20px"><li>Settings, <b>Siri &amp; Search</b>: turn on Siri (either switch).</li>
+      <li>Settings, General, Keyboard: turn on <b>Enable Dictation</b>.</li>
+      <li>Settings, General, Keyboard, Keyboards: add an <b>Arabic</b> keyboard, so dictation understands Arabic.</li>
+      <li>If Screen Time is on: Settings, Screen Time, Content &amp; Privacy Restrictions, Allowed Apps: allow <b>Siri &amp; Dictation</b>.</li>
+      <li>Then close Safari completely and open Madinati again.</li></ol>`;
+  if(ios&&(c==='language-not-supported'||(probe==='ok'&&(c==='not-allowed'||c==='service-not-allowed'))))
+    return `<b>The microphone works, but Safari’s speech recognition is turned off or has no Arabic.</b> On iPhone and iPad it uses Siri and Dictation. Use the listener check below for now, or turn these on:${iosSteps}`+code;
+  if(ios&&c==='not-allowed')return 'Safari is not allowed to use the microphone. Tap <b>aA</b> next to the web address, then Website Settings, and set Microphone to Allow. Also check Settings, Safari, Microphone. Then reload the page. Your listener can confirm instead.'+code;
   if(c==='language-not-supported')return 'Speech recognition on this device does not have Arabic. Add Arabic in your phone’s voice typing settings (on Android: Google voice typing, Languages), then try again. Your listener can confirm instead.'+code;
   if(c==='network')return 'Speech checking needs an internet connection.'+code;
   if(embedded)return 'This page is shown inside another page, and Chrome blocks the microphone there. Your listener can confirm instead. To use the microphone, open Madinati at its own https address.'+code;
@@ -1991,7 +2005,7 @@ function errMsg(c,probe){
     return HUAWEI?head+code:head+`<br><br>If this device does have Google services, try these:${steps}`+code;
   }
   if(c==='not-allowed'||c==='audio-capture')return 'The microphone is blocked. Tap the lock icon next to the web address, allow Microphone, then reload the page. Your listener can confirm instead.'+code;
-  if(c==='service-not-allowed'||c==='unsupported')return 'Speech recognition is not available in this browser. Your listener can confirm instead.'+code;
+  if(c==='service-not-allowed'||c==='unsupported')return (ios?'Speech recognition needs iOS 14.5 or newer in Safari. ':'Speech recognition is not available in this browser. ')+'Your listener can confirm instead.'+code;
   return 'I could not check that. Try again, or ask your listener.'+code;
 }
 const wordsHtml=(ay,ok)=>ay.split(' ').filter(Boolean).map((w,j)=>`<span class="w ${ok[j]?'ok':'bad'}">${w}</span>`).join(' ');
