@@ -7,16 +7,17 @@ const FAKE=`(()=>{
   class Fake{constructor(){this.n=++Fake.count}
     start(){const step=plan.shift()||{end:true};window.__sessions=(window.__sessions||0)+1;
       setTimeout(()=>{
-        if(step.error){this.onerror&&this.onerror({error:step.error});}
+        if(step.error){this.onerror&&this.onerror({error:step.error,message:step.message});}
         for(const r of step.results||[]){const res=[{transcript:r.t}];res.isFinal=!!r.final;
           this.onresult&&this.onresult({resultIndex:0,results:[res]});}
         this.onend&&this.onend();
       },step.delay||30)}
     abort(){} stop(){}}
+  window.__gum=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   Fake.count=0;window.webkitSpeechRecognition=Fake;window.SpeechRecognition=Fake;
 })()`;
 (async()=>{
-  const b=await chromium.launch();let p=await (await b.newContext({viewport:{width:400,height:800}})).newPage();
+  const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});let p=await (await b.newContext({viewport:{width:400,height:800}})).newPage();
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   // serve over http (like github.io) so file-specific messages do not apply
   const fs=require('fs'),dir=require('path').dirname(process.argv[2]),html=fs.readFileSync(process.argv[2]);
@@ -92,9 +93,18 @@ const FAKE=`(()=>{
   log('iPhone: English test works',t2.includes('English works')&&t2.includes('english: works')&&!(await p.$('#srtest')));
   await p.evaluate(()=>{srEn='';__plan.length=0;__plan.push({error:'service-not-allowed'})});
   await p.click('#mic');await p.waitForSelector('#srtest');
-  await p.evaluate(()=>{__plan.length=0;__plan.push({error:'service-not-allowed'})});
+  await p.evaluate(()=>{__plan.length=0;__plan.push({error:'service-not-allowed',message:'Speech recognition service is not available'})});
   await p.click('#srtest');await p.waitForFunction(()=>document.querySelector('#res').textContent.includes('Test result'),null,{timeout:8000});
   log('iPhone: English test fails too',(await p.textContent('#res')).includes('English does not work either'));
+  log('iPhone: WebKit reason in code line',(await p.textContent('#res')).includes('service-not-allowed ('));
+  // record and listen back, when the device has no speech service
+  log('record-and-listen button shown',!!(await p.$('#nosr #selfrec')));
+  await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.__gum});
+  await p.click('#selfrec');await p.waitForSelector('#selfrec.live');await p.waitForTimeout(700);await p.click('#selfrec');
+  await p.waitForSelector('#selfout audio',{timeout:5000});
+  log('recording plays back on the device',await p.$eval('#selfout audio',a=>a.src.startsWith('blob:')));
+  await p.click('#selfrec');await p.waitForSelector('#selfrec.live');await p.click('#sh-x');await p.waitForTimeout(200);
+  log('closing the sheet stops recording',await p.evaluate(()=>!selfRec));
   p=P0;
   console.log('page errors:',errs);await b.close();srv.close();
   if(errs.length)process.exit(1);

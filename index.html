@@ -320,7 +320,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2027-01-01.2';
+const VERSION='2027-01-01.3';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1684,7 +1684,7 @@ function showTitle(){
 function hideTitle(){const t=$('#title');t.hidden=true;t.innerHTML='';if(tab==='town'){worldSleep(false);worldWake()}}
 /* ---------- sheet ---------- */
 let sheetGen=0;
-function stopAudio(){if(listen.stop)listen.stop();stopClips();if(window.speechSynthesis)speechSynthesis.cancel()}
+function stopAudio(){if(listen.stop)listen.stop();if(selfRec)selfRec.stop();stopClips();if(window.speechSynthesis)speechSynthesis.cancel()}
 function openSheet(title){stopAudio();sheetGen++;if($('#ov').hidden){sfx('open');pushModal()}$('#sh-t').textContent=title;$('#ov').hidden=false;$('#sh-x').focus()}
 function closeSheet(fromPop){
   const was=!$('#ov').hidden;stopAudio();sheetGen++;$('#ov').hidden=true;if(was)sfx('close');if(tab==='town')renderTown();if(titleOn())showTitle();
@@ -1935,7 +1935,7 @@ function listen(done,opt={}){
       if(opt.onHear)opt.onHear(text());
       if(opt.enough&&opt.enough(text()))finish();
     };
-    rec.onerror=e=>{log.push(e.error);
+    rec.onerror=e=>{log.push(e.error+(e.message?' ('+String(e.message).slice(0,60)+')':''));
       /* only the first session is started by the tap; a later one refused is a restart rule, not a blocked microphone */
       if(sessions>1&&(e.error==='not-allowed'||e.error==='service-not-allowed')){finish();return}
       if(HARD.includes(e.error))finish(e.error)};
@@ -1970,7 +1970,7 @@ function micButton(label,expected,onResult){
         if((r.err==='not-allowed'||r.err==='service-not-allowed')&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
           res.innerHTML='<p class="fb">Checking the microphone…</p>';
           navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());return 'ok'},e=>'denied-'+(e&&e.name||'error'))
-            .then(probe=>{if(probe==='ok'){S.noSR=true;save()}if(document.body.contains(res)){res.innerHTML=`<p class="fb">${errMsg(r.err,probe)}</p>`;srTest(res,r.err,probe)}});
+            .then(probe=>{if(probe==='ok'){S.noSR=true;save();if(!$('#nosr')&&m.isConnected)m.insertAdjacentHTML('afterend',noSRNote())}if(document.body.contains(res)){res.innerHTML=`<p class="fb">${errMsg(r.err,probe)}</p>`;srTest(res,r.err,probe)}});
           return}
         res.innerHTML=`<p class="fb">${errMsg(r.err)}</p>`;return}
       if(S.noSR){delete S.noSR;save();const n=$('#nosr');if(n)n.remove()}
@@ -1996,7 +1996,34 @@ function srTest(res,err,probe){
   };
 }
 const HUAWEI=/huawei|honor|harmonyos|hmscore|huaweibrowser/i.test(navigator.userAgent);
-const noSRNote=()=>S.noSR?'<p class="note" id="nosr">Last time, the microphone check could not run on this device, so a listener can tick the boxes instead. You can still try the microphone.</p>':'';
+/* Without a speech service (iPhone with recognition off, Huawei): record and listen back.
+   The recording stays in memory on the device and is never saved or sent anywhere. */
+const canSelfRec=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const noSRNote=()=>(S.noSR||!SRC)?`<div id="nosr"><p class="note">${S.noSR?'The microphone check could not run on this device last time, so a listener ticks the boxes instead. You can still try the microphone.':'This browser cannot check the words, so a listener ticks the boxes instead.'}${canSelfRec()?' You can also record yourself and listen back. The recording stays on this device and is not saved.':''}</p>
+  ${canSelfRec()?'<button class="btn alt" id="selfrec" style="margin-top:8px">Record and listen back</button><div id="selfout"></div>':''}</div>`:'';
+let selfRec=null,selfUrl='';
+async function selfRecord(btn){
+  if(selfRec){selfRec.stop();return}
+  stopClips();if(window.speechSynthesis)speechSynthesis.cancel();
+  const out=$('#selfout');if(selfUrl){URL.revokeObjectURL(selfUrl);selfUrl=''}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){out.innerHTML='<p class="fb">The microphone is blocked, so recording cannot start. Your listener can confirm instead.</p>';return}
+  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  let mr;try{mr=new MediaRecorder(st,type?{mimeType:type}:undefined)}catch(e){st.getTracks().forEach(t=>t.stop());out.innerHTML='<p class="fb">Recording is not available in this browser. Your listener can confirm instead.</p>';return}
+  const parts=[],gen=sheetGen;let cap=0;
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  mr.onstop=()=>{clearTimeout(cap);st.getTracks().forEach(t=>t.stop());selfRec=null;
+    if(gen!==sheetGen||!btn.isConnected)return;
+    btn.textContent='Record again';btn.classList.remove('live');btn.setAttribute('aria-pressed','false');
+    if(!parts.length){out.innerHTML='<p class="fb">Nothing was recorded. Try again.</p>';return}
+    selfUrl=URL.createObjectURL(new Blob(parts,{type:mr.mimeType||type||'audio/mp4'}));
+    out.innerHTML=`<p class="fb">Listen to yourself. Was every word clear?</p><audio controls playsinline src="${selfUrl}" style="width:100%;margin-top:6px"></audio>`;
+  };
+  mr.start();selfRec=mr;sfx('tap');
+  btn.textContent='Recording… tap to stop';btn.classList.add('live');btn.setAttribute('aria-pressed','true');
+  out.innerHTML='<p class="fb">Recording. Say it now.</p>';
+  cap=setTimeout(()=>{if(selfRec===mr)mr.stop()},30000);
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#selfrec');if(b)selfRecord(b)});
 function errMsg(c,probe){
   const embedded=window.top!==window, secure=window.isSecureContext!==false, file=location.protocol==='file:', local=file||location.protocol==='content:';
   const ios=isIOS(),iosv=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.'),home=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
