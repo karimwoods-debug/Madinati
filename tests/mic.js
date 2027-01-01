@@ -83,6 +83,18 @@ const FAKE=`(()=>{
   const t=await p.textContent('#res');
   log('iPhone: Siri and Dictation steps',t.includes('Siri')&&t.includes('Dictation')&&t.includes('Arabic'));
   log('iPhone: no Huawei or Google advice',!/Huawei|Google/.test(t));
+  log('iPhone: Privacy, Speech Recognition step',t.includes('Speech Recognition'));
+  log('iPhone: code line has iOS version','/'+(t.match(/ios [\d.]+/)||['none'])[0]);
+  // the English test tells "off for Safari" from "no Arabic"
+  await p.evaluate(()=>{__plan.length=0;__plan.push({results:[{t:'hello',final:true}]})});
+  await p.click('#srtest');await p.waitForFunction(()=>document.querySelector('#res').textContent.includes('Test result'),null,{timeout:8000});
+  const t2=await p.textContent('#res');
+  log('iPhone: English test works',t2.includes('English works')&&t2.includes('english: works')&&!(await p.$('#srtest')));
+  await p.evaluate(()=>{srEn='';__plan.length=0;__plan.push({error:'service-not-allowed'})});
+  await p.click('#mic');await p.waitForSelector('#srtest');
+  await p.evaluate(()=>{__plan.length=0;__plan.push({error:'service-not-allowed'})});
+  await p.click('#srtest');await p.waitForFunction(()=>document.querySelector('#res').textContent.includes('Test result'),null,{timeout:8000});
+  log('iPhone: English test fails too',(await p.textContent('#res')).includes('English does not work either'));
   p=P0;
   console.log('page errors:',errs);await b.close();srv.close();
   if(errs.length)process.exit(1);
