@@ -320,7 +320,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2027-01-01.1';
+const VERSION='2027-01-01.2';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1926,7 +1926,7 @@ function listen(done,opt={}){
   const start=()=>{
     if(fin)return;sessions++;gotNew=false;
     try{rec=new SRC()}catch(e){finish('unsupported');return}
-    rec.lang='ar-SA';rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=IOS;
+    rec.lang=opt.lang||'ar-SA';rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=IOS;
     rec.onresult=e=>{
       clearTimeout(idle);interim='';
       for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
@@ -1970,7 +1970,7 @@ function micButton(label,expected,onResult){
         if((r.err==='not-allowed'||r.err==='service-not-allowed')&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
           res.innerHTML='<p class="fb">Checking the microphone…</p>';
           navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());return 'ok'},e=>'denied-'+(e&&e.name||'error'))
-            .then(probe=>{if(probe==='ok'){S.noSR=true;save()}if(document.body.contains(res))res.innerHTML=`<p class="fb">${errMsg(r.err,probe)}</p>`});
+            .then(probe=>{if(probe==='ok'){S.noSR=true;save()}if(document.body.contains(res)){res.innerHTML=`<p class="fb">${errMsg(r.err,probe)}</p>`;srTest(res,r.err,probe)}});
           return}
         res.innerHTML=`<p class="fb">${errMsg(r.err)}</p>`;return}
       if(S.noSR){delete S.noSR;save();const n=$('#nosr');if(n)n.remove()}
@@ -1978,19 +1978,40 @@ function micButton(label,expected,onResult){
     },{enough:t=>grade(expected,[t]).score>=1,onHear:t=>{const n=norm(t).length;res.innerHTML=`<p class="fb">Listening… I have heard ${n} word${n===1?'':'s'} so far.</p>`}});
   };
 }
+/* iPhone: does Safari's speech recognition work at all? An English test tells "off for Safari" from "no Arabic". */
+let srEn='';
+function srTest(res,err,probe){
+  const b=res.querySelector('#srtest');if(!b)return;
+  b.onclick=()=>{
+    if(listen.stop){listen.stop();return}
+    b.textContent='Say “hello” now… tap to stop';b.classList.add('live');
+    listen(r=>{
+      srEn=r.err==='no-speech'?'':(r.err||'works');
+      const note=r.err==='no-speech'?'I did not hear anything. Tap the test again and say “hello” close to the phone.'
+        :r.err?'English does not work either, so speech recognition is turned off for Safari on this iPhone. The steps above should turn it on.'
+        :'English works, so Safari’s speech recognition is on, but it cannot use Arabic on this iPhone. Check that the Arabic keyboard is added and that the iPhone is online, then try the microphone again.';
+      if(!document.body.contains(res))return;
+      res.innerHTML=`<p class="fb">${errMsg(err,probe)}</p><p class="fb"><b>Test result:</b> ${note}</p>`;srTest(res,err,probe);
+    },{lang:'en-US',limit:8000,enough:t=>/\w/.test(t)});
+  };
+}
 const HUAWEI=/huawei|honor|harmonyos|hmscore|huaweibrowser/i.test(navigator.userAgent);
 const noSRNote=()=>S.noSR?'<p class="note" id="nosr">Last time, the microphone check could not run on this device, so a listener can tick the boxes instead. You can still try the microphone.</p>':'';
 function errMsg(c,probe){
   const embedded=window.top!==window, secure=window.isSecureContext!==false, file=location.protocol==='file:', local=file||location.protocol==='content:';
-  const ios=isIOS(),code=` <small>(code: ${esc(c)}, ${esc(lastLog)}${probe?', mic: '+esc(probe):''}${ios?', ios':''}, ${embedded?'embedded':'own page'}, ${local?'saved file':'web page'}, ${secure?'secure':'not secure'}, v${VERSION})</small>`;
+  const ios=isIOS(),iosv=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.'),home=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  const code=` <small>(code: ${esc(c)}, ${esc(lastLog)}${probe?', mic: '+esc(probe):''}${ios?', ios '+esc(iosv):''}${home?', home screen app':''}${srEn?', english: '+esc(srEn):''}, ${embedded?'embedded':'own page'}, ${local?'saved file':'web page'}, ${secure?'secure':'not secure'}, v${VERSION})</small>`;
   if(c==='no-speech')return 'I did not hear you. Tap the button, wait a moment, then say it clearly close to the phone.'+code;
-  const iosSteps=`<ol style="margin:6px 0 0;padding-left:20px"><li>Settings, <b>Siri &amp; Search</b>: turn on Siri (either switch).</li>
+  const iosSteps=`<ol style="margin:6px 0 0;padding-left:20px">${home?'<li>You opened Madinati from the Home Screen. Speech recognition often does not work there: open it in <b>Safari</b> itself and try again.</li>':''}
+      <li>Settings, <b>Privacy</b>, <b>Speech Recognition</b>: turn on <b>Safari</b>. If you once tapped Don’t Allow, it stays off until you turn it on here.</li>
+      <li>Settings, <b>Siri &amp; Search</b>: turn on Siri (either switch).</li>
       <li>Settings, General, Keyboard: turn on <b>Enable Dictation</b>.</li>
       <li>Settings, General, Keyboard, Keyboards: add an <b>Arabic</b> keyboard, so dictation understands Arabic.</li>
       <li>If Screen Time is on: Settings, Screen Time, Content &amp; Privacy Restrictions, Allowed Apps: allow <b>Siri &amp; Dictation</b>.</li>
       <li>Then close Safari completely and open Madinati again.</li></ol>`;
   if(ios&&(c==='language-not-supported'||(probe==='ok'&&(c==='not-allowed'||c==='service-not-allowed'))))
-    return `<b>The microphone works, but Safari’s speech recognition is turned off or has no Arabic.</b> On iPhone and iPad it uses Siri and Dictation. Use the listener check below for now, or turn these on:${iosSteps}`+code;
+    return `<b>The microphone works, but Safari’s speech recognition is turned off or has no Arabic.</b> On iPhone and iPad it uses Siri and Dictation. Use the listener check below for now, or turn these on:${iosSteps}`+code+
+      (srEn?'':`<br><button class="btn alt" id="srtest" style="margin-top:8px">Test speech recognition in English</button>`);
   if(ios&&c==='not-allowed')return 'Safari is not allowed to use the microphone. Tap <b>aA</b> next to the web address, then Website Settings, and set Microphone to Allow. Also check Settings, Safari, Microphone. Then reload the page. Your listener can confirm instead.'+code;
   if(c==='language-not-supported')return 'Speech recognition on this device does not have Arabic. Add Arabic in your phone’s voice typing settings (on Android: Google voice typing, Languages), then try again. Your listener can confirm instead.'+code;
   if(c==='network')return 'Speech checking needs an internet connection.'+code;
