@@ -79,6 +79,18 @@ const {chromium}=require('playwright');
   await visit('home');await click('.act:nth-child(2)');
   for(let i=0;i<5;i++){await p.waitForSelector('.ch');await click('.ch');await click('#nx');}
   log('dua quiz finished',(await p.textContent('#sh-b')).includes('/'));await click('#sh-x');
+  // the bathroom off My Home: the dua at the door going in and coming out, and the manners game
+  await visit('home');await click('.act:nth-child(4)');await p.waitForSelector('#go');
+  log('bathroom door dua',(await p.textContent('.q')).trim());
+  await click('#go');await p.waitForFunction(()=>room==='bath',null,{timeout:8000});await p.waitForSelector('.prop[data-a="0"]');
+  log('inside the bathroom',await p.evaluate(()=>room+' / '+document.querySelector('#rm-out').textContent));
+  await click('.prop[data-a="0"]');await p.waitForSelector('.step',{timeout:8000});
+  {const m=await p.$$eval('.step',a=>a.length);for(let i=0;i<m;i++)await click(`.step[data-i="${i}"]`)}
+  log('bathroom manners done',(await p.textContent('#fb')).includes('clean'));await click('#home');
+  await click('.prop[data-a="exit"]');await p.waitForSelector('#go',{timeout:8000});log('coming out dua',(await p.textContent('.q')).trim());
+  await click('#go');await p.waitForFunction(()=>room==='home',null,{timeout:8000});
+  log('back in the living room, door reward paid',await p.evaluate(()=>paid('bath:door')&&LAYERS.join(',')));
+  await click('#rm-out');await p.waitForFunction(()=>!room,null,{timeout:8000}).catch(()=>{});
   // wudu order game: tap the steps in their true order
   await visit('wudu');await click('.act:nth-child(1)');
   await p.waitForSelector('.step');const n=await p.$$eval('.step',a=>a.length);

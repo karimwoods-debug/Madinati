@@ -42,12 +42,14 @@ async function collect(){
     SRC='Letters';try{letterQuiz()}catch(e){}LETTERS.forEach(([g,n])=>{add(`Tap the letter ${n}.`);add(`${g} is ${n}.`)});
     SRC='Letter match';try{matchGame()}catch(e){}closeSheet();LETTERS.forEach(([g,n])=>add(n));
     for(let n=4;n<=40;n++)add(`Masha Allah, you found them all in ${n} turns!`);
-    for(const [f,name] of [[orderGame,'Prayer order'],[wuduGame,'Wudu steps'],[pillarsGame,'Five pillars']]){
+    for(const [f,name] of [[orderGame,'Prayer order'],[wuduGame,'Wudu steps'],[pillarsGame,'Five pillars'],[bathGame,'Bathroom manners']]){
       SRC=name;f();const steps=[...document.querySelectorAll('.step')].sort((a,b)=>a.dataset.i-b.dataset.i);
       steps.forEach((s,i)=>{add('Step '+(i+1)+'. '+s.textContent.trim());if(i)add('Not yet. Think about step '+(i+1)+'.')});
       add('The steps are: '+steps.map(s=>s.textContent.trim()).join('. '));
       steps.forEach(s=>s.click());await new Promise(r=>setTimeout(r,1500));closeSheet();
     }
+    SRC='Bathroom';bathIn();closeSheet();bathOut();closeSheet();enterBath();closeSheet();bathVisit=false;
+    add('Bathroom','Choose one: '+placeActs('bath').map(x=>x[0]).join(', '));add('The bathroom. Tap the things in the room to play.');
     SRC='Dua cards';DUAS.forEach(d=>{duaCard(d,true);closeSheet();duaCard(d,false);closeSheet()});
     SRC='Recitation';SURAHS.forEach(s=>s.a.forEach((_,i)=>{add(`Ayah ${i+1} of ${s.a.length}. Read it out loud, then tap record. Or ask a listener to tick what they heard.`);add(`Ayah ${i+1} of ${s.a.length}. Say it from memory without looking, then tap record.`)}));
     add('Say the dua out loud, then tap record. Or ask a listener to tick what they heard.');

@@ -9,10 +9,15 @@ Check the Arabic text and its diacritics, the transliteration, the English meani
 - Before sleeping: بِٱسْمِكَ ٱللَّهُمَّ أَمُوتُ وَأَحْيَا
 - Waking up: ٱلْحَمْدُ لِلَّهِ ٱلَّذِى أَحْيَانَا بَعْدَ مَآ أَمَاتَنَا وَإِلَيْهِ ٱلنُّشُورُ
 - Leaving home: بِسْمِ ٱللَّهِ تَوَكَّلْتُ عَلَى ٱللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ
+- Going into the toilet (added January 2027; Bukhari and Muslim, with Bismillah first from at-Tirmidhi): بِسْمِ ٱللَّهِ، ٱللَّهُمَّ إِنِّى أَعُوذُ بِكَ مِنَ ٱلْخُبُثِ وَٱلْخَبَآئِثِ. The meaning is given as "O Allah, I ask You to protect me from evil and from evil beings".
 - Leaving the toilet: غُفْرَانَكَ
 - For our parents (Qur'an 17:24): رَّبِّ ٱرْحَمْهُمَا كَمَا رَبَّيَانِى صَغِيرًا
 - For knowledge (Qur'an 20:114): رَّبِّ زِدْنِى عِلْمًا
 - For good in both worlds (Qur'an 2:201): رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْءَاخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ
+
+## Bathroom manners (`BATH_STEPS`, in the bathroom off My Home)
+- The order and wording of the 6 steps: say the dua before going in, step in with the left foot, clean yourself well with water, flush and wash your hands with soap, step out with the right foot, say the dua for coming out.
+- The notes at the bathroom door: "Say the dua before you go in, then step in with your left foot." and "Step out with your right foot, then say the dua."
 
 ## Wudu (`WUDU_STEPS` and the `wudu` deck, at the Wudu Fountain)
 - The order and wording of the 9 steps, including "3 times" and "once" on each step.
