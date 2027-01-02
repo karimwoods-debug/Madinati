@@ -320,7 +320,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2027-01-01.3';
+const VERSION='2027-01-02.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -427,12 +427,16 @@ const DUAS=[
   {id:'dua-sleep',n:'Before sleeping',when:'before we go to sleep',ar:'بِٱسْمِكَ ٱللَّهُمَّ أَمُوتُ وَأَحْيَا',t:'Bismika Allahumma amutu wa ahya',m:'In Your name, O Allah, I die and I live.'},
   {id:'dua-wake',n:'Waking up',when:'when we wake up',ar:'ٱلْحَمْدُ لِلَّهِ ٱلَّذِى أَحْيَانَا بَعْدَ مَآ أَمَاتَنَا وَإِلَيْهِ ٱلنُّشُورُ',t:'Alhamdu lillahil-ladhi ahyana ba‘da ma amatana wa ilayhin-nushur',m:'All praise is for Allah who gave us life after taking it from us, and to Him we will return.'},
   {id:'dua-out',n:'Leaving home',when:'when we leave the house',ar:'بِسْمِ ٱللَّهِ تَوَكَّلْتُ عَلَى ٱللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ',t:'Bismillah, tawakkaltu ‘alallah, wa la hawla wa la quwwata illa billah',m:'In the name of Allah, I trust in Allah, and there is no power and no strength except with Allah.'},
+  /* REVIEW: dua for going into the toilet (Bukhari and Muslim; saying Bismillah first is from at-Tirmidhi), wording and meaning. */
+  {id:'dua-toilet-in',n:'Going into the toilet',when:'before we go into the toilet',ar:'بِسْمِ ٱللَّهِ، ٱللَّهُمَّ إِنِّى أَعُوذُ بِكَ مِنَ ٱلْخُبُثِ وَٱلْخَبَآئِثِ',t:'Bismillah. Allahumma inni a‘udhu bika minal-khubuthi wal-khaba’ith',m:'In the name of Allah. O Allah, I ask You to protect me from evil and from evil beings.'},
   {id:'dua-toilet',n:'Leaving the toilet',when:'when we come out of the toilet',ar:'غُفْرَانَكَ',t:'Ghufranak',m:'I ask You for forgiveness.'},
   {id:'dua-parents',n:'For our parents',when:'for our parents',ar:'رَّبِّ ٱرْحَمْهُمَا كَمَا رَبَّيَانِى صَغِيرًا',t:'Rabbir-hamhuma kama rabbayani saghira',m:'My Lord, have mercy on them as they raised me when I was small.',src:'Qur’an 17:24'},
   {id:'dua-ilm',n:'For knowledge',when:'when we want to learn more',ar:'رَّبِّ زِدْنِى عِلْمًا',t:'Rabbi zidni ‘ilma',m:'My Lord, increase me in knowledge.',src:'Qur’an 20:114'},
   {id:'dua-good',n:'For good in both worlds',when:'to ask for good in this life and the next',ar:'رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْءَاخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ',t:'Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina ‘adhaban-nar',m:'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',src:'Qur’an 2:201'}];
 /* REVIEW: order and wording of the wudu steps and the five pillars. */
 const WUDU_STEPS=['Make the intention and say Bismillah','Wash both hands to the wrists, 3 times','Rinse the mouth, 3 times','Rinse the nose, 3 times','Wash the whole face, 3 times','Wash the arms to the elbows, right first, 3 times','Wipe over the head once','Wipe the ears once','Wash the feet to the ankles, right first, 3 times'];
+/* REVIEW: toilet manners for children, in order. */
+const BATH_STEPS=['Say the dua before you go in','Step in with your left foot','Clean yourself well with water','Flush and wash your hands with soap','Step out with your right foot','Say the dua for coming out'];
 const PILLARS=['Shahada: there is no god but Allah, and Muhammad ﷺ is His messenger','Salah: praying five times a day','Zakah: giving part of your savings to people in need','Sawm: fasting in the month of Ramadan','Hajj: the journey to Makkah for those who are able'];
 /* REVIEW: letter names (transliteration varies between teachers). */
 const LETTERS=[['ا','Alif'],['ب','Ba'],['ت','Ta'],['ث','Tha'],['ج','Jeem'],['ح','Haa'],['خ','Khaa'],['د','Dal'],['ذ','Dhal'],['ر','Ra'],['ز','Zay'],['س','Seen'],['ش','Sheen'],['ص','Saad'],['ض','Daad'],['ط','Taa'],['ظ','Dhaa'],['ع','Ayn'],['غ','Ghayn'],['ف','Fa'],['ق','Qaf'],['ك','Kaf'],['ل','Lam'],['م','Meem'],['ن','Noon'],['ه','Ha'],['و','Waw'],['ي','Ya']];
@@ -621,7 +625,7 @@ function popModal(name='sheet'){if(LAYERS[LAYERS.length-1]!==name)return;LAYERS.
 window.addEventListener('popstate',()=>{
   if(skipPops>0){skipPops--;if(!skipPops)for(;owed>0;owed--)histPush();return}
   const top=LAYERS.pop();
-  if(top==='lvl'||!$('#lvl').hidden)hideLevel(true);else if(top==='sheet'||!$('#ov').hidden)closeSheet(true);else if(top==='room')exitRoom(true);
+  if(top==='lvl'||!$('#lvl').hidden)hideLevel(true);else if(top==='sheet'||!$('#ov').hidden)closeSheet(true);else if(top==='bath')leaveBath(true);else if(top==='room')exitRoom(true);
 });
 
 /* small icons for the menu buttons (24 by 24, drawn in the accent colour) */
@@ -650,7 +654,8 @@ const PAYS={
   masjid:()=>[['order'],['q:salah'],['dzikir'],['q:dzikir']],
   madrasa:()=>[SURAHS.map(s=>'rec:'+s.id),SURAHS.map(s=>'mem:'+s.id),[...SURAHS.map(s=>'q:hifz:'+s.id),'q:hifz:'+SURAHS.map(s=>s.id).join(',')],['q:quran'],['q:letters']],
   library:()=>[['q:prophets']],garden:()=>[['q:adab']],
-  home:()=>[['dua:'+todayDua().id],['q:duas'],DUAS.map(d=>'dua:'+d.id)],
+  home:()=>[['dua:'+todayDua().id],['q:duas'],DUAS.map(d=>'dua:'+d.id),['bath:door','bath','dua:dua-toilet-in','dua:dua-toilet']],
+  bath:()=>[['bath'],['dua:dua-toilet-in'],['dua:dua-toilet']],
   wudu:()=>[['wudu'],['q:wudu']],park:()=>[['match'],['q:kind']],pillars:()=>[['pillars'],['q:pillars']],orchard:()=>[['harvest'],['q:math']]};
 const payBadge=ids=>!ids?'':ids.every(paid)?`<span class="pay">${TICK_BADGE}<span class="vh">Done today</span></span>`:`<span class="pay">${COIN_SVG}<span class="vh">Reward waiting</span></span>`;
 
@@ -708,7 +713,7 @@ const SFX={
 };
 function sfx(n){if(S.sound==='off'||!SFX[n])return;try{SFX[n]()}catch(e){}}
 /* recorded narrator clips (see sayParts below): the ids of every recorded sentence */
-const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 10aeeoe 10amq0z 10b4kom 10d5uk4 10g0spx 10k5ois 10mdktz 10pgdkd 10pmokb 10qpcga 10rjfzs 10xoug3 10xouhu 10xtypb 111j1or 1137mzw 1149u34 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11s5u5d 11vdav7 11xf8yu 120a0nt 122hyoy 12312o 12325no 128inp4 12evmd7 12mmp0l 12owpat 12rqc8c 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 13ae9oe 13bgtfd 13ew2ca 13id4ts 13ilca8 13lfgzr 13n1bq7 13noodq 13rgdg1 13ux2ra 13v6797 144ehk8 145ln31 145vjls 147jila 14ee397 14lgh40 14odoy6 14oukzv 14yvag6 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 15bf1cq 15c4del 15fu3aj 15g7itj 15gwubw 15hq9ni 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 16973vd 16atph1 16cdt82 16cvce0 16decii 16didho 16gbzq1 16i0ckv 16jr2wp 16kbbto 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17j4js9 17ky9g4 17l3q99 17rla4j 17tw4ms 17whr3o 17wu63l 182c8rj 182kvnc 183ycg7 1868uhy 18bq4th 18ikdld 18n7hi5 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 1928uwn 193a081 193r9h6 19c2n1h 19dh0if 19dlvjb 19dnbid 19fimo6 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1ao59bg 1apck8g 1asq0em 1ay0chq 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b9xtx9 1baoer0 1bim7o6 1bju1ee 1bo8as5 1c2mrn 1c5x5we 1c9ogdc 1cjfldq 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drt5ls 1dy4kqu 1dyg1ln 1e1srar 1e34q01 1ebnf9s 1ec84d1 1ecwjc6 1eheacv 1eir2do 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fepekk 1ffqrrm 1fifojr 1fpqdgl 1fspe4y 1ft6ceo 1fxss5j 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gcgqky 1gjp6ji 1go8sq6 1gtos8h 1gu8z0h 1gza3td 1gztcz7 1h7sdde 1h99ig8 1hazr5b 1hc0fjb 1hdpspn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1i5vex9 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1iggb1a 1iiaz8p 1ikyf1l 1ioommi 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jg77ai 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1jwro46 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k9l84x 1kgimbp 1ki0p7m 1kjczt5 1koubw3 1kqi80o 1kvoey6 1kyeyqv 1kzgyxl 1l0htpn 1l2hgb9 1l5i1ke 1leusut 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lodnoj 1lpigcm 1lqido1 1ls8dna 1lxrc3p 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml71oz 1mnn5qv 1mofwdr 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1n014my 1na1tdb 1ndixom 1nr1z59 1nsjoz 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1oictpu 1olzr0q 1ong8tz 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1p02x27 1p0fe56 1p3visb 1p76xkn 1p98do1 1piqk0y 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1puyofj 1px853x 1q466vp 1q77v94 1q8k1jj 1qeb181 1qebo4f 1qf9azb 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rgzxgh 1rj7uv4 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rtck7p 1rxneux 1rymv7t 1s108tq 1s3ivln 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1su8j93 1suon16 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4o8q5 1te71qe 1teodf3 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1whz 1u74jca 1u9fv8n 1ua1d80 1ucyac0 1udw32d 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1uuhd5u 1uwrz06 1uxi2yp 1uzzjus 1v02pcr 1v05uuq 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vg8ufo 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1wazv3h 1wb90kv 1wd35av 1we1jct 1wvey0d 1wzmpow 1x0s9jr 1x80lrh 1x82ujd 1xao8me 1xg72t5 1xiy5vs 1xoatkf 1xofx9l 1xu4r77 1xzusdl 1y1fuv7 1y2orph 1y3fcdd 1ykivuz 1ym9e3p 1ynctu0 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z12cuj 1z6upz 1zel71 22lek2 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2ojoat 2pr7wq 2vcg8 2w5a73 2yk6vy 31qdkv 352p1v 38upao 38wkyc 39rkmp 3aepe9 3e19t 3emkoa 3jg85z 3k7mkn 3nvdpc 3p0tgn 3sig88 3ssmub 3xuzeb 40r8g0 45clhc 49gxmy 4a93r7 4c1ppy 4cnq3 4dy9ec 4is3u1 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4x3ysy 4xxgsa 53rlq9 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5qj52c 5qna60 5ti4mr 5u6t6b 5v2bxx 63scov 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7jptey 7oj3e1 7tpf3x 7zn6e4 80i2c8 82wyba 89hgqs 8akan2 8dv21 8imomw 8pvfq9 8syp13 8t6dm3 8u4y8b 8uhxvs 8xbwip 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 9af8ay 9d5ulh 9iz3j6 9m6rdk 9orkws 9rxmh 9tb793 9z4mn0 a3acev a65zvz af4axi apps56 b5c6y7 b9zn2y bidbw0 bm3vti bmofha bnbevr br2esf bsqyf1 bxpiff bxvtfd bz4f4z c1shy5 c4e639 c5guzr c6baml ca45ok cga6pa cgc49n cgvigv coxr2m cp15ye cpjy1m cq2cn cqx0ky ct53zc cyzqmj d38kq8 d6nvf d6zag0 d8lej6 dbki2h dd7pms dh0u6g dkbius dkg6rf dub4jr dv7sow e3h8l7 e4aq8q e4h00k e6jal3 e9zakh egozh6 ei2hcl ek0q6w en4vuk epkulx eq99t0 etmio6 f6q3i9 f9pp7q fc86k4 fiyjra fj5bhy flmwvv fop7u8 fpy1tw fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx gbwwbb gfihin gfjvfm gjyb5v glz7xo gosqiz gxkowi gzgd8p h0z174 h1gdjj h2esey h4jmca h4pxc8 h72xns h7w88v hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i4w4ka i5e7gk i66y8k i6gt16 ib1cfo id8ij2 ie4jg9 il0y4n ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivtzn5 j0t2c7 j3o4ld j41ce0 j505il jaitbd jd5nbk jdbxyy jdbylo jewnas jilcft jkpb22 jn590j jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk klqokd km8yy2 kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme l05cji l5jm76 l8r3jb lbo35v ln5fdo m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mcnw1u me4lk8 mjq4xa mknb9b mko32e mlwlig mtfezv mtltts mtmn8o n55uv7 n5ldsa n799ie nd7ugr nec63y nidbux nih2e5 nkafm3 noer5e nv0kj0 ny56mc o7qama o8sw4r o9q0zn odlbxz oit5ei oj7yx8 ok96df omo61l onpnga ox9y31 p43j1i p5gski p9vxt5 pc580k pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pxuf9p q1om2p q8akx6 qdfwq qez4ff qgcsy qiuevv qm3twi qw0pev qw1ggc r5l647 r71t3m r9x1ha ra1d0 rc79my rfze5d rp4i2w rpy0ab rzrv9q s2gdwe s2mowc s5ttre s6jsfm saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 swk9x2 swolp7 sxm1sz t857xr t8fbza te0cb3 touxe9 tqxw2l ttjqrk tv9ay2 twrjuz tz0dvw u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uopkrw up7c5i uror1a uroz9m ut5hub uwhdus uxh6rj uy7rpv v2ysns vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vpeznk vwfnz6 vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wqwetm wvx5q1 ww0wk wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xip95c xjmczh xlr8a5 xnpz24 xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yk34m6 ymzcwt yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zhjghj zifrit zlqure zoxosc zpt3gi zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
+const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 10aeeoe 10amq0z 10b4kom 10d5uk4 10edg 10g0spx 10k5ois 10mdktz 10pgdkd 10pmokb 10qpcga 10rjfzs 10xoug3 10xouhu 10xtypb 111j1or 1137mzw 1149u34 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11s5u5d 11vdav7 11xf8yu 120a0nt 122hyoy 12312o 12325no 128inp4 12evmd7 12mmp0l 12owpat 12rqc8c 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 13ae9oe 13bgtfd 13ew2ca 13id4ts 13ilca8 13lfgzr 13n1bq7 13noodq 13rgdg1 13ux2ra 13v6797 144ehk8 145ln31 145vjls 147jila 14ee397 14lgh40 14odoy6 14oukzv 14yvag6 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 15bf1cq 15c4del 15fu3aj 15g7itj 15gwubw 15hq9ni 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 16973vd 16atph1 16cdt82 16cvce0 16decii 16didho 16gbzq1 16i0ckv 16jr2wp 16kbbto 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17j4js9 17ky9g4 17l3q99 17rla4j 17tw4ms 17whr3o 17wu63l 182c8rj 182kvnc 183ycg7 18bq4th 18ikdld 18n7hi5 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 1928uwn 193a081 193r9h6 19c2n1h 19dh0if 19dlvjb 19dnbid 19fimo6 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1an55lx 1ao59bg 1apck8g 1asq0em 1ay0chq 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b9xtx9 1baoer0 1bim7o6 1bju1ee 1bo8as5 1bu77mg 1c2mrn 1c5x5we 1c9ogdc 1cfx3wu 1cjfldq 1cjkzfx 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drt5ls 1dy4kqu 1dyg1ln 1e1srar 1e34q01 1ebnf9s 1ec84d1 1ecwjc6 1eew4r9 1eheacv 1eir2do 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1eucl3g 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fepekk 1ffqrrm 1fifojr 1fpqdgl 1fspe4y 1ft6ceo 1ftq9pq 1fxss5j 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gcgqky 1gjp6ji 1go8sq6 1gtos8h 1gu8z0h 1gza3td 1gztcz7 1h7sdde 1h99ig8 1hazr5b 1hc0fjb 1hdpspn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1hu24wb 1i5vex9 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1iggb1a 1iiaz8p 1ikyf1l 1ioommi 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jg77ai 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1jwro46 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k9l84x 1kgimbp 1ki0p7m 1kjczt5 1koubw3 1kqi80o 1kvoey6 1kyeyqv 1kzgyxl 1l0htpn 1l2hgb9 1l5i1ke 1leusut 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lodnoj 1lpigcm 1lqido1 1lr9wwk 1ls8dna 1lxrc3p 1m27oqr 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml71oz 1mnn5qv 1mofwdr 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1n014my 1na1tdb 1ndixom 1nr1z59 1nsjoz 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1oictpu 1olzr0q 1ong8tz 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1p02x27 1p0fe56 1p3visb 1p76xkn 1p98do1 1piqk0y 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1puyofj 1px853x 1q466vp 1q77v94 1q8k1jj 1qeb181 1qebo4f 1qf9azb 1qglhtg 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rgzxgh 1rj7uv4 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rtck7p 1rxneux 1rymv7t 1s108tq 1s3ivln 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1su8j93 1suon16 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4o8q5 1te71qe 1teodf3 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1whz 1u74jca 1u9fv8n 1ua1d80 1ucyac0 1udw32d 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1uuhd5u 1uwrz06 1uxi2yp 1uzzjus 1v02pcr 1v05uuq 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vbw4pr 1vg8ufo 1vgicbv 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1wazv3h 1wb90kv 1wd35av 1we1jct 1wmex5s 1wvey0d 1wzmpow 1x0s9jr 1x80lrh 1x82ujd 1x9dcce 1xao8me 1xg72t5 1xiy5vs 1xoatkf 1xofx9l 1xu4r77 1xzusdl 1y1fuv7 1y2orph 1y3fcdd 1ykivuz 1ym9e3p 1ynctu0 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z12cuj 1z6upz 1zel71 22lek2 272roy 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2ojoat 2pr7wq 2vcg8 2w5a73 2yk6vy 31qdkv 352p1v 38upao 38wkyc 39rkmp 3aepe9 3e19t 3emkoa 3eujdq 3jg85z 3k7mkn 3n1oze 3nvdpc 3p0tgn 3sig88 3ssmub 3xuzeb 40r8g0 45clhc 49gxmy 4a93r7 4c1ppy 4cnq3 4dy9ec 4is3u1 4ked3t 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4x3ysy 4xxgsa 53rlq9 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5qj52c 5qna60 5ti4mr 5u6t6b 5v2bxx 63scov 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7jptey 7oj3e1 7tpf3x 7zn6e4 80i2c8 82wyba 89hgqs 8akan2 8dv21 8imomw 8pvfq9 8syp13 8t6dm3 8u4y8b 8uhxvs 8xbwip 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 9af8ay 9d5ulh 9iz3j6 9m6rdk 9orkws 9rxmh 9tb793 9z4mn0 a3acev a65zvz af4axi apps56 b5c6y7 b9zn2y bidbw0 bm3vti bmofha bnbevr br2esf bsqyf1 bxpiff bxvtfd bz4f4z c1shy5 c4e639 c5guzr c6baml ca45ok cga6pa cgc49n cgvigv ch8b5g coxr2m cp15ye cpjy1m cq2cn cqx0ky ct53zc cyzqmj d38kq8 d6nvf d6zag0 d8lej6 dbki2h dd7pms dh0u6g dkbius dkg6rf dub4jr dv7sow e3h8l7 e4aq8q e4h00k e6jal3 e9zakh ee05y0 egozh6 ei2hcl ek0q6w en4vuk epkulx eq99t0 etmio6 f6q3i9 f9pp7q fc86k4 fiyjra fj5bhy flmwvv fop7u8 fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx gbwwbb gfihin gfjvfm gjyb5v glz7xo gosqiz gxkowi gzgd8p h0z174 h1gdjj h2esey h4jmca h4pxc8 h72xns h7w88v hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i2i0a4 i4w4ka i5e7gk i66y8k i6gt16 ib1cfo id8ij2 ie4jg9 il0y4n ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivtzn5 j0t2c7 j3o4ld j41ce0 j505il jaitbd jd5nbk jdbxyy jdbylo jewnas jilcft jkpb22 jn590j jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk klqokd km8yy2 kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme l05cji l5jm76 l8r3jb lbo35v lcndku ln5fdo m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mcnw1u me4lk8 mjq4xa mknb9b mko32e mlwlig mtfezv mtltts mtmn8o n55uv7 n5ldsa n799ie nd7ugr nec63y nidbux nih2e5 nkafm3 noer5e nv0kj0 ny56mc o7qama o8sw4r o9q0zn obzozw odlbxz oit5ei oj7yx8 ok96df omo61l onpnga ox9y31 p43j1i p5gski p9vxt5 pc580k pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pxuf9p q1om2p q8akx6 qdfwq qez4ff qgcsy qiuevv qm3twi qw0pev qw1ggc r5l647 r71t3m r9x1ha ra1d0 rc79my rfze5d rgazov rp4i2w rpy0ab rr2ohe rzrv9q s2gdwe s2mowc s5ttre s6jsfm saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 swk9x2 swolp7 sxm1sz t857xr t8fbza te0cb3 touxe9 tqxw2l ttjqrk tv9ay2 twrjuz tz0dvw u2m3lg u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uopkrw up7c5i uror1a uroz9m ut5hub uwhdus uxh6rj uy7rpv v2ysns vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vpeznk vwfnz6 vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo w8q0kb wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wqwetm wvx5q1 ww0wk wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xip95c xjmczh xlr8a5 xnpz24 xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yk34m6 ymzcwt yn6xzy yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zhjghj zifrit zlqure zoxosc zpt3gi zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
 const clipId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
 const narrOn=()=>S.sound==='all'&&('speechSynthesis' in window||CLIPS.size>0);
 function speakable(t){
@@ -975,11 +980,11 @@ function renderTown(fade){
   if(!W)room=null;
   const top=room
     ?`<div class="hello">${roomWhere(room)} Tap something in the room to play, or tap the floor to walk.</div>
-  <div class="roombar"><button class="btn alt" id="rm-out">Back to town</button><button class="btn" id="rm-menu">Things to do here</button></div>`
+  <div class="roombar"><button class="btn alt" id="rm-out">${room==='bath'?'Come out':'Back to town'}</button><button class="btn" id="rm-menu">Things to do here</button></div>`
     :`<div class="hello">${nm?'Assalamu alaykum, '+esc(nm)+'!':'Assalamu alaykum!'} Tap a place to walk there${W?' and go inside':''}. A gold dot means a reward is waiting today.</div>
   <div class="seg zonebar" role="group" aria-label="District">${Object.entries(ZONES).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zone}">${z.n}</button>`).join('')}</div>`;
   $('#view').innerHTML=top+(W
-    ?`<div class="scene world" role="group" aria-label="${room?PLACES[room]:Z.n+' map'}"><div class="hits"></div></div>`
+    ?`<div class="scene world" role="group" aria-label="${room?(room==='bath'?'Bathroom':PLACES[room]):Z.n+' map'}"><div class="hits"></div></div>`
     :`<div class="scene${fade?' zone-in':''}"><svg viewBox="0 0 360 456" role="group" aria-label="${Z.n} map">
     ${sceneDefs()}${sceneBg(D)}${zone==='old'?artOld(D):artRiver(D)}
     <g class="me" id="me" style="transform:translate(${x-22.5}px,${y-68}px) scale(.45)"><g class="sway"><g class="bob">${avatar(S)}</g></g></g>
@@ -1232,9 +1237,11 @@ async function buildRoom(sc,gen,b){
     if(p.act==null&&p.toy){s.setInteractive({useHandCursor:true});s.on('pointerdown',()=>toy(sc,s,p))}
     if(p.idle&&D&&!calm())sc.tweens.add({targets:s,angle:{from:-p.idle,to:p.idle},duration:1800+Math.random()*800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
   });
-  const me=WORLD.me=walker(sc,ak,R.doorStand[0],R.doorStand[1],R.scale||.8);
-  if(calm())me.setPosition(R.enter[0],R.enter[1]).setDepth(R.enter[1]);
-  else{me.setAlpha(0);sc.tweens.add({targets:me,alpha:1,duration:300});walkPath(sc,me,[R.enter],170,null,true)}
+  const from=WORLD.fromBath&&R.bath;WORLD.fromBath=false;
+  const st=from?R.bath.stand:R.doorStand,en=from?[R.bath.stand[0]+30,R.bath.stand[1]+8]:R.enter;
+  const me=WORLD.me=walker(sc,ak,st[0],st[1],R.scale||.8);
+  if(calm())me.setPosition(en[0],en[1]).setDepth(en[1]);
+  else{me.setAlpha(0);sc.tweens.add({targets:me,alpha:1,duration:300});walkPath(sc,me,[en],170,null,true)}
   return true;
 }
 /* gold dots for places and activities that still pay a reward today, green ticks when done */
@@ -1259,7 +1266,7 @@ function worldHits(){
   const state=ids=>ids?(ids.every(paid)?'. Done today':'. Reward waiting'):'';
   if(!room){h.innerHTML=townGeom(zone).map(g=>{const f=PAYS[g.b];return `<button class="bld" data-b="${g.b}" style="${pct(g.x,g.y,g.w,g.h)}" aria-label="${esc(g.label+(f?state(f().flat()):''))}"></button>`}).join('');return}
   const R=ROOMS[room],acts=placeActs(room),P=PAYS[room]?PAYS[room]():[];
-  h.innerHTML=`<button class="prop" data-a="exit" style="${pct(...R.door)}" aria-label="Door: back to town"></button>`+
+  h.innerHTML=`<button class="prop" data-a="exit" style="${pct(...R.door)}" aria-label="${room==='bath'?'Door: come out of the bathroom':'Door: back to town'}"></button>`+
     R.props.filter(p=>p.act!=null).map(p=>`<button class="prop" data-a="${p.act}" style="${pct(...(p.hit||[p.x,p.y,p.w,p.h]))}" aria-label="${esc(acts[p.act][0]+': '+acts[p.act][1]+state(P[p.act]))}"></button>`).join('');
 }
 function worldRipple(x,y){
@@ -1307,6 +1314,7 @@ function exitRoom(fromPop){
 /* use something in the room: walk to it, then start the activity (or walk out through the door) */
 function worldUse(a){
   const sc=WORLD.scene,me=WORLD.me,R=room&&ROOMS[room];if(!sc||!me||!R||WORLD.busy)return;
+  if(a==='exit'&&room==='bath'){WORLD.busy=true;walkPath(sc,me,[R.doorStand],170,()=>{WORLD.busy=false;if(room==='bath'&&$('#ov').hidden)bathOut()},true);return}
   if(a==='exit'){
     WORLD.busy=true;
     walkPath(sc,me,[R.doorStand],170,()=>{sfx('door');const go=()=>exitRoom();if(calm())go();else{sc.tweens.add({targets:me,alpha:0,duration:250});sc.cameras.main.fadeOut(320,255,250,240);sc.cameras.main.once('camerafadeoutcomplete',go)}},true);
@@ -1526,7 +1534,7 @@ const ROOMS={
         svg:D=>`<path d="M336 244 V208 M320 214 H352" stroke="${OL}" stroke-width="2.5"/><path d="M314 214 L320 226 L326 214 M346 214 L352 226 L358 214" fill="none" stroke="${OL}" stroke-width="1.3"/><path d="M312 226 H328 M344 226 H360" stroke="#F2B84B" stroke-width="4" stroke-linecap="round"/><rect x="328" y="240" width="16" height="5" rx="2" fill="#8A5634"/>`},
       {id:'lan1',toy:'swing',snd:'ding',x:86,y:44,w:30,h:84,pivot:[101,46],glow:[101,100,30,0xFFD27A],idle:3,svg:D=>RA.lantern(D,101,46,76,'#E06A5E')},
       {id:'lan2',toy:'swing',snd:'ding',x:256,y:44,w:30,h:70,pivot:[271,46],glow:[271,86,26,0xFFD27A],idle:3,svg:D=>RA.lantern(D,271,46,62,'#3BAE9C')}]},
-  home:{door:[8,190,72,134],doorStand:[42,392],enter:[112,408],
+  home:{door:[8,190,72,134],doorStand:[42,392],enter:[112,408],bath:{stand:[126,396]},
     bg:D=>RA.shell(D,{wall:'#FBE3D6',wd:'#F2CDB9',f1:'#D9A26A',f2:'#C08850',floor:'wood',base:'#B9784A'})+
       (D?[...Array(10)].map((_,r)=>[...Array(10)].map((_,c)=>`<circle cx="${c*38+(r%2)*19+10}" cy="${r*32+14}" r="2" fill="#F2C4AE"/>`).join('')).join(''):'')+
       RA.win(D,104,76,64,84,{cur:'#3BAE9C'})+RA.frame(D,200,70,40,32,`<path d="M206 96 L216 84 L224 92 L230 86 L236 96Z" fill="#5DBB63"/>`)+
@@ -1542,11 +1550,43 @@ const ROOMS={
         svg:D=>RA.table(D,154,346,82,26,'#A8683D')+`<rect x="180" y="336" width="30" height="10" rx="2" fill="#9B7BD1" ${ol(1.2)}/>`+st8(195,341,3,'#F2B84B')},
       {id:'shelf',act:2,wall:true,x:178,y:150,w:92,h:52,stand:[222,404],
         svg:D=>RA.shelf(D,180,196,88)+RA.books(D,186,196,76,3)},
-      {id:'lamp',toy:'light',snd:'tap',x:72,y:232,w:34,h:86,glow:[89,246,36,0xFFE08A],
-        svg:D=>`<path d="M89 314 V254" stroke="${OL}" stroke-width="4"/><path d="M89 314 V254" stroke="#B9784A" stroke-width="2"/><ellipse cx="89" cy="315" rx="12" ry="4" fill="#8A5634" ${ol(1.3)}/><path d="M76 256 H102 L96 234 H82Z" fill="#F2B84B" ${ol()}/>`},
+      {id:'bathdoor',act:3,x:94,y:194,w:64,h:126,stand:[126,396],mark:[152,202],
+        svg:D=>`<rect x="98" y="198" width="56" height="118" rx="4" fill="#C9D3D6" ${ol()}/><rect x="104" y="204" width="44" height="112" rx="3" fill="#EEF4F4" ${ol()}/>`+
+          (D?'<rect x="110" y="244" width="32" height="28" rx="3" fill="none" stroke="#C9D3D6" stroke-width="2"/><rect x="110" y="280" width="32" height="28" rx="3" fill="none" stroke="#C9D3D6" stroke-width="2"/>':'')+
+          `<rect x="114" y="212" width="24" height="22" rx="5" fill="#6FA8BC" ${ol(1.2)}/><path d="M126 216 Q131 223 131 226 A5 5 0 0 1 121 226 Q121 223 126 216Z" fill="#FFFFFF"/><circle cx="141" cy="262" r="3.4" fill="#F2B84B" ${ol(1.2)}/><path d="M90 317 H162" stroke="${OL}" stroke-width="2"/>`},
+      {id:'lamp',toy:'light',snd:'tap',x:300,y:0,w:44,h:92,pivot:[322,0],glow:[322,84,40,0xFFE08A],
+        svg:D=>`<path d="M322 0 V56" stroke="${OL}" stroke-width="2.5"/><path d="M304 80 H340 L331 56 H313Z" fill="#F2B84B" ${ol()}/>`+(D?'<path d="M310 76 H334" stroke="#FFF3B8" stroke-width="2" opacity=".8"/>':'')},
       {id:'cushion',toy:'hop',snd:'pop',x:226,y:262,w:40,h:30,svg:D=>`<rect x="230" y="266" width="32" height="22" rx="8" fill="#F2B84B" ${ol(1.4)}/>`+st8(246,277,4,'#E06A5E')},
       {id:'plant',toy:'wiggle',snd:'rustle',x:250,y:330,w:44,h:76,pivot:[272,404],svg:D=>RA.plant(D,272,404,1,'#3BAE9C')},
       {id:'clock',toy:'wiggle',snd:'tick',wall:true,x:110,y:20,w:32,h:32,pivot:[126,36],svg:D=>RA.clock(D,126,36,14)}]},
+  /* the bathroom, a room off My Home (not a place on the map). The toilet is plain scenery, never a toy. */
+  bath:{door:[8,190,72,134],doorStand:[42,392],enter:[112,406],
+    bg:D=>RA.shell(D,{wall:'#EAF4F1',wd:'#D5EAE4',f1:'#C9DDD8',f2:'#B2CCC6',floor:'tile',base:'#6FA8BC'})+
+      (D?[...Array(13)].map((_,i)=>`<path d="M${i*30} 150 V312" stroke="#D5EAE4" stroke-width="1.5"/>`).join('')+[...Array(6)].map((_,i)=>`<path d="M0 ${150+i*30} H360" stroke="#D5EAE4" stroke-width="1.5"/>`).join(''):'')+
+      `<path d="M0 150 H360" stroke="#6FA8BC" stroke-width="4"/>`+
+      `<rect x="120" y="238" width="60" height="14" rx="6" fill="#FFFFFF" ${ol()}/><path d="M130 252 Q150 270 170 252" fill="#FFFFFF" ${ol()}/><rect x="143" y="262" width="14" height="52" rx="3" fill="#FFFFFF" ${ol()}/>`+
+      `<rect x="232" y="206" width="52" height="42" rx="6" fill="#FFFFFF" ${ol()}/><circle cx="258" cy="216" r="4" fill="#C9D3D6" ${ol(1.1)}/>`+
+      `<path d="M230 266 H286 Q284 296 266 302 V316 H250 V302 Q232 296 230 266Z" fill="#FFFFFF" ${ol()}/><rect x="226" y="258" width="64" height="10" rx="5" fill="#EEF4F4" ${ol()}/>`+
+      (D?'<path d="M240 276 Q258 290 276 276" stroke="#C9D3D6" stroke-width="2" fill="none"/>':'')+
+      RA.door(D,'#6FA8BC','#3F7F95'),
+    props:[
+      {id:'manners',act:0,wall:true,x:226,y:90,w:64,h:80,stand:[256,404],mark:[286,94],
+        svg:D=>`<rect x="230" y="94" width="56" height="72" rx="4" fill="#FFF8EC" ${ol()}/><rect x="236" y="100" width="44" height="6" rx="3" fill="#6FA8BC"/>`+
+          `<ellipse cx="249" cy="132" rx="6" ry="10" fill="#6F8FD8" ${ol(1.1)}/><ellipse cx="267" cy="132" rx="6" ry="10" fill="#5DBB63" ${ol(1.1)}/><path d="M249 152 l-4 4 M249 152 l4 4 M249 146 V156 M267 156 V146 M267 146 l-4 4 M267 146 l4 4" stroke="${OL}" stroke-width="1.6" stroke-linecap="round"/>`},
+      {id:'cardin',act:1,wall:true,x:300,y:96,w:50,h:54,stand:[318,400],mark:[346,100],
+        svg:D=>RA.frame(D,304,100,42,46,st8(325,118,8,'#3BAE9C')+`<path d="M316 138 H334 M328 133 L334 138 L328 143" stroke="${OL}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`)},
+      {id:'cardout',act:2,wall:true,x:300,y:160,w:50,h:54,stand:[322,412],mark:[346,164],
+        svg:D=>RA.frame(D,304,164,42,46,st8(325,182,8,'#F2B84B')+`<path d="M334 202 H316 M322 197 L316 202 L322 207" stroke="${OL}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,'#3BAE9C')},
+      {id:'mirror',toy:'wiggle',snd:'ding',wall:true,x:122,y:160,w:56,h:64,pivot:[150,192],fx:[150,186,'sparkle'],
+        svg:D=>`<rect x="126" y="164" width="48" height="56" rx="22" fill="#C9A46A" ${ol()}/><rect x="131" y="169" width="38" height="46" rx="18" fill="#DDF2F7" ${ol(1.1)}/>`+(D?'<path d="M138 182 L148 174 M140 192 L156 178" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>':'')},
+      {id:'tap',toy:'wiggle',snd:'splash',x:138,y:222,w:24,h:22,pivot:[150,232],fx:[156,244,'water'],
+        svg:D=>`<path d="M146 228 V234 Q146 238 152 238 H156" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M146 228 V234 Q146 238 152 238 H156" fill="none" stroke="#C9D3D6" stroke-width="3.5" stroke-linecap="round"/><rect x="140" y="224" width="12" height="5" rx="2.5" fill="#C9D3D6" ${ol(1)}/>`},
+      {id:'soap',toy:'hop',snd:'pop',x:164,y:228,w:18,h:12,fx:[173,230,'bubbles'],svg:D=>`<rect x="166" y="231" width="14" height="8" rx="3.5" fill="#F4A9B8" ${ol(1)}/>`},
+      {id:'towel',toy:'swing',snd:'rustle',wall:true,x:188,y:170,w:34,h:70,pivot:[205,176],
+        svg:D=>`<circle cx="205" cy="180" r="7" fill="none" stroke="${OL}" stroke-width="3"/><circle cx="205" cy="180" r="7" fill="none" stroke="#C9D3D6" stroke-width="1.6"/><path d="M193 186 H217 V234 H193Z" fill="#F4A9B8" ${ol(1.3)}/>`+(D?'<path d="M193 224 H217" stroke="#E06A5E" stroke-width="3"/>':'')},
+      {id:'jug',toy:'hop',snd:'pop',x:292,y:282,w:30,h:36,fx:[318,292,'splash'],
+        svg:D=>`<path d="M298 316 Q294 300 300 292 H314 Q320 300 316 316Z" fill="#3BAE9C" ${ol(1.2)}/><path d="M314 296 L322 288" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="M314 296 L322 288" stroke="#3BAE9C" stroke-width="2" stroke-linecap="round"/><path d="M300 298 Q294 304 300 310" fill="none" stroke="${OL}" stroke-width="1.6"/>`},
+      {id:'plant',toy:'wiggle',snd:'rustle',x:64,y:160,w:34,h:60,pivot:[81,218],wall:true,svg:D=>`<rect x="68" y="214" width="26" height="6" rx="2" fill="#B9784A" ${ol(1.1)}/>`+RA.plant(D,81,214,.6,'#6FA8BC')}]},
   wudu:{door:[8,190,72,134],doorStand:[42,392],enter:[112,406],
     bg:D=>RA.shell(D,{wall:'#E3F2F7',wd:'#CCE6EF',f1:'#BFD9E3',f2:'#A5C6D2',floor:'tile',base:'#6FA8BC'})+
       (D?[...Array(13)].map((_,i)=>`<path d="M${i*30} 0 V312" stroke="#CCE6EF" stroke-width="1.5"/>`).join('')+[...Array(11)].map((_,i)=>`<path d="M0 ${i*30} H360" stroke="#CCE6EF" stroke-width="1.5"/>`).join(''):'')+
@@ -1612,14 +1652,15 @@ function placeActs(b){
   if(b==='library')return [['Stories of the Prophets','5 quick questions',()=>quiz('prophets'),'book']];
   if(b==='garden')return [['Good manners','5 quick questions about adab',()=>quiz('adab'),'heart']];
   if(b==='market')return [['Give sadaqah','Share coins with the village well fund',market,'heart']];
-  if(b==='home'){const d=todayDua();return [['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua'],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz'],['All duas',DUAS.length+' everyday duas to learn',duaList,'list']]}
+  if(b==='home'){const d=todayDua();return [['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua'],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz'],['All duas',DUAS.length+' everyday duas to learn',duaList,'list'],['Bathroom','Go in and out with the right duas',bathIn,'drop']]}
+  if(b==='bath')return [['Bathroom manners','Put the steps in the right order',bathGame,'list'],['Dua for going in','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet-in'),false),'dua'],['Dua for coming out','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet'),false),'dua']];
   if(b==='wudu')return [['Steps of wudu','Put the steps in the right order',wuduGame,'drop'],['Wudu questions','5 quick questions',()=>quiz('wudu'),'quiz']];
   if(b==='park')return [['Letter match','Find the pairs: each letter and its name',matchGame,'cards'],['Kind or not?','Is it a kind thing to do?',()=>quiz('kind'),'heart']];
   if(b==='pillars')return [['Five pillars in order','Tap them from the first to the fifth',pillarsGame,'pillars'],['Pillars questions','5 quick questions',()=>quiz('pillars'),'quiz']];
   if(b==='orchard')return [['Date harvest','Pick only the ripe dates',harvest,'dates'],['Share the dates','Counting, sharing and adding up',mathQuiz,'sums']];
   return [];
 }
-const roomWhere=b=>({home:'You are at home.',garden:'You are in the Garden of Adab.',park:'You are in the Play Park.',orchard:'You are in the Date Orchard.'})[b]||'You are inside the '+PLACES[b]+'.';
+const roomWhere=b=>({home:'You are at home.',bath:'You are in the bathroom.',garden:'You are in the Garden of Adab.',park:'You are in the Play Park.',orchard:'You are in the Date Orchard.'})[b]||'You are inside the '+PLACES[b]+'.';
 
 /* the Settings sheet (cog button at the top): graphics, sound, narrator voice and installing */
 function settingsSheet(){openSheet('Settings');settingsBody()}
@@ -1705,7 +1746,7 @@ function openPlace(b){
   if(b==='library')quiz('prophets');
   if(b==='garden')quiz('adab');
   if(b==='market')market();
-  if(b==='home'){const d=todayDua();menu('My Home',[['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua',P[0]],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz',P[1]],['All duas',DUAS.length+' everyday duas to learn',duaList,'list',P[2]]])}
+  if(b==='home'){const d=todayDua();menu('My Home',[['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua',P[0]],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz',P[1]],['All duas',DUAS.length+' everyday duas to learn',duaList,'list',P[2]],['Bathroom','Go in and out with the right duas',bathIn,'drop',P[3]]])}
   if(b==='wudu')menu('Wudu Fountain',[['Steps of wudu','Put the steps in the right order',wuduGame,'drop',P[0]],['Wudu questions','5 quick questions',()=>quiz('wudu'),'quiz',P[1]]]);
   if(b==='park')menu('Play Park',[['Letter match','Find the pairs: each letter and its name',matchGame,'cards',P[0]],['Kind or not?','Is it a kind thing to do?',()=>quiz('kind'),'heart',P[1]]]);
   if(b==='pillars')menu('Pillars Hall',[['Five pillars in order','Tap them from the first to the fifth',pillarsGame,'pillars',P[0]],['Pillars questions','5 quick questions',()=>quiz('pillars'),'quiz',P[1]]]);
@@ -1799,6 +1840,36 @@ function duaCard(d,isToday){
     <div class="row"><button class="btn" id="pr">Practise saying it</button><button class="btn alt" id="home">${isToday?'Back to town':'All duas'}</button></div>`);
   $('#pr').onclick=()=>recite(d.id);$('#home').onclick=isToday?closeSheet:duaList;
   say((isToday?'The dua of the day is for: ':'The dua for: ')+d.n,'It means: '+d.m,'We say it '+d.when+'. Ask a parent or teacher to teach you how to say it.');
+}
+/* the bathroom (a room off My Home): the dua at the door going in, and again coming out */
+const DUA=id=>DUAS.find(d=>d.id===id);
+const bathGame=()=>orderSteps('Bathroom manners',BATH_STEPS,'bath','Tap the bathroom manners in the right order, starting with the first.','<b>Masha’Allah, clean and tidy!</b> Keeping clean is part of our faith.',bathGame);
+function doorDua(id,title,foot,go,goLabel){
+  const d=DUA(id);openSheet(title);
+  body(`<p class="q" style="text-align:center">${esc(d.n)}</p>
+    <p class="aya" lang="ar" dir="rtl">${d.ar}</p><p class="translit">${esc(d.t)}</p>
+    <p class="fb"><b>Meaning:</b> ${esc(d.m)}</p>
+    <p class="note">${foot} Learn how to say the dua from a parent or teacher.</p>
+    <div class="row"><button class="btn" id="go">${goLabel}</button><button class="btn alt" id="pr">Practise saying it</button></div>`);
+  $('#pr').onclick=()=>recite(id);$('#go').onclick=()=>{sfx('tap');closeSheet();go()};
+  say(title,'It means: '+d.m,foot);
+}
+let bathVisit=false;
+function bathIn(){doorDua('dua-toilet-in','Going into the bathroom','Say the dua before you go in, then step in with your left foot.',enterBath,'I said it. Go in')}
+function bathOut(){doorDua('dua-toilet','Coming out of the bathroom','Step out with your right foot, then say the dua.',leaveBath,'Step out')}
+function enterBath(){
+  bathVisit=true;
+  if(!WORLD.on||!WORLD.scene){menu('Bathroom',[...placeActs('bath').map((a,i)=>[a[0],a[1],a[2],a[3],PAYS.bath()[i]]),['Come out','Step out with the right dua',bathOut,'drop']]);return}
+  const go=()=>{WORLD.busy=false;room='bath';pushModal('bath');renderTown();say('The bathroom. Tap the things in the room to play.')};
+  const sc=WORLD.scene;if(calm()||room!=='home'){go();return}
+  WORLD.busy=true;sfx('door');sc.cameras.main.fadeOut(300,255,250,240);sc.cameras.main.once('camerafadeoutcomplete',go);
+}
+function leaveBath(fromPop){
+  const msg=bathVisit&&fromPop!==true?reward('bath:door',4,2):'';bathVisit=false;
+  if(room!=='bath'){if(msg)toast('Masha’Allah! You used the bathroom duas. '+msg);return}
+  room='home';WORLD.busy=false;WORLD.fromBath=true;if(fromPop!==true)popModal('bath');
+  if(tab==='town')renderTown();
+  if(msg)toast('Masha’Allah! You used the bathroom duas. '+msg);
 }
 function duaList(){
   menu('All duas',DUAS.map(d=>[d.n+(d===todayDua()?' (today)':''),`We say it ${d.when}.`,()=>duaCard(d,false),'dua',['dua:'+d.id]]));
@@ -2363,7 +2434,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('.bld');if(b&&tab==='town'){goPlace(b.dataset.b);return}
   const pr=e.target.closest('#view .prop');if(pr&&tab==='town'){worldUse(pr.dataset.a);return}
   if(e.target.id==='rm-out'){sfx('tap');worldUse('exit');return}
-  if(e.target.id==='rm-menu'){openPlace(room);return}
+  if(e.target.id==='rm-menu'){if(room==='bath')menu('Bathroom',placeActs('bath').map((a,i)=>[a[0],a[1],a[2],a[3],PAYS.bath()[i]]));else openPlace(room);return}
   const z=e.target.closest('#view [data-z]');if(z){if(z.dataset.z!==zone)goPlace('gate');return}
   if(e.target.closest('#set')||e.target.id==='t-set'){sfx('tap');settingsSheet();return}
   if(e.target.id==='t-play'){sfx('tap');hideTitle();return}
