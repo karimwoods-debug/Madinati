@@ -130,19 +130,30 @@ const {chromium}=require('playwright');
   log('quests button',await p.textContent('#qbtn'));
   await toTown();await rest();await click('[data-z="hill"]');await p.waitForFunction(()=>zone==='hill',null,{timeout:20000});await p.waitForSelector('.hits .bld[data-b="elder"]',{timeout:15000});
   log('Hillside places',await p.$$eval('.hits .bld',a=>a.map(x=>x.dataset.b).join(',')));
-  const tapAll=async sel=>{for(const t of await p.$$(sel))await t.click();await p.waitForSelector('#again',{timeout:5000})};
-  await enter('elder');await click('.prop[data-a="0"]');await p.waitForSelector('.ti');await tapAll('.ti');
-  log('carried the shopping, quest done',await p.evaluate(()=>paid('elder:shop')&&S.quest.done.includes('q-shop')));await click('#home');
-  await click('.prop[data-a="1"]');await p.waitForSelector('.ti');await click('.ti[data-k="fresh"]');log('happy plant refused',await p.textContent('#fb'));
-  await tapAll('.ti[data-k="dry"]');log('watered the plants',await p.evaluate(()=>paid('elder:plants')));await click('#home');
+  // the hands-on games: put every thing in its place by tapping it and then a place (trying each place in turn), or rub and water spots by tapping them
+  const placeAll=async(only=()=>true)=>{const nz=await p.$$eval('#sh-b .pz',a=>a.length);
+    for(const [i,l] of await p.$$eval('#sh-b .pi',a=>a.map(x=>[x.dataset.i,x.getAttribute('aria-label')]))){if(!only(l))continue;
+      for(let z=0;z<nz&&!await p.$(`#sh-b .pi[data-i="${i}"].done`);z++){await p.click(`#sh-b .pi[data-i="${i}"]`);await p.click(`#sh-b .pz[data-z="${z}"]`)}}
+    await p.waitForSelector('#again',{timeout:5000})};
+  const rubAll=async sel=>{for(const t of await p.$$(sel))for(let k=0;k<3;k++)await t.click();await p.waitForSelector('#again',{timeout:5000})};
+  await enter('elder');await click('.prop[data-a="0"]');await p.waitForSelector('.pi');
+  log('shopping places',await p.$$eval('.pz',a=>a.map(x=>x.getAttribute('aria-label')).join(', ')));
+  await p.click('.pi[aria-label="Milk"]');await p.click('.pz[aria-label="Fruit bowl"]');log('milk in the fruit bowl refused',await p.textContent('#fb'));
+  await placeAll();log('put the shopping away, quest done',await p.evaluate(()=>paid('elder:shop')&&S.quest.done.includes('q-shop')));await click('#home');
+  await click('.prop[data-a="1"]');await p.waitForSelector('.ps');await click('.ps[aria-label="Happy plant"]');log('happy plant refused',await p.textContent('#fb'));
+  await rubAll('.ps[aria-label="Thirsty plant"]');log('watered the plants',await p.evaluate(()=>paid('elder:plants')));await click('#home');
   await enter('pantry');await click('.prop[data-a="0"]');await p.waitForSelector('.tlist');
-  const list=await p.textContent('.tlist');for(const [k,n] of await p.$$eval('.ti',a=>a.map(x=>[x.dataset.k,x.querySelector('span').textContent])))if(list.includes(n))await click(`.ti[data-k="${k}"]`);
-  await p.waitForSelector('#again',{timeout:5000});log('food box packed',await p.evaluate(()=>paid('pantry:pack')&&S.quest.done.includes('q-pack')));await click('#home');
+  const list=await p.textContent('.tlist');await placeAll(l=>list.includes(l));log('food box packed',await p.evaluate(()=>paid('pantry:pack')&&S.quest.done.includes('q-pack')));await click('#home');
   await enter('orphan');await click('.prop[data-a="0"]');await p.waitForSelector('.story');for(let i=0;i<3;i++)await click('#nx');
   await p.waitForSelector('#sh-b .ch');log('story time question',await p.textContent('#sh-b .q'));await click('#sh-x');
   await toTown();await rest();await click('[data-z="river"]');await p.waitForFunction(()=>zone==='river',null,{timeout:20000});await p.waitForSelector('.hits .bld[data-b="home"]',{timeout:15000});
   await enter('home');await click('.prop[data-a="6"]');await p.waitForSelector('#sh-b .act');log('chores',await p.$$eval('#sh-b .act b',a=>a.length));
-  await click('#sh-b .act:nth-of-type(2)');await p.waitForSelector('.ti');await tapAll('.ti');
+  await click('#sh-b .act:nth-of-type(2)');await p.waitForSelector('.pi');
+  { // drag a book onto the bookshelf, the way a finger would
+    const a=await (await p.$('.pi[aria-label="Book"]')).boundingBox(),t=await (await p.$('.pz[aria-label="Bookshelf"]')).boundingBox();
+    await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();await p.mouse.move(a.x+30,a.y+30,{steps:4});await p.mouse.move(t.x+t.width/2,t.y+t.height/2,{steps:8});await p.mouse.up();
+    log('dragged a book onto the shelf',await p.$eval('.pi.done',e=>e.getAttribute('aria-label')));}
+  await placeAll();
   await p.waitForFunction(()=>paid('quests'),null,{timeout:6000});log('all three quests: bonus paid',await p.evaluate(()=>S.quest.done.length));await click('#home');
   // wudu order game: tap the steps in their true order
   await visit('wudu');await click('.act:nth-child(1)');

@@ -42,7 +42,7 @@ async function collect(){
     SRC='Letters';try{letterQuiz()}catch(e){}LETTERS.forEach(([g,n])=>{add(`Tap the letter ${n}.`);add(`${g} is ${n}.`)});
     SRC='Letter match';try{matchGame()}catch(e){}closeSheet();LETTERS.forEach(([g,n])=>add(n));
     for(let n=4;n<=40;n++)add(`Masha Allah, you found them all in ${n} turns!`);
-    for(const [f,name] of [[orderGame,'Prayer order'],[wuduGame,'Wudu steps'],[pillarsGame,'Five pillars'],[bathGame,'Bathroom manners'],[CHORES[0][3],'Make your bed'],[visitGame,'Visiting manners']]){
+    for(const [f,name] of [[orderGame,'Prayer order'],[wuduGame,'Wudu steps'],[pillarsGame,'Five pillars'],[bathGame,'Bathroom manners'],[visitGame,'Visiting manners']]){
       SRC=name;f();const steps=[...document.querySelectorAll('.step')].sort((a,b)=>a.dataset.i-b.dataset.i);
       steps.forEach((s,i)=>{add('Step '+(i+1)+'. '+s.textContent.trim());if(i)add('Not yet. Think about step '+(i+1)+'.')});
       add('The steps are: '+steps.map(s=>s.textContent.trim()).join('. '));
@@ -50,11 +50,16 @@ async function collect(){
     }
     SRC='Bathroom';bathIn();closeSheet();bathOut();closeSheet();enterSub('bath');closeSheet();bathVisit=false;
     add('Bathroom','Choose one: '+placeActs('bath').map(x=>x[0]).join(', '));add('The bathroom. Tap the things in the room to play.');
-    SRC='Good deeds';choreMenu();closeSheet();CHORES.forEach(c=>{if(c[0]!=='chore:bed'){c[3]();closeSheet()}});
-    [packBox,elderShop,elderPlants].forEach(f=>{f();closeSheet()});
-    for(const o of [{title:'Tidy the toys'},{}]){}
-    ['The room is tidy. Your family will be happy!','All clean! Thank you for helping your parents.','The floor is clean and shiny.','The table is ready. Your parents say jazakallahu khayran!',
-     'The box is packed and on its way to the family. May Allah accept it!','All the shopping is inside. Your neighbour says jazakallahu khayran!','The plants are green and happy again.'].forEach(t=>add('Masha Allah!',t));
+    SRC='Good deeds';choreMenu();closeSheet();
+    // the hands-on games: each says its title and how to play when it opens
+    [...CHORES.map(c=>c[3]),packBox,elderShop,elderPlants].forEach(f=>{f();closeSheet()});
+    add('All clean! Now put each thing away: plates in the rack, the cup on a hook, the bowl in the cupboard and spoons in the drawer.');
+    ['Everything is in its place. Your room is tidy!','Your bed is neat. A lovely start to the day!','All clean and put away. Thank you for helping your parents!','The floor is clean and shiny.','The table is ready. Your parents say jazakallahu khayran!',
+     'The box is packed and on its way to the family. May Allah accept it!','All the shopping is put away. Your neighbour says jazakallahu khayran!','The plants are green and happy again.'].forEach(t=>add('Masha Allah!',t));
+    // sharing picks the number of children, the number each and the thing at random, so every choice is listed
+    add('Share with the children','Share them so every child gets the same.','Drag each one to a child, or tap it and then tap a child.');
+    for(const k of [3,4])for(const e of [2,3])for(const w of ['crayons','apples','balloons','stickers','books'])add(`You brought ${k*e} ${w}.`);
+    [2,3].forEach(e=>add(`Everyone has ${e}. That is fair sharing!`));
     STORIES.forEach(st=>{st.p.forEach(t=>add(t));deck({title:'Story time: '+st.t,items:[{q:st.q,o:st.o,a:st.a,e:'Kindness makes everyone feel at home.'}]},'Story time')});
     SRC='Good deeds';
     questSheet();closeSheet();QUESTS.forEach(q=>{add('Quest done: '+q.n+'.');add(placeName(q.b).replace(/^t/,'T')+' is in '+zoneName(q.z)+'.');add('Go back to town first, then walk to '+placeName(q.b)+'.')});

@@ -53,8 +53,14 @@ if(again||(navigator.webdriver&&!/[?&]splash\b/.test(location.search)))return;do
 .nh{margin:0 0 8px}
 .clock{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:14px}.clock>svg{flex:none}.ct{display:flex;flex-direction:column;line-height:1.25;min-width:0}.ct>span{white-space:nowrap}
 .qpill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px 3px 5px;white-space:nowrap;border-radius:999px;border:2px solid var(--gold);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}.qpill svg{width:18px;height:18px;color:#E06A5E}.qpill.ok{border-color:var(--good)}
-.tf{position:relative;margin:6px 0 4px}.ti{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;padding:6px 2px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .35s,transform .35s}
-.ti.gone{opacity:0;transform:translateX(-50%) scale(.4);pointer-events:none}.ti.shake{animation:sh .35s}.tlist{margin:4px 0}.story{font-size:19px;line-height:1.5}.clock .cn{color:var(--muted);font-weight:700;font-size:12px}.qpill{margin-left:auto}
+.pg{position:relative;width:100%;margin:6px 0 4px;border-radius:14px;overflow:hidden;border:2px solid var(--line);touch-action:none;-webkit-user-select:none;user-select:none}.pg>svg{position:absolute;inset:0;width:100%;height:100%}
+.pz{position:absolute;background:none;border:2px solid transparent;border-radius:10px;padding:0;cursor:pointer}.pz span{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);white-space:nowrap;font-size:10px;font-weight:800;background:var(--surface);color:var(--ink);padding:1px 5px;border-radius:6px;opacity:.9;pointer-events:none}
+.pg.picking .pz{border-color:var(--gold);border-style:dashed;background:rgba(242,184,75,.12)}
+.pi{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1/1;padding:0;border:none;background:none;cursor:grab;touch-action:none;transition:left .25s,top .25s,transform .2s;z-index:2}.pi svg{width:100%;height:100%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.pi.sel{transform:translate(-50%,-50%) scale(1.18)}.pi.sel svg{filter:drop-shadow(0 0 4px #F2B84B) drop-shadow(0 0 2px #F2B84B)}.pi.drag{transition:none;z-index:5;cursor:grabbing}.pi.done{transform:translate(-50%,-50%) scale(.82);cursor:default;z-index:1}.pi.shake{animation:psh .35s}
+@keyframes psh{20%{transform:translate(calc(-50% - 6px),-50%)}60%{transform:translate(calc(-50% + 6px),-50%)}}
+.ps{position:absolute;border-radius:50%;background:none;border:none;padding:0;cursor:pointer}.pg.sc{cursor:crosshair}.tool{position:absolute;width:46px;height:46px;transform:translate(-30%,-70%);pointer-events:none;z-index:4}.tool svg{width:100%;height:100%}
+.tlist{margin:4px 0}.story{font-size:19px;line-height:1.5}
 .azan{display:block;width:100%;text-align:left;margin:8px 0 0;padding:10px 12px;border-radius:12px;border:2px solid var(--gold);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .azan b{display:block;font-size:16px}.azan span{font-size:13px;color:var(--muted)}
 #night{position:fixed;inset:0;z-index:80;background:#1B2340;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s,background 1s}
@@ -272,7 +278,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 .t-play{min-width:220px;font-size:20px;min-height:56px;margin-top:4px}
 .t-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .t-credit{position:relative;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:var(--surface);padding:4px 12px;border-radius:99px;opacity:.9}
-@media (prefers-reduced-motion:reduce){.t-card{animation:none}#splash{transition:none}#night{transition:none}}
+@media (prefers-reduced-motion:reduce){.t-card{animation:none}#splash{transition:none}#night{transition:none}.pi{transition:none}}
 button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-width:44px;min-height:36px;justify-content:center}
 .chip.bump{animation:bump .3s ease-out}
 @keyframes bump{40%{transform:scale(1.18)}}
@@ -337,7 +343,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2027-01-02.4';
+const VERSION='2027-01-02.5';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -706,7 +712,7 @@ const PAYS={
   home:()=>[['dua:'+todayDua().id],['q:duas'],DUAS.map(d=>'dua:'+d.id),['bath:door','bath','dua:dua-toilet-in','dua:dua-toilet'],['sleep','bedtime','dzikir:bed',...PRAYERS.map(p=>'pray:'+p.id)],['meal'],CHORES.map(c=>c[0])],
   bed:()=>[['sleep'],['bedtime'],['dzikir:bed'],['dua:dua-sleep'],PRAYERS.map(p=>'pray:'+p.id)],
   bath:()=>[['bath'],['dua:dua-toilet-in'],['dua:dua-toilet']],
-  orphan:()=>[['q:story'],['q:orphshare'],['q:orphans']],pantry:()=>[['pantry:pack'],['q:giving']],elder:()=>[['elder:shop'],['elder:plants'],['elder:visit']],
+  orphan:()=>[['q:story'],['orph:share'],['q:orphans']],pantry:()=>[['pantry:pack'],['q:giving']],elder:()=>[['elder:shop'],['elder:plants'],['elder:visit']],
   wudu:()=>[['wudu'],['q:wudu']],park:()=>[['match'],['q:kind']],pillars:()=>[['pillars'],['q:pillars']],orchard:()=>[['harvest'],['q:math']]};
 const payBadge=ids=>!ids?'':ids.every(paid)?`<span class="pay">${TICK_BADGE}<span class="vh">Done today</span></span>`:`<span class="pay">${COIN_SVG}<span class="vh">Reward waiting</span></span>`;
 
@@ -764,7 +770,7 @@ const SFX={
 };
 function sfx(n){if(S.sound==='off'||!SFX[n])return;try{SFX[n]()}catch(e){}}
 /* recorded narrator clips (see sayParts below): the ids of every recorded sentence */
-const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 108e9ld 10aeeoe 10amq0z 10b4kom 10d5uk4 10edg 10g0spx 10k5ois 10loctn 10m4t5h 10mdktz 10o3dfs 10pgdkd 10pmokb 10qpcga 10rjfzs 10xgncu 10xoug3 10xouhu 10xtypb 1119b4h 111j1or 1137mzw 1149u34 1183b08 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11s5u5d 11vdav7 11xf8yu 11zbsxk 120a0nt 120yme 121ujqj 122hyoy 12312o 12325no 128inp4 12e4o0o 12evmd7 12jq3og 12mmp0l 12owpat 12rqc8c 12sok2d 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 13ae9oe 13bgtfd 13ew2ca 13id4ts 13ilca8 13job0w 13lfgzr 13n1bq7 13noodq 13rgdg1 13svsqo 13ux2ra 13v6797 144ehk8 145ln31 145vjls 147jila 148144r 149u8f1 14ee397 14f691j 14fkon 14lgh40 14m63ft 14odoy6 14oukzv 14stw2o 14uhqqb 14yvag6 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 1597vaz 15bf1cq 15c3zfd 15c4del 15d9jd6 15fu3aj 15g7itj 15gpojv 15gwubw 15hq9ni 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15v4pcf 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 167tve0 167v3hi 16973vd 169bovn 16atph1 16cdt82 16cvce0 16decii 16didho 16gbzq1 16husg2 16i0ckv 16iz5tr 16jr2wp 16kbbto 16nlj27 16opud3 16upejw 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17i6z62 17j4js9 17ky9g4 17l3q99 17rla4j 17tw4ms 17v7z4o 17whr3o 17wu63l 17xkrzb 180k3aw 182c8rj 182kvnc 183ycg7 188kybu 18bq4th 18i670g 18ikdld 18n7hi5 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 1928uwn 193a081 193r9h6 194b36x 194p3j4 196k5ee 19c2n1h 19coix8 19cpzau 19dh0if 19dlvjb 19dnbid 19en2qv 19fimo6 19qxgy 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1an55lx 1ao59bg 1apck8g 1apg1n8 1asq0em 1axljpo 1ay0chq 1ay5e4y 1b0a6ub 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b7w6k7 1b9xtx9 1baoer0 1bim7o6 1bju1ee 1bo8as5 1c2mrn 1c5x5we 1c9ogdc 1calrbh 1cfx3wu 1chzk9o 1cjfldq 1cjkzfx 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cxvety 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d3mtqy 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drbtrh 1drt5ls 1dy4kqu 1dyg1ln 1e1srar 1e34q01 1e9imd3 1ebnf9s 1ec84d1 1ecfll9 1ecwjc6 1eew4r9 1eheacv 1eir2do 1elmkp8 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1eucl3g 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f4blb7 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fckmdh 1fepekk 1ffgbht 1ffqrrm 1fifojr 1fpqdgl 1fqc5xq 1fspe4y 1ft6ceo 1ftq9pq 1fxss5j 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gc33fb 1gcgqky 1gjc42b 1gjp6ji 1glmo45 1go8sq6 1gtos8h 1gu7tod 1gu8z0h 1gza3td 1gztcz7 1gzvrk9 1h14an5 1h7sdde 1h99ig8 1hazr5b 1hbqu4s 1hc0fjb 1hdpspn 1hiji4u 1hkigx 1hlxgsn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1hu24wb 1hwd9n9 1i3slp3 1i5vex9 1i647gj 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1ig4im3 1iggb1a 1iiaz8p 1ikyf1l 1il2s9j 1ioeeud 1ioommi 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j1ra2s 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jcmoij 1jg77ai 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1js3pv2 1jwo8z 1jwro46 1jwvu7q 1jynfwb 1k0crvb 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k92cfx 1k9l84x 1kgimbp 1ki0p7m 1kixo9y 1kjczt5 1kkl3r8 1kkueps 1kl6y9r 1koubw3 1kqi80o 1kvoey6 1kyeyqv 1kzgyxl 1l0htpn 1l2hgb9 1l5i1ke 1l9mm1t 1leusut 1lgmvyb 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lntwib 1lodnoj 1lpigcm 1lqido1 1lr9wwk 1ls8dna 1lul3oq 1lxrc3p 1m27oqr 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml71oz 1mnn5qv 1mofwdr 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1mzzo3f 1n014my 1n4bwd3 1n5dggm 1n84zsj 1na1tdb 1nb53cm 1ndixom 1npgoz8 1nr1z59 1nsjoz 1numxas 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1o7olv 1ob022v 1oi16fh 1oictpu 1olzr0q 1ong8tz 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1ozxqvl 1p02x27 1p0fe56 1p0hzj5 1p3visb 1p76xkn 1p98do1 1piqk0y 1pjfrq2 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1psm29k 1puvtjb 1puyofj 1px853x 1q466vp 1q6uj7w 1q77v94 1q8k1jj 1qeb181 1qebo4f 1qf3pdl 1qf9azb 1qglhtg 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1qwk3js 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rd64p0 1rgzxgh 1rj7uv4 1rjun9a 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rtck7p 1rxneux 1rymv7t 1s108tq 1s15yie 1s3ivln 1s4i4i7 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1shfetn 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1sn7byw 1su8j93 1suon16 1svad51 1swspys 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4br8w 1t4o8q5 1t5s3px 1te71qe 1teodf3 1tfabp8 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1f6q2 1u1whz 1u74jca 1u8m1wd 1u9fv8n 1ua1d80 1ucolq5 1ucyac0 1udltms 1udw32d 1ue6yaj 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1urps8p 1uuhd5u 1uwrz06 1uxi2yp 1uzmzvs 1uzzjus 1v02pcr 1v05uuq 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vbw4pr 1vg8ufo 1vgd5ii 1vgicbv 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1w62kxu 1waqvdo 1wazv3h 1wb90kv 1wd35av 1we1jct 1wg62lu 1wi680n 1wl9qu9 1wmex5s 1wvey0d 1wzhdqz 1x0s9jr 1x80lrh 1x82ujd 1x9dcce 1xao8me 1xeh63s 1xg72t5 1xgei7j 1xiy5vs 1xoatkf 1xofx9l 1xu4r77 1xzusdl 1y04mds 1y1fuv7 1y2orph 1y3fcdd 1yizt3r 1ykivuz 1ylzofj 1ym9e3p 1ynctu0 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z12cuj 1z6upz 1zel71 22lek2 25th8k 272roy 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2ojoat 2pjav8 2pr7wq 2trctx 2vcfft 2vcg8 2vvc71 2w5a73 2yk6vy 30f62b 30n73n 31qdkv 352p1v 38rjmr 38upao 38wkyc 39rkmp 3aepe9 3e19t 3emkoa 3eujdq 3hbj9m 3jg85z 3k7mkn 3n1oze 3nvdpc 3p0tgn 3p7sc0 3sig88 3ssmub 3xuzeb 40r8g0 45clhc 49gxmy 4a93r7 4c1ppy 4cnq3 4cpv1d 4dy9ec 4is3u1 4ked3t 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4x3ysy 4xxgsa 53rlq9 550bjo 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5j0w53 5qj52c 5qna60 5sbnlf 5ti4mr 5u6t6b 5v2bxx 63scov 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6drn8g 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6vuyxp 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7dmjib 7idl1a 7jptey 7oj3e1 7rvkxu 7tpf3x 7zn6e4 80i2c8 82wyba 84wlmy 887z97 89hgqs 8akan2 8dv21 8epcv0 8imomw 8pvfq9 8syp13 8t30tj 8t6dm3 8u4y8b 8uhxvs 8ukq4n 8xbwip 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 9af8ay 9d5ulh 9d7nvl 9iz3j6 9m6rdk 9orkws 9ovukn 9rxmh 9tb793 9vhafe 9z4mn0 a3acev a65zvz ad2548 ae0r8p af4axi ah1hm7 aibof0 ance33 apps56 azfbep b5c6y7 b6ky3f b9zn2y baf2o6 bbxi7q bidbw0 blzvmz bm3vti bmofha bnbevr bp2zl1 br2esf bsqyf1 bvqd2n bxpiff bxvtfd bz4f4z c12m4t c1shy5 c4e639 c5guzr c5pgs2 c6baml c9kxqp ca45ok cga6pa cgc49n cgvigv ch8b5g cj54pp coxr2m cp15ye cpjy1m cq2cn cqx0ky ct42m8 ct53zc ctvaet cyzqmj d38kq8 d6nvf d6zag0 d8lej6 d92e6k darwjt dbki2h dd7pms dexhvo dh0u6g dkbius dkg6rf dpa67x dub4jr dv7sow dz6zui e3h8l7 e4aq8q e4h00k e6jal3 e7ke2s e8ud8t e9zakh ee05y0 eeiy67 egozh6 ei2hcl ek0q6w ekm2iy en4vuk epkulx eq99t0 etmio6 f6cq54 f6q3i9 f9pp7q fba2tc fc86k4 fharto fiyjra fj5bhy fj5oa0 fjnm9d flmwvv fop7u8 fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx gazx8e gbwwbb gfihin gfjvfm gg1mtf gjyb5v glz7xo gosqiz gp6kej gs5ctu gxetyx gxkowi gzgd8p h0z174 h1gdjj h2esey h439d5 h4jmca h4pxc8 h72xns h7w88v hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp3er1 hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i2i0a4 i4w4ka i5e7gk i66y8k i6gt16 ib1cfo ib4z7c ib6owt ibl1cy id8ij2 ie4jg9 ihto9o iihqof ijnb3q il0y4n iog47l ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivtzn5 iw76ld j0t2c7 j3o4ld j41ce0 j505il j6y8g2 jaitbd jd5nbk jdbxyy jdbylo jewnas jilcft jkpb22 jn590j jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk khe6qf klqokd km8yy2 kmptqb kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme kzyf0k l05cji l2rtoc l5jm76 l8omxf l8r3jb lbo35v lcndku lici1v ln5fdo lwtb0w m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mavrq4 mcnw1u me4lk8 mjq4xa mknb9b mko32e ml5bim mlwlig mmonqr mo0aiy mqf7yr mtfezv mtltts mtmn8o n2y5er n55uv7 n5ldsa n799ie nd7ugr nec63y neymj1 nidbux nih2e5 nkafm3 nnrlyl noer5e nqz9i8 nv0kj0 ny56mc o7qama o8sw4r o9q0zn obzozw odlbxz ofo0tf ofu837 og4e9e oit5ei oj7yx8 ok96df omo61l onpnga ootkjx ot658k ouszzt ox9y31 p43j1i p5gski p7vrzq p8nba4 p9mf5j p9vxt5 pc580k pg5vw4 pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pxuf9p pzi914 q0ayr5 q1om2p q46wha q8akx6 qbqinu qdfwq qefo4y qez4ff qgcsy qge22q qhkzr6 qiuevv qm3twi qw0pev qw1ggc qy7rgz r5l647 r71t3m r9x1ha ra1d0 rc79my rfze5d rgazov rp4i2w rpy0ab rr2ohe rzrv9q s2gdwe s2mowc s5ttre s6jsfm s6r329 saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 svhdf2 swk9x2 swolp7 sxm1sz sxp2cq t2ar04 t857xr t8fbza ta1lfd tcassc te0cb3 tex6th thjc6 touxe9 towckw tqxw2l ttjqrk tv1iti tv9ay2 twrjuz tz0dvw u2m3lg u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uoabx2 uopkrw up7c5i uror1a uroz9m ut5hub uwhdus uxh6rj uy7rpv v2ysns vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vo7omm vpeznk vwfnz6 vwvouh vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo w8hduy w8q0kb wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wqwetm wu667r wvx5q1 ww0wk wxhjum wxjutm wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xieo0e xip95c xiz8nx xjmczh xlr8a5 xnpz24 xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y6l5n9 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yib3cz yk34m6 ymzcwt yn6xzy yu5wqu yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zgmoww zhjghj zifrit zikmap zipkhf zlqure zoxosc zpt3gi ztbus3 zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
+const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 108e9ld 10aeeoe 10amq0z 10b4kom 10d5uk4 10edg 10g0spx 10k5ois 10loctn 10m4t5h 10mdktz 10o3dfs 10pgdkd 10pmokb 10qpcga 10rjfzs 10rwod3 10xgncu 10xoug3 10xouhu 10xtypb 1119b4h 111j1or 1137mzw 1149u34 1183b08 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11s5u5d 11vdav7 11xf8yu 11zbsxk 120a0nt 121ujqj 122hyoy 12312o 12325no 1285y3l 128inp4 12e4o0o 12evmd7 12jq3og 12mmp0l 12owpat 12rqc8c 12sok2d 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 13ae9oe 13ar2y3 13bgtfd 13ew2ca 13id4ts 13ilca8 13job0w 13lfgzr 13n1bq7 13noodq 13rgdg1 13svsqo 13ux2ra 13v6797 143fx74 144ehk8 145ln31 145vjls 147jila 148144r 149u8f1 14ee397 14fkon 14lgh40 14m63ft 14odoy6 14oukzv 14stw2o 14uhqqb 14yvag6 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 1597vaz 15bf1cq 15c3zfd 15c4del 15d9jd6 15fu3aj 15g7itj 15gpojv 15gwubw 15hq9ni 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15v4pcf 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 167tve0 167v3hi 16973vd 169bovn 16atph1 16cdt82 16cvce0 16decii 16didho 16gbzq1 16husg2 16i0ckv 16jr2wp 16kbbto 16nlj27 16opud3 16upejw 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17i6z62 17j4js9 17ky9g4 17l3q99 17rla4j 17tw4ms 17v7z4o 17whr3o 17wu63l 17xkrzb 180k3aw 182c8rj 182kvnc 183ycg7 188kybu 18bq4th 18i670g 18ikdld 18n7hi5 18sramz 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 1928uwn 193a081 193r9h6 194b36x 194p3j4 196k5ee 19c2n1h 19coix8 19cpzau 19dh0if 19dlvjb 19dnbid 19en2qv 19fimo6 19qxgy 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1an55lx 1ao59bg 1apck8g 1apg1n8 1asq0em 1axljpo 1ay0chq 1ay5e4y 1b0a6ub 1b0ls7j 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b7w6k7 1b9xtx9 1baoer0 1bbr1ky 1bim7o6 1bju1ee 1bo8as5 1bt3dnp 1c2mrn 1c5x5we 1c9ogdc 1calrbh 1cfx3wu 1chzk9o 1cjfldq 1cjkzfx 1ck6y1v 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cxvety 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d3mtqy 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drbtrh 1drt5ls 1dx5lce 1dy4kqu 1dyg1ln 1e1srar 1e34q01 1e9imd3 1ebnf9s 1ec84d1 1ecfll9 1ecwjc6 1eew4r9 1eh5jiy 1eheacv 1eiaa39 1eir2do 1elmkp8 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1eucl3g 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f4blb7 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fckmdh 1fepekk 1ffgbht 1ffqrrm 1fifojr 1fpqdgl 1fqc5xq 1fspe4y 1ft6ceo 1ftq9pq 1fxss5j 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gc33fb 1gcgqky 1gd0d6m 1ghnfhw 1gjp6ji 1glmo45 1go8sq6 1gpqmi3 1gtos8h 1gu7tod 1gu8z0h 1gza3td 1gztcz7 1gzvrk9 1h14an5 1h7sdde 1h7wymm 1h99ig8 1hazr5b 1hbqu4s 1hc0fjb 1hdpspn 1hiji4u 1hkigx 1hlxgsn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1hu24wb 1i3slp3 1i5vex9 1i647gj 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1ig4im3 1iggb1a 1iiaz8p 1ikyf1l 1il2s9j 1ioeeud 1ioommi 1ioyy84 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j1ra2s 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jg77ai 1jgxddx 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1js3pv2 1jwo8z 1jwro46 1jwvu7q 1jynfwb 1k0crvb 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k92cfx 1k9l84x 1kgimbp 1ki0p7m 1kixo9y 1kjczt5 1kkl3r8 1kkueps 1kl6y9r 1koubw3 1kqi80o 1ktgr0b 1kvoey6 1kyeyqv 1kzgyxl 1l03cfd 1l0htpn 1l2hgb9 1l5i1ke 1l9mm1t 1leusut 1lgmvyb 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lntwib 1lodnoj 1lpigcm 1lqido1 1lr9wwk 1ls8dna 1lul3oq 1lxrc3p 1m27oqr 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml3vbi 1ml71oz 1mnn5qv 1mofwdr 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1mzzo3f 1n014my 1n0do44 1n4bwd3 1n5dggm 1n84zsj 1na1tdb 1nb53cm 1ndixom 1npgoz8 1nr1z59 1nsjoz 1ntp2hu 1numxas 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1o7olv 1oi16fh 1oictpu 1olzr0q 1ong8tz 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1ozxqvl 1p02x27 1p0fe56 1p3visb 1p76xkn 1p88529 1p98do1 1piqk0y 1pjfrq2 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1psm29k 1puvtjb 1puyofj 1px853x 1q466vp 1q6uj7w 1q77v94 1q8k1jj 1qeb181 1qebo4f 1qf3pdl 1qf9azb 1qglhtg 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1qwk3js 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rd64p0 1rgzxgh 1rj7uv4 1rjun9a 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rsiap4 1rtck7p 1rxneux 1rymv7t 1s108tq 1s15yie 1s3ivln 1s4i4i7 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1shfetn 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1su8j93 1suon16 1svad51 1swspys 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4br8w 1t4o8q5 1t5s3px 1te71qe 1teodf3 1tfabp8 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1f6q2 1u1whz 1u74jca 1u8m1wd 1u9fv8n 1ua1d80 1ucolq5 1ucyac0 1udltms 1udw32d 1ue6yaj 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1urps8p 1uuhd5u 1uwrz06 1uxi2yp 1uzmzvs 1uzzjus 1v02pcr 1v05uuq 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vbw4pr 1vg8ufo 1vgd5ii 1vgicbv 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1w62kxu 1waqvdo 1wazv3h 1wb4skp 1wb90kv 1wd35av 1we1jct 1wg62lu 1wi680n 1wl9qu9 1wmex5s 1wvey0d 1wzhdqz 1x0s9jr 1x80lrh 1x82ujd 1x9dcce 1xao8me 1xeh63s 1xg72t5 1xiy5vs 1xnjxgh 1xoatkf 1xofx9l 1xu4r77 1xzusdl 1y04mds 1y1fuv7 1y2orph 1y3fcdd 1yizt3r 1ykivuz 1ylzofj 1ym9e3p 1ynctu0 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z03euw 1z12cuj 1z6upz 1zel71 22lek2 272roy 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2ojoat 2pjav8 2pr7wq 2trctx 2vcg8 2vvc71 2w5a73 2yk6vy 30f62b 30n73n 31qdkv 352p1v 38rjmr 38upao 38wkyc 39rkmp 3aepe9 3e19t 3emkoa 3eujdq 3hbj9m 3jg85z 3k7mkn 3n1oze 3nvdpc 3p0tgn 3p7sc0 3sig88 3ssmub 3xuzeb 40r8g0 43wl93 45clhc 48lcgi 49gxmy 4a93r7 4c1ppy 4cnq3 4cpv1d 4dy9ec 4is3u1 4ked3t 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4x3ysy 4xxgsa 53rlq9 550bjo 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5j0w53 5qj52c 5qna60 5sbnlf 5ti4mr 5u6t6b 5v2bxx 63scov 65iic8 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6drn8g 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6vuyxp 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7idl1a 7jptey 7oj3e1 7tpf3x 7zn6e4 80i2c8 82wyba 84wlmy 887z97 89hgqs 8akan2 8dv21 8epcv0 8imomw 8mlri7 8pvfq9 8snljd 8syp13 8t30tj 8t6dm3 8u4y8b 8uhxvs 8ukq4n 8xbwip 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 9af8ay 9d5ulh 9iz3j6 9m6rdk 9orkws 9ovukn 9rxmh 9tb793 9vhafe 9z4mn0 9zb044 a3acev a65zvz ad2548 ae0r8p af4axi ah1hm7 aibof0 ance33 apps56 azfbep b37bg2 b5c6y7 b6ky3f b9zn2y baf2o6 bidbw0 blzvmz bm3vti bmofha bnbevr bp2zl1 br2esf bsqyf1 bvqd2n bxpiff bxvtfd bz4f4z c12m4t c1shy5 c4e639 c5guzr c5pgs2 c6baml c9kxqp ca45ok cga6pa cgc49n cgvigv ch8b5g cj54pp coxr2m cp15ye cpjy1m cq2cn cqx0ky ct42m8 ct53zc cyzqmj d38kq8 d6nvf d6zag0 d8lej6 d92e6k darwjt dbki2h dd7pms dexhvo dh0u6g dhykhh dkbius dkg6rf dpa67x dub4jr dv7sow dz6zui e3h8l7 e4aq8q e4h00k e6jal3 e7ke2s e8ud8t e9zakh ee05y0 eeiy67 egozh6 ei2hcl ek0q6w ekm2iy en4vuk epkulx eq99t0 etmio6 f2zij3 f6cq54 f6q3i9 f9pp7q fba2tc fc86k4 fharto fiyjra fj5bhy fjnm9d flmwvv fop7u8 fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx g4kqig gazx8e gbwwbb gfihin gfjvfm gg1mtf gjyb5v glz7xo gosqiz gp6kej gs5ctu gxetyx gxkowi gzgd8p h0z174 h1gdjj h2esey h439d5 h4jmca h4pxc8 h72xns h7w88v hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp3er1 hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i2i0a4 i4w4ka i5e7gk i66y8k i6gt16 ib1cfo ib4z7c ib6owt ibl1cy id8ij2 ie4jg9 ihto9o iihqof ijnb3q il0y4n iog47l ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivrha9 ivtzn5 iw76ld j0t2c7 j3o4ld j41ce0 j505il j6y8g2 jaitbd jd5nbk jdbxyy jdbylo jewnas jifeo6 jilcft jkpb22 jn590j jowpue jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk klqokd km8yy2 kmptqb kmvqeg kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme kzyf0k l05cji l2rtoc l5jm76 l8omxf l8r3jb lbo35v lcndku lici1v ln5fdo lwtb0w m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mavrq4 mcnw1u me4lk8 mjq4xa mknb9b mko32e ml5bim mlwlig mmonqr mo0aiy mojwsp mqf7yr mtfezv mtltts mtmn8o n2y5er n55uv7 n5ldsa n799ie nd7ugr nec63y neymj1 nidbux nih2e5 nkafm3 nnrlyl noer5e nqz9i8 nv0kj0 ny56mc o7qama o8sw4r o9q0zn obzozw odlbxz ofo0tf ofu837 og4e9e oit5ei oj7yx8 ok96df omo61l onpnga ootkjx oq5mch ot658k ouszzt ox9y31 p43j1i p5gski p7vrzq p8nba4 p9mf5j p9vxt5 pc580k pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pxuf9p pzi914 q0ayr5 q1om2p q46wha q8akx6 qbqinu qdfwq qefo4y qez4ff qgcsy qge22q qhkzr6 qiuevv qm3twi qw0pev qw1ggc qy7rgz r3y007 r4ms7v r5l647 r71t3m r9x1ha ra1d0 rc79my rfze5d rgazov rj6864 rp4i2w rpy0ab rr2ohe rwiycz rzrv9q s2gdwe s2mowc s5ttre s6jsfm s6r329 saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 svhdf2 swk9x2 swolp7 sxm1sz sxp2cq t13svc t2ar04 t857xr t8fbza ta1lfd tcassc te0cb3 tex6th thjc6 touxe9 towckw tqxw2l ttjqrk tv1iti tv9ay2 twrjuz tz0dvw u2m3lg u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udnc2y udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uoabx2 uopkrw up7c5i uror1a uroz9m ut5hub uwhdus uxh6rj uy7rpv v2ysns vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vo7omm vpeznk vwfnz6 vwvouh vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo w8q0kb wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wq17ap wqwetm wu667r wvx5q1 ww0wk wxhjum wxjutm wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6itw5 x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xieo0e xip95c xiz8nx xjmczh xlr8a5 xnpz24 xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y6l5n9 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yk34m6 ymzcwt yn6xzy yu5wqu yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zgmoww zhjghj zifrit zipkhf zlqure zoxosc zpt3gi zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
 const clipId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
 const narrOn=()=>S.sound==='all'&&('speechSynthesis' in window||CLIPS.size>0);
 function speakable(t){
@@ -1823,7 +1829,7 @@ function placeActs(b){
   if(b==='home'){const d=todayDua();return [['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua'],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz'],['All duas',DUAS.length+' everyday duas to learn',duaList,'list'],['Bathroom','Go in and out with the right duas',bathIn,'drop'],['Bedroom','Sleep, nap and the bedtime sunnah',()=>enterSub('bed'),'moon'],['Eat and drink','A meal or a drink, with the sunnah',meal,'dates'],['Chores','Help at home: beds, dishes, sweeping',choreMenu,'broom']]}
   if(b==='bed')return [['Go to bed','Sleep for the night, or a short nap',bedMenu,'moon'],['Bedtime sunnah','Tick what you did before sleeping',bedtime,'list'],['Dhikr before sleeping','33, 33 and 34 on the counter',bedDzikir,'beads'],['Dua before sleeping','Learn it and practise saying it',()=>duaCard(DUA('dua-sleep'),false),'dua'],['Pray at home','Pray the prayer that is due',pray,'mat']];
   if(b==='bath')return [['Bathroom manners','Put the steps in the right order',bathGame,'list'],['Dua for going in','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet-in'),false),'dua'],['Dua for coming out','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet'),false),'dua']];
-  if(b==='orphan')return [['Story time','Read a story to the children',storyTime,'story'],['Share with the children','Share things out fairly',shareQuiz,'sums'],['Caring for orphans','5 quick questions',()=>quiz('orphans'),'heart']];
+  if(b==='orphan')return [['Story time','Read a story to the children',storyTime,'story'],['Share with the children','Give every child the same',shareOut,'sums'],['Caring for orphans','5 quick questions',()=>quiz('orphans'),'heart']];
   if(b==='pantry')return [['Pack a food box','Pack what a family needs',packBox,'box'],['Giving with good manners','5 quick questions',()=>quiz('giving'),'quiz']];
   if(b==='elder')return [['Carry the shopping','Help your neighbour with the bags',elderShop,'box'],['Water the plants','Water only the thirsty plants',elderPlants,'drop'],['Visiting manners','Put the steps of a visit in order',visitGame,'house']];
   if(b==='wudu')return [['Steps of wudu','Put the steps in the right order',wuduGame,'drop'],['Wudu questions','5 quick questions',()=>quiz('wudu'),'quiz']];
@@ -2079,37 +2085,14 @@ const TOK={
   dry:'<path d="M9 21 H23 L21 29 H11Z" fill="#E07A5F"/><path d="M16 21 q-1 -6 -7 -8 M16 21 q1 -5 7 -6 M16 21 V12" stroke="#B59B5A" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
   fresh:'<path d="M9 21 H23 L21 29 H11Z" fill="#E07A5F"/><ellipse cx="11" cy="13" rx="4" ry="7" fill="#43A04E" transform="rotate(-25 11 13)"/><ellipse cx="21" cy="13" rx="4" ry="7" fill="#5DBB63" transform="rotate(25 21 13)"/><ellipse cx="16" cy="10" rx="3.6" ry="8" fill="#43A04E"/>'};
 const tok=k=>`<svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true">${TOK[k]||''}</svg>`;
-/* tap-to-help: tap every thing that needs doing (o.want), leave the rest */
-function tapTask(o){
-  openSheet(o.title);say(o.title,o.intro);
-  const all=shuffle(o.items),want=o.want||all.map(x=>x[0]),n=all.length,cols=n>6?4:3,rows=Math.ceil(n/cols);let got=0,miss=0;
-  const slot=shuffle([...Array(cols*rows).keys()]);
-  const b=body(`<p class="hint">${o.intro}</p>${o.list?`<p class="note tlist"><b>On the list:</b> ${o.list}</p>`:''}${readBtn()}
-    <div class="tf" style="height:${rows*96}px">${all.map(([k,nm],i)=>{const c=slot[i]%cols,r=Math.floor(slot[i]/cols);
-      return `<button class="ti" data-k="${k}" data-i="${i}" style="left:${(c+.5)/cols*100}%;top:${r*96+8+(i%2)*6}px" aria-label="${esc(nm)}">${tok(k)}<span>${esc(nm)}</span></button>`}).join('')}</div>
-    <p class="fb" id="fb" aria-live="polite">${o.left?o.left(want.length):''}</p>`);
-  b.querySelectorAll('.ti').forEach(t=>t.onclick=()=>{
-    if(t.classList.contains('gone'))return;
-    if(!want.includes(t.dataset.k)){miss++;sfx('wrong');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('#fb').textContent=o.wrong||'Not that one.';return}
-    got++;sfx('pop');burst(t);t.classList.add('gone');t.disabled=true;
-    if(got<all.filter(x=>want.includes(x[0])).length){$('#fb').textContent=o.left?o.left(all.filter(x=>want.includes(x[0])).length-got):'';return}
-    setTimeout(()=>{const msg=reward(o.rid,o.c||5,o.s||3);sfx('right');
-      body(`<p class="big">Masha’Allah!</p>${starsHtml(miss===0?3:miss<=2?2:1)}<p class="q" style="text-align:center">${o.done}</p><p class="fb" style="text-align:center">${msg}</p>
-        <div class="row"><button class="btn" id="again">Again</button><button class="btn alt" id="home">Back</button></div>`);
-      $('#again').onclick=()=>o.again?o.again():tapTask(o);$('#home').onclick=closeSheet;say('Masha Allah!',o.done)},calm()?0:350);
-  });
-}
 /* REVIEW: the note on helping at home (the Prophet ﷺ helped his family at home). */
 const CHORE_NOTE='Helping at home is a good deed. The Prophet ﷺ helped his family at home.';
-const BED_MAKE=['Take the blanket off','Smooth the sheet flat','Shake the pillow and put it back','Fold the blanket neatly on top'];
-const TOYS=[['ball','Ball'],['blocks','Blocks'],['kite','Kite'],['puzzle','Puzzle'],['crayons','Crayons'],['book','Book']];
-const DISHES=[['plate','Plate'],['cup','Cup'],['bowl','Bowl'],['spoon','Spoon'],['pot','Pot'],['plate','Plate']];
 const CHORES=[
-  ['chore:bed','Make your bed','Put the steps in order',()=>orderSteps('Make your bed',BED_MAKE,'chore:bed','Tap the steps in the right order.','A neat bed is a lovely start to the day.'),'list'],
-  ['chore:toys','Tidy the toys','Put every toy back in the box',()=>tapTask({title:'Tidy the toys',intro:'Tap each toy to put it back in the toy box.',items:TOYS,rid:'chore:toys',done:'The room is tidy. Your family will be happy!',left:n=>n+' left to tidy.'}),'heart'],
-  ['chore:dishes','Wash the dishes','Help your parents after the meal',()=>tapTask({title:'Wash the dishes',intro:'Tap each dish to wash it and put it away.',items:DISHES,rid:'chore:dishes',done:'All clean! Thank you for helping your parents.',left:n=>n+' left to wash.'}),'drop'],
-  ['chore:sweep','Sweep the floor','Sweep up every bit of dust',()=>tapTask({title:'Sweep the floor',intro:'Tap each pile of dust to sweep it up.',items:[...Array(6)].map(()=>['dust','Dust']),rid:'chore:sweep',done:'The floor is clean and shiny.',left:n=>n+' left to sweep.'}),'broom'],
-  ['chore:table','Help set the table','Help your parents get dinner ready',()=>tapTask({title:'Help set the table',intro:'Tap the things we need for dinner. Leave the toys and shoes.',items:[['plate','Plate'],['cup','Cup'],['spoon','Spoon'],['bowl','Bowl'],['ball','Ball'],['shoe','Shoe'],['blocks','Blocks']],want:['plate','cup','spoon','bowl'],wrong:'We do not need that at the table.',rid:'chore:table',done:'The table is ready. Your parents say jazakallahu khayran!',left:n=>n+' left to put on the table.'}),'heart']];
+  ['chore:bed','Make your bed','Pillow, blanket, pyjamas and slippers',makeBed,'moon'],
+  ['chore:toys','Tidy your room','Toys, books, clothes and shoes in their places',tidyRoom,'heart'],
+  ['chore:dishes','Wash the dishes','Scrub them clean, then put them away',washDishes,'drop'],
+  ['chore:sweep','Sweep the floor','Sweep up every bit of dust',sweepFloor,'broom'],
+  ['chore:table','Help set the table','A plate, a cup and a spoon for everyone',setTable,'heart']];
 function choreMenu(){menu('Chores',CHORES.map(c=>[c[1],c[2],c[3],c[4],[c[0]]]));const h=document.createElement('p');h.className='hint';h.textContent=CHORE_NOTE;$('#sh-b').prepend(h);say('Chores.',CHORE_NOTE)}
 /* the Orphanage: stories written for this game (REVIEW: check they suit the children) */
 const STORIES=[
@@ -2123,34 +2106,18 @@ function storyTime(){
     quiz('story',{id:'story',title:'Story time: '+st.t,items:[{q:st.q,o:st.o,a:st.a,e:'Kindness makes everyone feel at home.'}],again:storyTime})};
   page();
 }
-function shareQuiz(){
-  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),T=['crayons','stickers','apples','books','balloons'],items=[];
-  for(let k=0;k<5;k++){const t=T[k],f=R(2,5),each=R(1,5),tot=f*each;
-    const q=k===4?`There are ${f} children and each wants ${each} ${t}. How many ${t} do you need?`:`You bring ${tot} ${t} to the Orphanage and share them equally between ${f} children. How many does each child get?`;
-    const a=k===4?tot:each;const wrong=shuffle([a+1,a-1,a+2,a+3].filter(v=>v>0&&v!==a)).slice(0,2);
-    items.push({q,o:[a,...wrong].map(String),a:String(a),e:k===4?`${f} × ${each} = ${tot}`:`${tot} ÷ ${f} = ${each}`})}
-  quiz('orphshare',{id:'orphshare',again:shareQuiz,title:'Share with the children',items});
-}
 /* the Food Bank */
 const FOODBOX=[['rice','Rice'],['lentils','Lentils'],['dates','Dates'],['bread','Bread'],['water','Water'],['oil','Oil'],['milk','Milk'],['apples','Apples'],['flour','Flour']];
-function packBox(){
-  const all=shuffle(FOODBOX).slice(0,8),want=all.slice(0,4);
-  tapTask({title:'Pack a food box',intro:'A family needs some food. Tap only the things on their list to pack the box.',list:want.map(x=>x[1]).join(', '),
-    items:all,want:want.map(x=>x[0]),wrong:'That is not on the family’s list.',rid:'pantry:pack',done:'The box is packed and on its way to the family. May Allah accept it!',left:n=>n+' left to pack.',again:packBox});
-}
 /* the neighbour's house */
 /* REVIEW: the manners of visiting (knock, greet with salam, ask permission up to three times, and so on). */
 const VISIT_STEPS=['Knock gently on the door','Say Assalamu alaykum','Wait to be asked in','Sit where you are asked to sit','Speak kindly and offer to help','Say goodbye with salam'];
-const elderShop=()=>tapTask({title:'Carry the shopping',intro:'Your neighbour came back from the shop. Tap each bag to carry it inside.',items:[...Array(5)].map(()=>['bag','Bag']),rid:'elder:shop',done:'All the shopping is inside. Your neighbour says jazakallahu khayran!',left:n=>n+' bags left.'});
-const elderPlants=()=>{const items=shuffle([...Array(4)].map(()=>['dry','Thirsty plant']).concat([...Array(3)].map(()=>['fresh','Happy plant'])));
-  tapTask({title:'Water the plants',intro:'Tap the thirsty plants to water them. The happy plants have enough water.',items,want:['dry'],wrong:'That plant has enough water already.',rid:'elder:plants',done:'The plants are green and happy again.',left:n=>n+' thirsty plants left.',again:elderPlants})};
 const visitGame=()=>orderSteps('Visiting manners',VISIT_STEPS,'elder:visit','Put the steps of a good visit in the right order.','Your neighbour loved your visit.');
 /* daily good deed quests: three a day, one from each group */
 const QUESTS=[
-  {id:'q-bed',n:'Make your bed',z:'river',b:'home',r:['chore:bed'],g:0},{id:'q-toys',n:'Tidy the toys',z:'river',b:'home',r:['chore:toys'],g:0},
+  {id:'q-bed',n:'Make your bed',z:'river',b:'home',r:['chore:bed'],g:0},{id:'q-toys',n:'Tidy your room',z:'river',b:'home',r:['chore:toys'],g:0},
   {id:'q-sweep',n:'Sweep the floor at home',z:'river',b:'home',r:['chore:sweep'],g:0},{id:'q-table',n:'Help your parents set the table',z:'river',b:'home',r:['chore:table'],g:0},
   {id:'q-dish',n:'Wash the dishes for your parents',z:'river',b:'home',r:['chore:dishes'],g:0},
-  {id:'q-story',n:'Read a story at the Orphanage',z:'hill',b:'orphan',r:['q:story'],g:1},{id:'q-share',n:'Share with the children at the Orphanage',z:'hill',b:'orphan',r:['q:orphshare'],g:1},
+  {id:'q-story',n:'Read a story at the Orphanage',z:'hill',b:'orphan',r:['q:story'],g:1},{id:'q-share',n:'Share with the children at the Orphanage',z:'hill',b:'orphan',r:['orph:share'],g:1},
   {id:'q-pack',n:'Pack a food box for a family',z:'hill',b:'pantry',r:['pantry:pack'],g:1},{id:'q-give',n:'Give sadaqah at the market',z:'old',b:'market',r:['give'],g:1},
   {id:'q-shop',n:'Carry your neighbour’s shopping',z:'hill',b:'elder',r:['elder:shop'],g:2},{id:'q-plants',n:'Water your neighbour’s plants',z:'hill',b:'elder',r:['elder:plants'],g:2},
   {id:'q-visit',n:'Visit your neighbour',z:'hill',b:'elder',r:['elder:visit'],g:2}];
@@ -2184,6 +2151,203 @@ function questGo(q){
   goPlace(q.b);
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#qbtn')){sfx('tap');questSheet()}});
+/* ---------- hands-on activities: drag things to where they belong, rub to clean, hold to water ----------
+   placeGame: drag each thing to its place (or tap it, then tap the place). scrubGame: rub over the dirt (or hold to water);
+   tapping a spot also works, for small hands, keyboards and the tests. Scenes are 360 units wide; art is SVG. */
+Object.assign(TOK,{
+  car:'<rect x="4" y="14" width="24" height="9" rx="3" fill="#3BAE9C"/><path d="M9 14 l3 -6 h8 l3 6Z" fill="#52C0AE"/><circle cx="10" cy="24" r="3.4" fill="#4B3426"/><circle cx="22" cy="24" r="3.4" fill="#4B3426"/>',
+  shirt:'<path d="M11 5 L4 9 L7 15 L10 13 V28 H22 V13 L25 15 L28 9 L21 5 Q16 9 11 5Z" fill="#9B7BD1"/>',
+  socks:'<path d="M7 4 H13 V18 L17 22 Q18 27 13 27 L6 22 Q5 20 7 18Z" fill="#F2B84B"/><path d="M17 4 H23 V18 L27 22 Q28 27 23 27 L16 22 Q15 20 17 18Z" fill="#E06A5E"/>',
+  pillow:'<path d="M4 10 Q16 6 28 10 Q30 16 28 22 Q16 26 4 22 Q2 16 4 10Z" fill="#FFFFFF" stroke="#C9D3D0" stroke-width="1.4"/>',
+  blanket:'<rect x="3" y="7" width="26" height="19" rx="3" fill="#6C8EDB"/><path d="M3 12 H29 M3 21 H29" stroke="#A9BDF0" stroke-width="2"/>',
+  pyjamas:'<path d="M10 4 L5 8 L7 13 L10 11 V18 H22 V11 L25 13 L27 8 L22 4 Q16 7 10 4Z" fill="#8ED0C4"/><path d="M10 18 H22 L23 29 H18 L16 22 L14 29 H9Z" fill="#8ED0C4"/><g fill="#fff"><circle cx="13" cy="9" r="1.2"/><circle cx="19" cy="13" r="1.2"/><circle cx="14" cy="24" r="1.2"/></g>',
+  balloon:'<ellipse cx="16" cy="12" rx="8" ry="10" fill="#E06A5E"/><path d="M16 22 l-2 3 h4Z M16 25 q-3 3 0 6" fill="#E06A5E" stroke="#8A5634" stroke-width="1"/>',
+  sticker:'<path d="M16 3 l3.6 8.3 9 .8 -6.8 6 2 8.8 -7.8-4.7 -7.8 4.7 2-8.8 -6.8-6 9-.8Z" fill="#F2B84B"/>',
+  sponge:'<rect x="5" y="9" width="22" height="15" rx="4" fill="#F2D24B"/><rect x="5" y="9" width="22" height="5" rx="2" fill="#3BAE9C"/><g fill="#D9B630"><circle cx="11" cy="19" r="1.5"/><circle cx="18" cy="21" r="1.5"/><circle cx="23" cy="18" r="1.2"/></g>',
+  broomtool:'<path d="M24 2 L14 18" stroke="#C48A55" stroke-width="3" stroke-linecap="round"/><path d="M9 16 H20 L23 30 H6Z" fill="#E8C66A"/>',
+  can:'<path d="M8 12 H22 V27 H8Z" fill="#3BAE9C"/><path d="M22 15 L30 9" stroke="#3BAE9C" stroke-width="3" stroke-linecap="round"/><path d="M10 12 Q15 4 20 12" stroke="#2E8B74" stroke-width="2.4" fill="none"/>'});
+const U=(v,t)=>(v/t*100).toFixed(2)+'%';
+/* art for the places things go (x, y, w, h in scene units) */
+const PA={
+  wall:(h,c1,c2)=>`<rect width="360" height="${h}" fill="${c1}"/><rect y="${h}" width="360" height="400" fill="${c2}"/><path d="M0 ${h} H360" stroke="${OL}" stroke-width="2"/>`,
+  toybox:(x,y,w,h)=>`<rect x="${x}" y="${y+h*.3}" width="${w}" height="${h*.7}" rx="4" fill="#E8963A" ${ol()}/><path d="M${x-4} ${y+h*.3} L${x+6} ${y} H${x+w+6} L${x+w+4} ${y+h*.3}Z" fill="#F2B84B" ${ol()}/>`+st8(x+w/2,y+h*.62,7,'#FFF3B8'),
+  shelf:(x,y,w,h,n=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#A8683D" ${ol()}/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" fill="#7A4A2A"/>`+[...Array(n-1)].map((_,i)=>`<rect x="${x+5}" y="${y+5+(i+1)*(h-10)/n-3}" width="${w-10}" height="5" fill="#A8683D"/>`).join(''),
+  basket:(x,y,w,h)=>`<path d="M${x} ${y+h*.2} H${x+w} L${x+w-6} ${y+h} H${x+6}Z" fill="#D9A46A" ${ol()}/>`+[1,2,3].map(i=>`<path d="M${x+3} ${y+h*.2+i*h*.2} H${x+w-3}" stroke="#B9784A" stroke-width="2"/>`).join(''),
+  rack:(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="5" fill="#8A5634" ${ol(1.2)}/><rect x="${x}" y="${y+h-5}" width="${w}" height="5" fill="#8A5634" ${ol(1.2)}/><rect x="${x}" y="${y}" width="5" height="${h}" fill="#8A5634"/><rect x="${x+w-5}" y="${y}" width="5" height="${h}" fill="#8A5634"/><rect x="${x}" y="${y+h/2-2}" width="${w}" height="4" fill="#8A5634"/>`,
+  fridge:(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#F4F7F6" ${ol()}/><path d="M${x} ${y+h*.35} H${x+w}" stroke="${OL}" stroke-width="1.6"/><rect x="${x+w-10}" y="${y+10}" width="4" height="16" rx="2" fill="#9AA6A3"/><rect x="${x+w-10}" y="${y+h*.35+10}" width="4" height="22" rx="2" fill="#9AA6A3"/>`,
+  cupboard:(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#C48A55" ${ol()}/><path d="M${x+w/2} ${y} V${y+h}" stroke="${OL}" stroke-width="1.4"/><circle cx="${x+w/2-6}" cy="${y+h/2}" r="2.5" fill="#F2B84B"/><circle cx="${x+w/2+6}" cy="${y+h/2}" r="2.5" fill="#F2B84B"/>`,
+  bowl:(x,y,w,h)=>`<path d="M${x} ${y+h*.45} H${x+w} Q${x+w-4} ${y+h} ${x+w/2} ${y+h} Q${x+4} ${y+h} ${x} ${y+h*.45}Z" fill="#3BAE9C" ${ol()}/>`,
+  bin:(x,y,w,h)=>`<rect x="${x}" y="${y+h*.2}" width="${w}" height="${h*.8}" rx="5" fill="#E06A5E" ${ol()}/><path d="M${x} ${y+h*.3} Q${x+w/2} ${y-h*.1} ${x+w} ${y+h*.3}" fill="#D9575F" ${ol()}/>`,
+  drawer:(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#B9784A" ${ol()}/><rect x="${x+w/2-10}" y="${y+6}" width="20" height="4" rx="2" fill="#F2B84B"/>`,
+  hooks:(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="7" rx="2" fill="#8A5634" ${ol(1.2)}/>`+[...Array(3)].map((_,i)=>`<path d="M${x+w*(i+.5)/3} ${y+7} v8 q0 5 5 3" stroke="${OL}" stroke-width="2" fill="none"/>`).join(''),
+  box:(x,y,w,h)=>`<path d="M${x} ${y+h*.25} H${x+w} V${y+h} H${x}Z" fill="#D9A46A" ${ol()}/><path d="M${x} ${y+h*.25} L${x-12} ${y} M${x+w} ${y+h*.25} L${x+w+12} ${y}" stroke="${OL}" stroke-width="1.6"/><path d="M${x} ${y+h*.25} L${x-12} ${y} L${x-14} ${y+6} L${x} ${y+h*.32}Z M${x+w} ${y+h*.25} L${x+w+12} ${y} L${x+w+14} ${y+6} L${x+w} ${y+h*.32}Z" fill="#C48A55" ${ol(1)}/>`,
+  spot:(x,y,w,h)=>`<rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="${Math.min(w,h)/2}" fill="rgba(255,255,255,.35)" stroke="#8A5634" stroke-width="1.6" stroke-dasharray="4 3"/>`,
+  child:(x,y,w,h,k)=>`<ellipse cx="${x+w/2}" cy="${y+h-8}" rx="${w/2}" ry="9" fill="#F2B84B" opacity=".55" ${ol(1.2)}/><svg x="${x+w/2-24}" y="${y}" width="48" height="77" viewBox="0 0 100 160">${avatar(Object.assign({},FOLK_BASE,k))}</svg>`};
+const slotsIn=(z,n)=>{const c=Math.max(1,Math.min(n,Math.round(Math.sqrt(n*z.w/z.h)))),r=Math.ceil(n/c);return [...Array(n)].map((_,i)=>[z.x+z.w*((i%c)+.5)/c,z.y+z.h*(.2+.7*(Math.floor(i/c)+.5)/r)])};
+function placeGame(o){
+  const H=o.h||300,I=o.items.map(it=>Object.assign({},it)),Z=o.zones.map(z=>{const q=Object.assign({used:0,cap:99},z);q.sl=q.slots||slotsIn(q,q.cap<99?q.cap:Math.max(1,I.filter(it=>q.acc.includes(it.k)).length));return q});
+  if(!o.keep)openSheet(o.title);say(o.title,o.intro);
+  const A=o.area||[20,H-70,320,60],free=shuffle([...Array(I.length).keys()]),cols=Math.ceil(I.length/Math.max(1,Math.round(A[3]/44)));
+  I.forEach((it,i)=>{if(it.x==null){const s=free[i],c=s%cols,r=Math.floor(s/cols);it.x=A[0]+A[2]*(c+.5)/cols+(r%2?8:-8);it.y=A[1]+22+r*44}});
+  const need=I.filter(it=>Z.some(z=>z.acc.includes(it.k))).length,sz=o.size||40;let placed=0,miss=0,sel=-1,over=false;
+  const b=body(`<p class="hint">${o.intro}</p>${o.list?`<p class="note tlist"><b>On the list:</b> ${o.list}</p>`:''}${readBtn()}
+    <div class="pg" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true">${o.bg||''}${Z.map(z=>z.art||'').join('')}</svg>
+    ${Z.map((z,i)=>`<button class="pz" data-z="${i}" style="left:${U(z.x,360)};top:${U(z.y,H)};width:${U(z.w,360)};height:${U(z.h,H)}" aria-label="${esc(z.n)}">${z.tag?`<span>${esc(z.n)}</span>`:''}</button>`).join('')}
+    ${I.map((it,i)=>`<button class="pi" data-i="${i}" style="left:${U(it.x,360)};top:${U(it.y,H)};width:${U(sz,360)}" aria-label="${esc(it.n)}">${tok(it.k)}</button>`).join('')}</div>
+    <p class="fb" id="fb" aria-live="polite">${o.left?o.left(need):''}</p>`);
+  const pg=b.querySelector('.pg'),els=[...b.querySelectorAll('.pi')];
+  const select=i=>{els.forEach(e=>e.classList.remove('sel'));sel=i;pg.classList.toggle('picking',i>=0);if(i>=0){els[i].classList.add('sel');sfx('tap')}};
+  const home=el=>{el.style.transform='';el.classList.remove('drag')};
+  const finish=()=>{over=true;setTimeout(()=>{if(o.next){o.next({miss});return}const msg=reward(o.rid,o.c||6,o.s||3);sfx('right');
+    body(`<p class="big">Masha’Allah!</p>${starsHtml(miss===0?3:miss<=2?2:1)}<p class="q" style="text-align:center">${o.done}</p><p class="fb" style="text-align:center">${msg}</p>
+      <div class="row"><button class="btn" id="again">Again</button><button class="btn alt" id="home">Back</button></div>`);
+    $('#again').onclick=()=>(o.again||(()=>placeGame(o)))();$('#home').onclick=closeSheet;say('Masha Allah!',o.done)},calm()?0:450)};
+  const drop=(i,zi)=>{
+    const it=I[i],el=els[i];select(-1);if(over)return;
+    if(zi<0){home(el);return}
+    const z=Z[zi],ok=z.acc.includes(it.k);
+    if(!ok||z.used>=z.cap){miss++;sfx('wrong');home(el);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+      const right=Z.find(q=>q.acc.includes(it.k)&&q.used<q.cap);
+      $('#fb').textContent=!ok?(o.wrong?o.wrong(it,z):`The ${it.n.toLowerCase()} does not go there.`)+(right&&!o.noHint?` Try ${right.to||'the '+right.n.toLowerCase()}.`:''):(o.full?o.full(z):'That place is full.');return}
+    const sl=z.sl[z.used%z.sl.length];z.used++;placed++;
+    el.classList.remove('drag');el.style.transform='';el.style.left=U(sl[0],360);el.style.top=U(sl[1],H);el.classList.add('done');el.disabled=true;el.setAttribute('aria-label',it.n+', in '+z.n);
+    sfx('pop');burst(el);$('#fb').textContent=o.left&&placed<need?o.left(need-placed):'';
+    if(placed>=need)finish();
+  };
+  const zoneAt=(cx,cy)=>{const r=pg.getBoundingClientRect(),ux=(cx-r.left)/r.width*360,uy=(cy-r.top)/r.height*H;return Z.findIndex(z=>ux>=z.x-8&&ux<=z.x+z.w+8&&uy>=z.y-8&&uy<=z.y+z.h+8)};
+  els.forEach((el,i)=>{
+    let st=null,moved=false;
+    el.addEventListener('pointerdown',e=>{if(el.disabled||over)return;st=[e.clientX,e.clientY];moved=false;try{el.setPointerCapture(e.pointerId)}catch(x){}});
+    el.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st[0],dy=e.clientY-st[1];if(!moved&&Math.hypot(dx,dy)>7){moved=true;select(i);el.classList.add('drag')}
+      if(moved)el.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.15)`});
+    const up=e=>{if(!st)return;const m=moved;st=null;if(m){el.dataset.dragged='1';drop(i,zoneAt(e.clientX,e.clientY))}};
+    el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{st=null;home(el)});
+    el.addEventListener('click',()=>{if(el.dataset.dragged){delete el.dataset.dragged;return}if(el.disabled||over)return;select(sel===i?-1:i)});
+  });
+  b.querySelectorAll('.pz').forEach(p=>p.onclick=()=>{if(sel>=0)drop(sel,+p.dataset.z);else{$('#fb').textContent=o.pickFirst||'Pick something up first, then tap where it goes.'}});
+}
+function scrubGame(o){
+  const H=o.h||300,P=o.spots.map(s=>Object.assign({hp:100},s)),hold=o.mode==='hold';
+  if(!o.keep)openSheet(o.title);say(o.title,o.intro);
+  let left=P.filter(s=>!s.bad).length,miss=0,press=false,cur=-1,last=null,first=null,warned=false,over=false,tapped=0;
+  const b=body(`<p class="hint">${o.intro}</p>${readBtn()}
+    <div class="pg sc" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true">${o.bg||''}${P.map((s,i)=>`<g id="sp${i}">${o.art(s,1)}</g>`).join('')}</svg>
+    ${P.map((s,i)=>`<button class="ps" data-s="${i}" style="left:${U(s.x-s.r,360)};top:${U(s.y-s.r,H)};width:${U(s.r*2,360)};height:${U(s.r*2,H)}" aria-label="${esc(s.n||o.spotName||'Spot')}"></button>`).join('')}
+    <div class="tool" hidden>${tok(o.tool)}</div></div><p class="fb" id="fb" aria-live="polite">${o.left?o.left(left):''}</p>`);
+  const pg=b.querySelector('.pg'),tool=b.querySelector('.tool'),g=i=>b.querySelector('#sp'+i);
+  const pt=e=>{const r=pg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*360,(e.clientY-r.top)/r.height*H,e.clientX-r.left,e.clientY-r.top]};
+  const at=([x,y])=>P.findIndex(s=>Math.hypot(s.x-x,s.y-y)<=s.r+6);
+  const work=(i,amt)=>{
+    const s=P[i];if(over||i<0)return;
+    if(s.bad){if(!warned){warned=true;miss++;sfx('wrong');$('#fb').textContent=o.badMsg||'That one is fine already.'}return}
+    if(s.hp<=0)return;s.hp=Math.max(0,s.hp-amt);g(i).innerHTML=o.art(s,s.hp/100);
+    if(s.hp>0){if(Math.random()<.12)sfx(o.snd||'rustle');return}
+    left--;sfx('pop');burst(b.querySelector(`.ps[data-s="${i}"]`));b.querySelector(`.ps[data-s="${i}"]`).setAttribute('aria-label',(s.n||o.spotName||'Spot')+', done');
+    $('#fb').textContent=o.left&&left?o.left(left):'';
+    if(!left){over=true;setTimeout(()=>{if(o.next){o.next({miss});return}const msg=reward(o.rid,o.c||6,o.s||3);sfx('right');
+      body(`<p class="big">Masha’Allah!</p>${starsHtml(miss===0?3:miss<=2?2:1)}<p class="q" style="text-align:center">${o.done}</p><p class="fb" style="text-align:center">${msg}</p>
+        <div class="row"><button class="btn" id="again">Again</button><button class="btn alt" id="home">Back</button></div>`);
+      $('#again').onclick=()=>(o.again||(()=>scrubGame(o)))();$('#home').onclick=closeSheet;say('Masha Allah!',o.done)},calm()?0:450)}
+  };
+  let tick=null;
+  pg.addEventListener('pointerdown',e=>{if(over)return;press=true;warned=false;const p=pt(e);last=p;first=p;cur=at(p);try{pg.setPointerCapture(e.pointerId)}catch(x){}
+    tool.hidden=false;tool.style.left=p[2]+'px';tool.style.top=p[3]+'px';if(hold&&!tick)tick=setInterval(()=>{if(press)work(cur,6)},60)});
+  pg.addEventListener('pointermove',e=>{if(!press)return;const p=pt(e);tool.style.left=p[2]+'px';tool.style.top=p[3]+'px';cur=at(p);
+    if(!hold&&cur>=0)work(cur,Math.hypot(p[0]-last[0],p[1]-last[1])*1.4);last=p});
+  const end=()=>{press=false;tool.hidden=true;if(tick){clearInterval(tick);tick=null}};
+  /* a short tap on a spot counts as a third of the work (the scene holds the pointer, so the spot's own button never hears it) */
+  pg.addEventListener('pointerup',e=>{const p=pt(e),i=at(p);if(press&&first&&Math.hypot(p[0]-first[0],p[1]-first[1])<6&&i>=0){tapped=Date.now();work(i,34)}end()});pg.addEventListener('pointercancel',end);
+  b.querySelectorAll('.ps').forEach(x=>x.onclick=()=>{if(Date.now()-tapped<400)return;warned=false;work(+x.dataset.s,34)});
+  const stop=()=>{if(tick)clearInterval(tick)};$('#sh-x').addEventListener('click',stop,{once:true});
+}
+/* the scenes */
+const KIDS=[{gender:'girl',skin:2,garment:'rose',head:'white'},{gender:'boy',skin:0,garment:'sky',head:'white',hat:'taqiyah'},{gender:'girl',skin:1,garment:'mint',head:'navy'},{gender:'boy',skin:3,garment:'mustard',head:'white',hat:'kufi'}];
+const dirtArt=(s,k)=>`<g opacity="${k.toFixed(2)}" fill="${s.c||'#A07A4E'}"><circle cx="${s.x-5}" cy="${s.y}" r="${s.r*.45}"/><circle cx="${s.x+5}" cy="${s.y-3}" r="${s.r*.38}"/><circle cx="${s.x+2}" cy="${s.y+5}" r="${s.r*.32}"/></g>`+(k<=0?st8(s.x,s.y,5,'#FFF3B8','opacity=".9"'):'');
+function tidyRoom(){
+  placeGame({title:'Tidy your room',intro:'Drag each thing to where it belongs: toys in the toy box, books on the shelf, clothes in the basket and shoes on the rack. You can also tap a thing, then tap its place.',
+    h:330,bg:PA.wall(130,'#FBE3D6','#D9A46A')+RA.win(false,40,22,70,70,{})+RA.rug(false,180,190,150,30,'#9B7BD1','#F2B84B'),
+    zones:[{n:'Toy box',x:14,y:236,w:92,h:80,acc:['ball','blocks','car','puzzle'],art:PA.toybox(14,236,92,80),tag:1,to:'the toy box'},
+      {n:'Bookshelf',x:246,y:12,w:100,h:112,acc:['book'],art:PA.shelf(246,12,100,112),tag:1,to:'the bookshelf'},
+      {n:'Laundry basket',x:140,y:252,w:76,h:66,acc:['shirt','socks'],art:PA.basket(140,252,76,66),tag:1,to:'the laundry basket'},
+      {n:'Shoe rack',x:248,y:264,w:100,h:52,acc:['shoe'],art:PA.rack(248,264,100,52),tag:1,to:'the shoe rack'}],
+    items:[['ball','Ball'],['blocks','Blocks'],['car','Toy car'],['puzzle','Puzzle'],['book','Book'],['book','Book'],['book','Book'],['shirt','Shirt'],['socks','Socks'],['shoe','Shoe'],['shoe','Shoe']].map(([k,n])=>({k,n})),
+    area:[14,134,332,92],rid:'chore:toys',done:'Everything is in its place. Your room is tidy!',left:n=>n+' things left to put away.'});
+}
+function makeBed(){
+  placeGame({title:'Make your bed',intro:'Put the pillow at the top of the bed and spread the blanket. Fold your pyjamas into the drawer and put your slippers under the bed.',
+    bg:PA.wall(150,'#EDE6F8','#D9A46A')+`<rect x="70" y="150" width="230" height="70" rx="6" fill="#FFFFFF" ${ol()}/><rect x="60" y="120" width="20" height="110" rx="4" fill="#8A5634" ${ol()}/><rect x="290" y="150" width="14" height="80" rx="4" fill="#8A5634" ${ol()}/>`,
+    zones:[{n:'Top of the bed',x:84,y:146,w:60,h:40,acc:['pillow'],cap:1,art:PA.spot(84,146,60,40),to:'the top of the bed'},
+      {n:'Bed',x:160,y:150,w:126,h:64,acc:['blanket'],cap:1,art:PA.spot(160,150,126,64),to:'the bed'},
+      {n:'Drawer',x:12,y:190,w:44,h:40,acc:['pyjamas'],cap:1,art:PA.drawer(12,190,44,40),tag:1,to:'the drawer'},
+      {n:'Under the bed',x:120,y:222,w:130,h:30,acc:['shoe'],cap:2,art:PA.spot(120,222,130,30),to:'under the bed'}],
+    items:[['pillow','Pillow'],['blanket','Blanket'],['pyjamas','Pyjamas'],['shoe','Slipper'],['shoe','Slipper']].map(([k,n])=>({k,n})),
+    area:[40,254,280,40],rid:'chore:bed',done:'Your bed is neat. A lovely start to the day!',left:n=>n+' things left.'});
+}
+function washDishes(){
+  const spots=[[70,150],[92,170],[150,150],[172,168],[230,152],[250,170],[300,150],[316,166]].map(([x,y])=>({x,y,r:14,n:'Dirty spot'}));
+  scrubGame({title:'Wash the dishes',intro:'Rub the sponge over each dirty dish until it is clean. You can also tap the dirt.',tool:'sponge',spotName:'Dirty spot',snd:'splash',
+    bg:PA.wall(110,'#E3EEF2','#B9C6C4')+`<rect x="30" y="118" width="310" height="90" rx="12" fill="#C9D3D0" ${ol()}/><rect x="40" y="126" width="290" height="74" rx="10" fill="#A9C9D6"/>`+
+      [[80,160,'plate'],[160,160,'plate'],[240,160,'bowl'],[308,160,'cup']].map(([x,y,k])=>`<svg x="${x-30}" y="${y-30}" width="60" height="60" viewBox="0 0 32 32">${TOK[k]}</svg>`).join(''),
+    spots,art:dirtArt,rid:'chore:dishes',left:n=>n+' dirty spots left.',
+    next:({miss})=>{placeGame({keep:1,title:'Wash the dishes',intro:'All clean! Now put each thing away: plates in the rack, the cup on a hook, the bowl in the cupboard and spoons in the drawer.',
+      bg:PA.wall(300,'#E3EEF2','#E3EEF2'),
+      zones:[{n:'Dish rack',x:20,y:30,w:110,h:70,acc:['plate'],art:PA.rack(20,30,110,70),tag:1,to:'the dish rack'},
+        {n:'Cup hooks',x:150,y:30,w:90,h:50,acc:['cup'],art:PA.hooks(150,30,90,50),tag:1,to:'the cup hooks'},
+        {n:'Cupboard',x:256,y:24,w:90,h:90,acc:['bowl'],art:PA.cupboard(256,24,90,90),tag:1,to:'the cupboard'},
+        {n:'Spoon drawer',x:150,y:120,w:90,h:44,acc:['spoon'],art:PA.drawer(150,120,90,44),tag:1,to:'the drawer'}],
+      items:[['plate','Plate'],['plate','Plate'],['cup','Cup'],['bowl','Bowl'],['spoon','Spoon'],['spoon','Spoon']].map(([k,n])=>({k,n})),
+      area:[30,200,300,80],rid:'chore:dishes',done:'All clean and put away. Thank you for helping your parents!',left:n=>n+' things left to put away.',again:washDishes})}});
+}
+function sweepFloor(){
+  const spots=shuffle([[50,140],[120,120],[200,150],[280,130],[90,210],[170,230],[250,220],[320,200]]).slice(0,6).map(([x,y])=>({x,y,r:18,n:'Dust',c:'#B59B7A'}));
+  scrubGame({title:'Sweep the floor',intro:'Sweep the broom over each pile of dust until the floor is clean. You can also tap the dust.',tool:'broomtool',spotName:'Dust',
+    bg:PA.wall(80,'#FBE3D6','#D9A46A')+[...Array(8)].map((_,i)=>`<path d="M${i*48} 80 L${i*48-30} 300" stroke="#C48A55" stroke-width="1.5"/>`).join(''),spots,art:dirtArt,
+    rid:'chore:sweep',done:'The floor is clean and shiny.',left:n=>n+' piles of dust left.',again:sweepFloor});
+}
+function setTable(){
+  const seats=[70,180,290],zones=[];
+  seats.forEach((x,i)=>{zones.push({n:'Plate place '+(i+1),x:x-26,y:118,w:52,h:40,acc:['plate'],cap:1,art:PA.spot(x-26,118,52,40),to:'a plate place'},
+    {n:'Cup place '+(i+1),x:x+24,y:96,w:30,h:30,acc:['cup'],cap:1,art:PA.spot(x+24,96,30,30),to:'a cup place'},
+    {n:'Spoon place '+(i+1),x:x-50,y:118,w:22,h:40,acc:['spoon'],cap:1,art:PA.spot(x-50,118,22,40),to:'a spoon place'})});
+  placeGame({title:'Help set the table',intro:'Set a place for each person: a plate, a cup and a spoon. Leave the toys and shoes. Drag each one, or tap it and then tap its place.',size:36,
+    bg:PA.wall(60,'#FBE3D6','#D9A46A')+`<rect x="10" y="80" width="340" height="96" rx="10" fill="#F4EEDD" ${ol()}/><path d="M10 96 H350" stroke="#E8DCC0" stroke-width="3"/>`,zones,
+    items:[...[...Array(3)].flatMap(()=>[['plate','Plate'],['cup','Cup'],['spoon','Spoon']]),['ball','Ball'],['shoe','Shoe']].map(([k,n])=>({k,n})),
+    area:[20,196,320,96],wrong:(it,z)=>['ball','shoe'].includes(it.k)?'We do not need that at the table.':`The ${it.n.toLowerCase()} does not go there.`,noHint:0,
+    rid:'chore:table',done:'The table is ready. Your parents say jazakallahu khayran!',left:n=>n+' left to put on the table.',again:setTable});
+}
+function packBox(){
+  const all=shuffle(FOODBOX).slice(0,8),want=all.slice(0,4);
+  placeGame({title:'Pack a food box',intro:'A family needs some food. Drag only the things on their list into the box.',list:want.map(x=>x[1]).join(', '),
+    bg:PA.wall(326,'#E3EEF2','#E3EEF2')+RA.shelf(false,10,120,340,'#B9784A')+RA.shelf(false,10,206,340,'#B9784A'),
+    zones:[{n:'Food box',x:130,y:232,w:100,h:70,acc:want.map(x=>x[0]),cap:4,art:PA.box(130,232,100,70),tag:1,to:'the food box'}],
+    items:all.map(([k,n],i)=>({k,n,x:34+(i%4)*96+(i>=4?20:0),y:i<4?98:184})),area:[0,0,1,1],noHint:1,
+    wrong:()=>'That is not on the family’s list.',rid:'pantry:pack',done:'The box is packed and on its way to the family. May Allah accept it!',left:n=>n+' left to pack.',again:packBox,h:326});
+}
+function elderShop(){
+  placeGame({title:'Put away the shopping',intro:'Your neighbour came back from the shop. Put each thing where it belongs: cold things in the fridge, dry food in the cupboard, fruit in the bowl and bread in the bread bin.',
+    bg:PA.wall(300,'#F3E1D3','#F3E1D3')+`<rect x="0" y="200" width="360" height="100" fill="#C48A55"/><path d="M0 200 H360" stroke="${OL}" stroke-width="2"/>`,
+    zones:[{n:'Fridge',x:14,y:20,w:80,h:170,acc:['milk','water'],art:PA.fridge(14,20,80,170),tag:1,to:'the fridge'},
+      {n:'Cupboard',x:110,y:20,w:130,h:80,acc:['rice','lentils','flour','oil'],art:PA.cupboard(110,20,130,80),tag:1,to:'the cupboard'},
+      {n:'Fruit bowl',x:256,y:140,w:90,h:56,acc:['apples','dates'],art:PA.bowl(256,150,90,46),tag:1,to:'the fruit bowl'},
+      {n:'Bread bin',x:128,y:136,w:70,h:60,acc:['bread'],art:PA.bin(128,136,70,60),tag:1,to:'the bread bin'}],
+    items:[['milk','Milk'],['water','Water'],['rice','Rice'],['lentils','Lentils'],['oil','Oil'],['apples','Apples'],['dates','Dates'],['bread','Bread']].map(([k,n])=>({k,n})),
+    area:[20,210,320,84],rid:'elder:shop',done:'All the shopping is put away. Your neighbour says jazakallahu khayran!',left:n=>n+' things left to put away.'});
+}
+function elderPlants(){
+  const xs=shuffle([40,90,140,190,240,290,330]).map(x=>x),P=xs.map((x,i)=>({x,y:150+(i%2)*60,r:24,bad:i>=4,n:i>=4?'Happy plant':'Thirsty plant'}));
+  scrubGame({title:'Water the plants',intro:'Hold the watering can over each thirsty plant until it is green again. The happy plants have enough water. You can also tap a plant.',tool:'can',mode:'hold',snd:'splash',
+    bg:PA.wall(110,'#F3E1D3','#C48A55'),spots:P,badMsg:'That plant has enough water already.',
+    art:(s,k)=>`<svg x="${s.x-26}" y="${s.y-30}" width="52" height="52" viewBox="0 0 32 32">${TOK[s.bad||k<=0?'fresh':'dry']}</svg>`+(s.bad?'':`<rect x="${s.x-18}" y="${s.y+24}" width="36" height="5" rx="2.5" fill="#E3EEF2"/><rect x="${s.x-18}" y="${s.y+24}" width="${(36*(1-k)).toFixed(1)}" height="5" rx="2.5" fill="#3BAE9C"/>`),
+    rid:'elder:plants',done:'The plants are green and happy again.',left:n=>n+' thirsty plants left.',again:elderPlants});
+}
+function shareOut(){
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),kids=R(3,4),each=R(2,3),T=shuffle([['crayons','Crayons','crayons'],['apples','Apples','apples'],['balloon','Balloon','balloons'],['sticker','Sticker','stickers'],['book','Book','books']])[0];
+  const w=360/kids,zones=[...Array(kids)].map((_,i)=>({n:'Child '+(i+1),x:i*w+6,y:20,w:w-12,h:150,acc:[T[0]],cap:each,art:PA.child(i*w+6,20,w-12,150,KIDS[i]),slots:[...Array(each)].map((_,j)=>[i*w+w/2+(j-(each-1)/2)*26,150])}));
+  placeGame({title:'Share with the children',intro:`You brought ${kids*each} ${T[2]}. Share them so every child gets the same. Drag each one to a child, or tap it and then tap a child.`,size:34,
+    bg:PA.wall(190,'#FCE7B8','#D9A46A'),zones,items:[...Array(kids*each)].map(()=>({k:T[0],n:T[1]})),area:[20,200,320,90],
+    full:()=>`That child already has ${each}. Give to someone else, so it is fair.`,rid:'orph:share',
+    done:`Everyone has ${each}. That is fair sharing!`,left:n=>n+' left to share.',again:shareOut});
+}
 /* ---------- day and night: a game clock, not real prayer times ----------
    The clock moves on as the child plays (CLOCK_STEP game minutes for each finished activity, more for a nap), never while the
    game is closed. Each prayer has a window; when the clock enters one, the azan reminder shows (one bell, no recorded adhan).
