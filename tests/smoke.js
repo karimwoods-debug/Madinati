@@ -10,7 +10,9 @@ const {chromium}=require('playwright');
   // the map and the rooms are drawn with Phaser; buttons over the canvas (.hits) make them usable without it
   const inRoom=()=>p.evaluate(()=>room);
   const toTown=async()=>{if(await p.$('#rm-out')){await click('#rm-out');await p.waitForSelector('.hits .bld',{timeout:15000})}};
-  const enter=async b=>{if(await inRoom()===b)return;await toTown();await click(`.bld[data-b="${b}"]`);await p.waitForSelector('#rm-menu',{timeout:15000});await p.waitForSelector('.hits .prop')};
+  // the long run would tire the avatar out, so it rests before each place (the meters are checked on their own below)
+  const rest=()=>p.evaluate(()=>needSet({e:100,f:100,d:100,b:0}));
+  const enter=async b=>{await rest();if(await inRoom()===b)return;await toTown();await click(`.bld[data-b="${b}"]`);await p.waitForSelector('#rm-menu',{timeout:15000});await p.waitForSelector('.hits .prop')};
   const visit=async b=>{await enter(b);await click('#rm-menu');await p.waitForSelector('#ov:not([hidden]) .act')};
   await p.waitForSelector('.hits .bld',{timeout:15000});
   log('Phaser world is on',await p.evaluate(()=>WORLD.on&&!!document.querySelector('.stage canvas')));
@@ -91,6 +93,24 @@ const {chromium}=require('playwright');
   await click('#go');await p.waitForFunction(()=>room==='home',null,{timeout:8000});
   log('back in the living room, door reward paid',await p.evaluate(()=>paid('bath:door')&&LAYERS.join(',')));
   await click('#rm-out');await p.waitForFunction(()=>!room,null,{timeout:8000}).catch(()=>{});
+  // home life: the meters, a meal, the bedroom, sleeping and the tired prompt
+  await enter('home');await p.evaluate(()=>needSet({e:30,f:10,d:10,b:0}));
+  log('meters show low food',await p.$$eval('#needs .need.low',a=>a.map(x=>x.dataset.need).join(',')));
+  await click('.prop[data-a="5"]');await p.waitForSelector('[data-f]');await click('[data-f="rice"]');await click('[data-d="milk"]');await click('#eat');
+  for(let i=0;i<5;i++){await p.waitForSelector('#nx');await click('#nx')}await p.waitForSelector('#da');
+  log('meal fills food and drink',await p.evaluate(()=>S.need.f===100&&S.need.d===100&&S.need.b>0));await click('#sh-x');
+  await click('.prop[data-a="4"]');await p.waitForFunction(()=>room==='bed',null,{timeout:8000});await p.waitForSelector('.prop[data-a="1"]');
+  await click('.prop[data-a="1"]');await p.waitForSelector('#sh-b [data-b]');for(const c of await p.$$('#sh-b [data-b]'))await c.click();
+  await p.waitForSelector('#zz');log('bedtime sunnah ticked',(await p.textContent('#fb')).includes('ready for bed'));
+  await click('#zz');await p.waitForFunction(()=>!document.querySelector('#night'),null,{timeout:10000});await p.waitForSelector('#pr',{timeout:5000});
+  log('slept: energy full, waking dua shown',await p.evaluate(()=>S.need.e)+' / '+(await p.textContent('#sh-t')));await click('#sh-x');
+  await click('.prop[data-a="2"]');await p.waitForSelector('#tap');log('dhikr before sleeping',(await p.textContent('#sh-t')));await click('#sh-x');
+  await click('.prop[data-a="exit"]');await p.waitForFunction(()=>room==='home',null,{timeout:8000});
+  await toTown();await p.evaluate(()=>needSet({e:0}));
+  await click('.bld[data-b="wudu"]');await p.waitForSelector('.hits .prop',{timeout:15000});await click('.prop[data-a="0"]');
+  await p.waitForSelector('#nap',{timeout:8000});log('empty energy asks for a rest',(await p.textContent('#sh-t')));
+  await click('#nap');await p.waitForFunction(()=>!document.querySelector('#night'),null,{timeout:8000});log('nap gives energy',await p.evaluate(()=>S.need.e));
+  await rest();
   // wudu order game: tap the steps in their true order
   await visit('wudu');await click('.act:nth-child(1)');
   await p.waitForSelector('.step');const n=await p.$$eval('.step',a=>a.length);
