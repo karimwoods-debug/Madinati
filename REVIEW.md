@@ -51,5 +51,20 @@ Check the Arabic text and its diacritics, the transliteration, the English meani
 ## Arabic letters (`LETTERS`)
 - The list now has all 28 letters. Check the English letter names (for example Haa / Ha, Taa / Ta, Daad, Dhaa), since spellings vary between teachers.
 
+## Spending and giving (the Sadaqah Market, `market`, `seedStory`, `stall`, `waqf`, `jars`)
+- Good deeds are counted ten times each coin given ("Allah counts every good deed at least ten times over", from Surah Al-An'am, ayah 160). The screens add: "Only Allah knows the true reward. The count helps you remember your good deeds." Please check this is a fair way to show it to children.
+- One seed, seven ears: "Allah tells us in the Qur'an that spending in His way is like one seed that grows seven ears, with a hundred grains in each ear. And Allah gives even more to whom He wills." (Surah Al-Baqarah, ayah 261.)
+- Waqf and sadaqah jariyah: "A waqf is something given for Allah's sake that keeps helping people for a long time. It is a sadaqah jariyah: its good goes on and on." Built waqf plots, wells and trees add good deeds each new game day (Sahih Muslim 1631, on deeds that continue).
+- At the stall: "Say Bismillah, eat with your right hand and say Alhamdulillah at the end." and "Feeding people is a beautiful deed."
+- "Hajj is one of the five pillars, for everyone who is able to make the journey."
+
+## Umrah (`UMRAH_STEPS`)
+- The five steps and their wording: ghusl and ihram before the miqat (men in two plain white cloths, women in their usual modest clothes), the intention and the talbiyah; tawaf, seven times starting at the corner with the Black Stone, anticlockwise with the Ka'bah on the left; two rak'ahs behind Maqam Ibrahim if possible and Zamzam water; sa'i seven times from Safa to Marwa, with men hurrying between the green lights; men shave or shorten the hair, women cut a fingertip's length.
+- The picture of the Ka'bah (a simple black block with a gold band, seen from above) and the green line for the Black Stone corner.
+
+## Hajj (`HAJJ_STEPS`)
+- The eight steps and their wording: the 8th of Dhul Hijjah (ihram, intention, talbiyah, Mina); the day of Arafah on the 9th ("from after midday until sunset", "the most important day of hajj"); the night at Muzdalifah, picking up seven small pebbles "about the size of a chickpea"; on the 10th, seven pebbles at Jamrat al-Aqabah "saying Allahu akbar with each one"; the sacrifice and cutting the hair; Tawaf al-Ifadah and sa'i; the days in Mina (11th, 12th and sometimes 13th, seven pebbles at each of the three Jamarat each day); the farewell tawaf.
+- The game simplifies hajj (for example only seven pebbles are picked up at Muzdalifah). Please check nothing it says is wrong.
+
 ## Not religious content (no review needed)
 - Date harvest and Share the dates use only counting and simple sums.

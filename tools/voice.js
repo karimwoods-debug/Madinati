@@ -60,6 +60,16 @@ async function collect(){
     add('Share with the children','Share them so every child gets the same.','Drag each one to a child, or tap it and then tap a child.');
     for(const k of [3,4])for(const e of [2,3])for(const w of ['crayons','apples','balloons','stickers','books'])add(`You brought ${k*e} ${w}.`);
     [2,3].forEach(e=>add(`Everyone has ${e}. That is fair sharing!`));
+    SRC='Sadaqah Market';{const c0=S.coins;S.coins=500;
+      market();seedStory();stall();STALL.forEach(it=>payFor(it));waqf();waqfPick(0);jars();closeSheet();S.coins=c0}
+    CAUSES.forEach(c=>add(`A new ${c[2]} is ready. Jazakallahu khayran!`));
+    ['Tap again to water it.','It is growing. Tap to let it grow tall.','Seven ears! Tap to count the grains.','7 ears, with 100 grains in each. That is 700 grains from one seed!'].forEach(t=>add(t));
+    add('Thank you!','Will you eat it now, or give it to someone who is hungry?','Say Bismillah, eat with your right hand and say Alhamdulillah at the end.','Masha Allah!','You gave food to someone who was hungry. Feeding people is a beautiful deed.');
+    add('Tap to build it!');WAQF.forEach(w=>add(waqfReady(w[0],w[1]),'It will keep giving every day.'));add('Your sadaqah jariyah kept giving while you slept.');
+    JARS.forEach(([,n])=>add(`The ${n.toLowerCase()} jar is full! You can go on ${n.toLowerCase()} now.`));
+    [...UMRAH_STEPS,...HAJJ_STEPS].forEach(s=>add(...(typeof s==='function'?s.lines:[s[0]+'.',s[1]])));
+    for(let n=1;n<7;n++)add('Round '+n+'.');
+    ['umrah','hajj'].forEach(n=>add('Masha Allah!','Your '+n+' is complete. May Allah accept it! One day, in sha Allah, you may go for real.'));
     STORIES.forEach(st=>{st.p.forEach(t=>add(t));deck({title:'Story time: '+st.t,items:[{q:st.q,o:st.o,a:st.a,e:'Kindness makes everyone feel at home.'}]},'Story time')});
     SRC='Good deeds';
     questSheet();closeSheet();QUESTS.forEach(q=>{add('Quest done: '+q.n+'.');add(placeName(q.b).replace(/^t/,'T')+' is in '+zoneName(q.z)+'.');add('Go back to town first, then walk to '+placeName(q.b)+'.')});

@@ -57,10 +57,20 @@ if(again||(navigator.webdriver&&!/[?&]splash\b/.test(location.search)))return;do
 .pz{position:absolute;background:none;border:2px solid transparent;border-radius:10px;padding:0;cursor:pointer}.pz span{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);white-space:nowrap;font-size:10px;font-weight:800;background:var(--surface);color:var(--ink);padding:1px 5px;border-radius:6px;opacity:.9;pointer-events:none}
 .pg.picking .pz{border-color:var(--gold);border-style:dashed;background:rgba(242,184,75,.12)}
 .pi{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1/1;padding:0;border:none;background:none;cursor:grab;touch-action:none;transition:left .25s,top .25s,transform .2s;z-index:2}.pi svg{width:100%;height:100%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
-.pi.sel{transform:translate(-50%,-50%) scale(1.18)}.pi.sel svg{filter:drop-shadow(0 0 4px #F2B84B) drop-shadow(0 0 2px #F2B84B)}.pi.drag{transition:none;z-index:5;cursor:grabbing}.pi.done{transform:translate(-50%,-50%) scale(.82);cursor:default;z-index:1}.pi.shake{animation:psh .35s}
+.pi.sel{transform:translate(-50%,-50%) scale(1.18)}.pi.sel svg{filter:drop-shadow(0 0 4px #F2B84B) drop-shadow(0 0 2px #F2B84B)}.pi.drag{transition:none;z-index:5;cursor:grabbing}.pi.done{transform:translate(-50%,-50%) scale(.82);cursor:default;z-index:1;pointer-events:none}.pi.shake{animation:psh .35s}
 @keyframes psh{20%{transform:translate(calc(-50% - 6px),-50%)}60%{transform:translate(calc(-50% + 6px),-50%)}}
 .ps{position:absolute;border-radius:50%;background:none;border:none;padding:0;cursor:pointer}.pg.sc{cursor:crosshair}.tool{position:absolute;width:46px;height:46px;transform:translate(-30%,-70%);pointer-events:none;z-index:4}.tool svg{width:100%;height:100%}
 .tlist{margin:4px 0}.story{font-size:19px;line-height:1.5}
+.tgts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.tgts.three{grid-template-columns:1fr 1fr 1fr}
+.cz{border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:8px 6px;text-align:center;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cz svg{width:64px;height:54px}.cz b{font-size:14px;line-height:1.2}.cz small{font-size:12px;color:var(--muted);line-height:1.25}.cz .bar{width:90%}.cz[disabled]{opacity:.55}
+.cz.hot{border-color:var(--gold);border-style:dashed}.cz.over{border-color:var(--gold);background:#FFF3C8;color:#12302C}.tk svg{width:44px;height:44px}.tk.big svg{width:64px;height:64px}
+.tray{width:100%;min-height:150px}.tc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:44px}.tcn{display:inline-block;width:42px;height:42px;cursor:pointer}.tcn svg{width:100%;height:100%}
+.purse{display:flex;gap:12px;justify-content:center;margin:10px 0 4px}.pc{width:56px;height:56px;border:none;background:none;padding:0;touch-action:none;cursor:grab;transition:transform .15s}.pc svg{width:100%;height:100%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.pc[disabled]{opacity:.3;cursor:default}.pc.sel{transform:scale(1.15)}.pc.sel svg{filter:drop-shadow(0 0 4px #F2B84B) drop-shadow(0 0 2px #F2B84B)}
+.cghost{position:fixed;left:0;top:0;width:52px;height:52px;pointer-events:none;z-index:80;transform:translate(-50%,-50%)}.cghost svg{width:100%;height:100%}
+.seedb{display:block;width:100%;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:none;cursor:pointer}.seedb svg{display:block;width:100%;height:auto}
+.pz.hill span{bottom:auto;top:4px;transform:translate(-50%,0);font-size:13px}
 .azan{display:block;width:100%;text-align:left;margin:8px 0 0;padding:10px 12px;border-radius:12px;border:2px solid var(--gold);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .azan b{display:block;font-size:16px}.azan span{font-size:13px;color:var(--muted)}
 #night{position:fixed;inset:0;z-index:80;background:#1B2340;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s,background 1s}
@@ -278,7 +288,7 @@ input[type=text]{font:inherit;padding:11px 12px;border:1px solid var(--line);bor
 .t-play{min-width:220px;font-size:20px;min-height:56px;margin-top:4px}
 .t-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .t-credit{position:relative;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:var(--surface);padding:4px 12px;border-radius:99px;opacity:.9}
-@media (prefers-reduced-motion:reduce){.t-card{animation:none}#splash{transition:none}#night{transition:none}.pi{transition:none}}
+@media (prefers-reduced-motion:reduce){.t-card{animation:none}#splash{transition:none}#night{transition:none}.pi,.pc{transition:none}}
 button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-width:44px;min-height:36px;justify-content:center}
 .chip.bump{animation:bump .3s ease-out}
 @keyframes bump{40%{transform:scale(1.18)}}
@@ -343,7 +353,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2027-01-02.5';
+const VERSION='2027-01-02.6';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -700,6 +710,9 @@ const IC={
 IC.broom='<path d="M15 3 10 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M7 13h7l2 8H4z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 17v4M10.5 17v4M13.5 17v4" stroke="currentColor" stroke-width="1.4"/>';
 IC.box='<path d="M3 8l9-4 9 4v10l-9 4-9-4z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 8l9 4 9-4M12 12v10" fill="none" stroke="currentColor" stroke-width="1.6"/>';
 IC.house='<path d="M3 11 12 4l9 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v10h13V10" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+IC.cup='<path d="M5 6h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 8h2a2.5 2.5 0 0 1 0 5h-2M4 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+IC.tree='<path d="M12 21v-7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8"/><path d="M4 21h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+IC.jar='<path d="M8 4h8v3c2 1 3 2.5 3 5v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7c0-2.5 1-4 3-5z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 14h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
 IC.story='<path d="M4 5h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v14h-6a2 2 0 0 0-2 1 2 2 0 0 0-2-1H4z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="17" cy="9" r="1.2" fill="currentColor"/>';
 const icon=k=>`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.list}</svg>`;
 const TICK_BADGE='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--good)"/><path d="M7.5 12.3l3 3 6-6.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -708,13 +721,13 @@ const paid=id=>S.done[id]===today();
 const PAYS={
   masjid:()=>[['order'],['q:salah'],['dzikir'],['q:dzikir'],PRAYERS.map(p=>'pray:'+p.id)],
   madrasa:()=>[SURAHS.map(s=>'rec:'+s.id),SURAHS.map(s=>'mem:'+s.id),[...SURAHS.map(s=>'q:hifz:'+s.id),'q:hifz:'+SURAHS.map(s=>s.id).join(',')],['q:quran'],['q:letters']],
-  library:()=>[['q:prophets']],garden:()=>[['q:adab']],
+  library:()=>[['q:prophets']],garden:()=>[['q:adab']],market:()=>[['give'],['stall'],waqfOf().some(Boolean)?['waqf']:[],['jar']],
   home:()=>[['dua:'+todayDua().id],['q:duas'],DUAS.map(d=>'dua:'+d.id),['bath:door','bath','dua:dua-toilet-in','dua:dua-toilet'],['sleep','bedtime','dzikir:bed',...PRAYERS.map(p=>'pray:'+p.id)],['meal'],CHORES.map(c=>c[0])],
   bed:()=>[['sleep'],['bedtime'],['dzikir:bed'],['dua:dua-sleep'],PRAYERS.map(p=>'pray:'+p.id)],
   bath:()=>[['bath'],['dua:dua-toilet-in'],['dua:dua-toilet']],
   orphan:()=>[['q:story'],['orph:share'],['q:orphans']],pantry:()=>[['pantry:pack'],['q:giving']],elder:()=>[['elder:shop'],['elder:plants'],['elder:visit']],
   wudu:()=>[['wudu'],['q:wudu']],park:()=>[['match'],['q:kind']],pillars:()=>[['pillars'],['q:pillars']],orchard:()=>[['harvest'],['q:math']]};
-const payBadge=ids=>!ids?'':ids.every(paid)?`<span class="pay">${TICK_BADGE}<span class="vh">Done today</span></span>`:`<span class="pay">${COIN_SVG}<span class="vh">Reward waiting</span></span>`;
+const payBadge=ids=>!ids||!ids.length?'':ids.every(paid)?`<span class="pay">${TICK_BADGE}<span class="vh">Done today</span></span>`:`<span class="pay">${COIN_SVG}<span class="vh">Reward waiting</span></span>`;
 
 /* ---------- sound (off by default; S.sound is 'off', 'fx' or 'all') ----------
    Effects are short single sounds made with Web Audio: no music, no melodies.
@@ -770,7 +783,7 @@ const SFX={
 };
 function sfx(n){if(S.sound==='off'||!SFX[n])return;try{SFX[n]()}catch(e){}}
 /* recorded narrator clips (see sayParts below): the ids of every recorded sentence */
-const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 108e9ld 10aeeoe 10amq0z 10b4kom 10d5uk4 10edg 10g0spx 10k5ois 10loctn 10m4t5h 10mdktz 10o3dfs 10pgdkd 10pmokb 10qpcga 10rjfzs 10rwod3 10xgncu 10xoug3 10xouhu 10xtypb 1119b4h 111j1or 1137mzw 1149u34 1183b08 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11s5u5d 11vdav7 11xf8yu 11zbsxk 120a0nt 121ujqj 122hyoy 12312o 12325no 1285y3l 128inp4 12e4o0o 12evmd7 12jq3og 12mmp0l 12owpat 12rqc8c 12sok2d 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 13ae9oe 13ar2y3 13bgtfd 13ew2ca 13id4ts 13ilca8 13job0w 13lfgzr 13n1bq7 13noodq 13rgdg1 13svsqo 13ux2ra 13v6797 143fx74 144ehk8 145ln31 145vjls 147jila 148144r 149u8f1 14ee397 14fkon 14lgh40 14m63ft 14odoy6 14oukzv 14stw2o 14uhqqb 14yvag6 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 1597vaz 15bf1cq 15c3zfd 15c4del 15d9jd6 15fu3aj 15g7itj 15gpojv 15gwubw 15hq9ni 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15v4pcf 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 167tve0 167v3hi 16973vd 169bovn 16atph1 16cdt82 16cvce0 16decii 16didho 16gbzq1 16husg2 16i0ckv 16jr2wp 16kbbto 16nlj27 16opud3 16upejw 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17i6z62 17j4js9 17ky9g4 17l3q99 17rla4j 17tw4ms 17v7z4o 17whr3o 17wu63l 17xkrzb 180k3aw 182c8rj 182kvnc 183ycg7 188kybu 18bq4th 18i670g 18ikdld 18n7hi5 18sramz 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 1928uwn 193a081 193r9h6 194b36x 194p3j4 196k5ee 19c2n1h 19coix8 19cpzau 19dh0if 19dlvjb 19dnbid 19en2qv 19fimo6 19qxgy 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1an55lx 1ao59bg 1apck8g 1apg1n8 1asq0em 1axljpo 1ay0chq 1ay5e4y 1b0a6ub 1b0ls7j 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b7w6k7 1b9xtx9 1baoer0 1bbr1ky 1bim7o6 1bju1ee 1bo8as5 1bt3dnp 1c2mrn 1c5x5we 1c9ogdc 1calrbh 1cfx3wu 1chzk9o 1cjfldq 1cjkzfx 1ck6y1v 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cxvety 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d3mtqy 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drbtrh 1drt5ls 1dx5lce 1dy4kqu 1dyg1ln 1e1srar 1e34q01 1e9imd3 1ebnf9s 1ec84d1 1ecfll9 1ecwjc6 1eew4r9 1eh5jiy 1eheacv 1eiaa39 1eir2do 1elmkp8 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1eucl3g 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f4blb7 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fckmdh 1fepekk 1ffgbht 1ffqrrm 1fifojr 1fpqdgl 1fqc5xq 1fspe4y 1ft6ceo 1ftq9pq 1fxss5j 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gc33fb 1gcgqky 1gd0d6m 1ghnfhw 1gjp6ji 1glmo45 1go8sq6 1gpqmi3 1gtos8h 1gu7tod 1gu8z0h 1gza3td 1gztcz7 1gzvrk9 1h14an5 1h7sdde 1h7wymm 1h99ig8 1hazr5b 1hbqu4s 1hc0fjb 1hdpspn 1hiji4u 1hkigx 1hlxgsn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1hu24wb 1i3slp3 1i5vex9 1i647gj 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1ig4im3 1iggb1a 1iiaz8p 1ikyf1l 1il2s9j 1ioeeud 1ioommi 1ioyy84 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j1ra2s 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jg77ai 1jgxddx 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1js3pv2 1jwo8z 1jwro46 1jwvu7q 1jynfwb 1k0crvb 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k92cfx 1k9l84x 1kgimbp 1ki0p7m 1kixo9y 1kjczt5 1kkl3r8 1kkueps 1kl6y9r 1koubw3 1kqi80o 1ktgr0b 1kvoey6 1kyeyqv 1kzgyxl 1l03cfd 1l0htpn 1l2hgb9 1l5i1ke 1l9mm1t 1leusut 1lgmvyb 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lntwib 1lodnoj 1lpigcm 1lqido1 1lr9wwk 1ls8dna 1lul3oq 1lxrc3p 1m27oqr 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml3vbi 1ml71oz 1mnn5qv 1mofwdr 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1mzzo3f 1n014my 1n0do44 1n4bwd3 1n5dggm 1n84zsj 1na1tdb 1nb53cm 1ndixom 1npgoz8 1nr1z59 1nsjoz 1ntp2hu 1numxas 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1o7olv 1oi16fh 1oictpu 1olzr0q 1ong8tz 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1ozxqvl 1p02x27 1p0fe56 1p3visb 1p76xkn 1p88529 1p98do1 1piqk0y 1pjfrq2 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1psm29k 1puvtjb 1puyofj 1px853x 1q466vp 1q6uj7w 1q77v94 1q8k1jj 1qeb181 1qebo4f 1qf3pdl 1qf9azb 1qglhtg 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1qwk3js 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rd64p0 1rgzxgh 1rj7uv4 1rjun9a 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rsiap4 1rtck7p 1rxneux 1rymv7t 1s108tq 1s15yie 1s3ivln 1s4i4i7 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1shfetn 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1su8j93 1suon16 1svad51 1swspys 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4br8w 1t4o8q5 1t5s3px 1te71qe 1teodf3 1tfabp8 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1f6q2 1u1whz 1u74jca 1u8m1wd 1u9fv8n 1ua1d80 1ucolq5 1ucyac0 1udltms 1udw32d 1ue6yaj 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1urps8p 1uuhd5u 1uwrz06 1uxi2yp 1uzmzvs 1uzzjus 1v02pcr 1v05uuq 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vbw4pr 1vg8ufo 1vgd5ii 1vgicbv 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1w62kxu 1waqvdo 1wazv3h 1wb4skp 1wb90kv 1wd35av 1we1jct 1wg62lu 1wi680n 1wl9qu9 1wmex5s 1wvey0d 1wzhdqz 1x0s9jr 1x80lrh 1x82ujd 1x9dcce 1xao8me 1xeh63s 1xg72t5 1xiy5vs 1xnjxgh 1xoatkf 1xofx9l 1xu4r77 1xzusdl 1y04mds 1y1fuv7 1y2orph 1y3fcdd 1yizt3r 1ykivuz 1ylzofj 1ym9e3p 1ynctu0 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z03euw 1z12cuj 1z6upz 1zel71 22lek2 272roy 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2ojoat 2pjav8 2pr7wq 2trctx 2vcg8 2vvc71 2w5a73 2yk6vy 30f62b 30n73n 31qdkv 352p1v 38rjmr 38upao 38wkyc 39rkmp 3aepe9 3e19t 3emkoa 3eujdq 3hbj9m 3jg85z 3k7mkn 3n1oze 3nvdpc 3p0tgn 3p7sc0 3sig88 3ssmub 3xuzeb 40r8g0 43wl93 45clhc 48lcgi 49gxmy 4a93r7 4c1ppy 4cnq3 4cpv1d 4dy9ec 4is3u1 4ked3t 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4x3ysy 4xxgsa 53rlq9 550bjo 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5j0w53 5qj52c 5qna60 5sbnlf 5ti4mr 5u6t6b 5v2bxx 63scov 65iic8 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6drn8g 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6vuyxp 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7idl1a 7jptey 7oj3e1 7tpf3x 7zn6e4 80i2c8 82wyba 84wlmy 887z97 89hgqs 8akan2 8dv21 8epcv0 8imomw 8mlri7 8pvfq9 8snljd 8syp13 8t30tj 8t6dm3 8u4y8b 8uhxvs 8ukq4n 8xbwip 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 9af8ay 9d5ulh 9iz3j6 9m6rdk 9orkws 9ovukn 9rxmh 9tb793 9vhafe 9z4mn0 9zb044 a3acev a65zvz ad2548 ae0r8p af4axi ah1hm7 aibof0 ance33 apps56 azfbep b37bg2 b5c6y7 b6ky3f b9zn2y baf2o6 bidbw0 blzvmz bm3vti bmofha bnbevr bp2zl1 br2esf bsqyf1 bvqd2n bxpiff bxvtfd bz4f4z c12m4t c1shy5 c4e639 c5guzr c5pgs2 c6baml c9kxqp ca45ok cga6pa cgc49n cgvigv ch8b5g cj54pp coxr2m cp15ye cpjy1m cq2cn cqx0ky ct42m8 ct53zc cyzqmj d38kq8 d6nvf d6zag0 d8lej6 d92e6k darwjt dbki2h dd7pms dexhvo dh0u6g dhykhh dkbius dkg6rf dpa67x dub4jr dv7sow dz6zui e3h8l7 e4aq8q e4h00k e6jal3 e7ke2s e8ud8t e9zakh ee05y0 eeiy67 egozh6 ei2hcl ek0q6w ekm2iy en4vuk epkulx eq99t0 etmio6 f2zij3 f6cq54 f6q3i9 f9pp7q fba2tc fc86k4 fharto fiyjra fj5bhy fjnm9d flmwvv fop7u8 fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx g4kqig gazx8e gbwwbb gfihin gfjvfm gg1mtf gjyb5v glz7xo gosqiz gp6kej gs5ctu gxetyx gxkowi gzgd8p h0z174 h1gdjj h2esey h439d5 h4jmca h4pxc8 h72xns h7w88v hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp3er1 hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i2i0a4 i4w4ka i5e7gk i66y8k i6gt16 ib1cfo ib4z7c ib6owt ibl1cy id8ij2 ie4jg9 ihto9o iihqof ijnb3q il0y4n iog47l ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivrha9 ivtzn5 iw76ld j0t2c7 j3o4ld j41ce0 j505il j6y8g2 jaitbd jd5nbk jdbxyy jdbylo jewnas jifeo6 jilcft jkpb22 jn590j jowpue jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk klqokd km8yy2 kmptqb kmvqeg kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme kzyf0k l05cji l2rtoc l5jm76 l8omxf l8r3jb lbo35v lcndku lici1v ln5fdo lwtb0w m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mavrq4 mcnw1u me4lk8 mjq4xa mknb9b mko32e ml5bim mlwlig mmonqr mo0aiy mojwsp mqf7yr mtfezv mtltts mtmn8o n2y5er n55uv7 n5ldsa n799ie nd7ugr nec63y neymj1 nidbux nih2e5 nkafm3 nnrlyl noer5e nqz9i8 nv0kj0 ny56mc o7qama o8sw4r o9q0zn obzozw odlbxz ofo0tf ofu837 og4e9e oit5ei oj7yx8 ok96df omo61l onpnga ootkjx oq5mch ot658k ouszzt ox9y31 p43j1i p5gski p7vrzq p8nba4 p9mf5j p9vxt5 pc580k pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pxuf9p pzi914 q0ayr5 q1om2p q46wha q8akx6 qbqinu qdfwq qefo4y qez4ff qgcsy qge22q qhkzr6 qiuevv qm3twi qw0pev qw1ggc qy7rgz r3y007 r4ms7v r5l647 r71t3m r9x1ha ra1d0 rc79my rfze5d rgazov rj6864 rp4i2w rpy0ab rr2ohe rwiycz rzrv9q s2gdwe s2mowc s5ttre s6jsfm s6r329 saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 svhdf2 swk9x2 swolp7 sxm1sz sxp2cq t13svc t2ar04 t857xr t8fbza ta1lfd tcassc te0cb3 tex6th thjc6 touxe9 towckw tqxw2l ttjqrk tv1iti tv9ay2 twrjuz tz0dvw u2m3lg u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udnc2y udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uoabx2 uopkrw up7c5i uror1a uroz9m ut5hub uwhdus uxh6rj uy7rpv v2ysns vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vo7omm vpeznk vwfnz6 vwvouh vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo w8q0kb wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wq17ap wqwetm wu667r wvx5q1 ww0wk wxhjum wxjutm wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6itw5 x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xieo0e xip95c xiz8nx xjmczh xlr8a5 xnpz24 xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y6l5n9 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yk34m6 ymzcwt yn6xzy yu5wqu yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zgmoww zhjghj zifrit zipkhf zlqure zoxosc zpt3gi zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
+const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 108e9ld 10aeeoe 10amq0z 10b4kom 10d5uk4 10edg 10g0spx 10k5ois 10loctn 10m4t5h 10mdktz 10o3dfs 10pgdkd 10pmokb 10qpcga 10rjfzs 10rwod3 10xgncu 10xoug3 10xouhu 10xtypb 1119b4h 111j1or 1137mzw 1149u34 1183b08 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11nva3c 11s5u5d 11vdav7 11xf8yu 11zbsxk 120a0nt 121ujqj 122hyoy 12312o 12325no 1285y3l 128inp4 12e4o0o 12evmd7 12hibq3 12jq3og 12mmp0l 12owpat 12rqc8c 12sok2d 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 1384zx0 13ae9oe 13ar2y3 13bgtfd 13ew2ca 13id4ts 13ilca8 13job0w 13lfgzr 13n1bq7 13noodq 13rgdg1 13svsqo 13ux2ra 13v6797 143fx74 144ehk8 145ln31 145vjls 147jila 148144r 149u8f1 14ee397 14fkon 14lgh40 14m63ft 14odoy6 14oukzv 14stw2o 14uhqqb 14whdj4 14yvag6 14zthcs 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 1597vaz 15bf1cq 15c3zfd 15c4del 15d9jd6 15fu3aj 15g7itj 15gpojv 15gwubw 15hq9ni 15ighpy 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15v4pcf 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 167ioiq 167tve0 167v3hi 16973vd 169bovn 16atph1 16cdt82 16decii 16didho 16gbzq1 16husg2 16i0ckv 16jr2wp 16kbbto 16nlj27 16opud3 16upejw 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17i6z62 17j4js9 17ky9g4 17l3q99 17pbj77 17rla4j 17tw4ms 17v7z4o 17whr3o 17wu63l 17xkrzb 180k3aw 180ugu2 182c8rj 182kvnc 183ycg7 188kybu 188r6zq 18bq4th 18d64su 18i670g 18ikdld 18n7hi5 18sramz 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 18ztild 1928uwn 193a081 193r9h6 194b36x 194p3j4 196k5ee 19c2n1h 19coix8 19cpzau 19dh0if 19dlvjb 19dnbid 19en2qv 19fhp8p 19fimo6 19qxgy 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1an55lx 1ao59bg 1apck8g 1apg1n8 1asq0em 1axljpo 1ay0chq 1ay5e4y 1b0a6ub 1b0ls7j 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b7w6k7 1b8ddfg 1b9xtx9 1baoer0 1bbr1ky 1bim7o6 1bju1ee 1bo8as5 1bob7dj 1bt3dnp 1c2mrn 1c5x5we 1c9ogdc 1calrbh 1cbe3uq 1cfx3wu 1chzk9o 1cjfldq 1cjkzfx 1ck6y1v 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cxvety 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d01k8o 1d3mtqy 1d58e2s 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drbtrh 1drt5ls 1dx5lce 1dy4kqu 1dyg1ln 1e1srar 1e2bivi 1e34q01 1e9imd3 1ebnf9s 1ec84d1 1ecfll9 1ecwjc6 1eew4r9 1eh5jiy 1eheacv 1eiaa39 1eir2do 1elmkp8 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1eucl3g 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f4blb7 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fckmdh 1fepekk 1ffgbht 1ffqrrm 1fifojr 1fpqdgl 1fqc5xq 1fspe4y 1ft6ceo 1ftq9pq 1fxss5j 1g0hmwq 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gc33fb 1gcgqky 1gd0d6m 1ghnfhw 1gjp6ji 1gl54e9 1glmo45 1go8sq6 1gpqmi3 1gqj52b 1gtos8h 1gu7tod 1gu8z0h 1gza3td 1gztcz7 1gzvrk9 1h14an5 1h7sdde 1h7wymm 1h99ig8 1hazr5b 1hbqu4s 1hc0fjb 1hdpspn 1hi3z6o 1hiji4u 1hkigx 1hlxgsn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1hu24wb 1i3slp3 1i5vex9 1i647gj 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1ig4im3 1iggb1a 1iiaz8p 1ikyf1l 1il2s9j 1ioeeud 1ioommi 1ioyy84 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j1ra2s 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jfdpho 1jg77ai 1jgxddx 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1js3pv2 1jwo8z 1jwro46 1jwvu7q 1jynfwb 1k02foo 1k0crvb 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k92cfx 1k9l84x 1kgimbp 1ki0p7m 1kixo9y 1kjczt5 1kkl3r8 1kkueps 1kl6y9r 1km78gg 1koubw3 1kqi80o 1ktgr0b 1kvoey6 1kw7ijf 1kyeyqv 1kzgyxl 1l03cfd 1l044kw 1l0htpn 1l2hgb9 1l5i1ke 1l9mm1t 1leusut 1lgmvyb 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lntwib 1lodnoj 1lpigcm 1lqido1 1lr9wwk 1ls8dna 1lul3oq 1lxrc3p 1m27oqr 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mf0492 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml3vbi 1ml71oz 1mnn5qv 1mofwdr 1moqw3a 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1mzzo3f 1n014my 1n0do44 1n4bwd3 1n5dggm 1n84zsj 1na1tdb 1nb53cm 1ndixom 1npgoz8 1nr1z59 1nsjoz 1ntp2hu 1numxas 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1o7olv 1o8e1yr 1ofa2zu 1ogeupm 1oi16fh 1oictpu 1olzr0q 1ong8tz 1onjj0v 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1ozxqvl 1p02x27 1p0fe56 1p3visb 1p76xkn 1p88529 1p98do1 1piqk0y 1pjfrq2 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1psm29k 1puvtjb 1puyofj 1px853x 1q466vp 1q6uj7w 1q77v94 1q8k1jj 1qeb181 1qebo4f 1qf3pdl 1qf9azb 1qglhtg 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1qwk3js 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rd64p0 1rgzxgh 1rj7uv4 1rjun9a 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rsiap4 1rtck7p 1rvdq2w 1rxneux 1rymv7t 1s108tq 1s15yie 1s3ivln 1s4i4i7 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1sfp6n 1shfetn 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1su8j93 1suon16 1svad51 1swspys 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4br8w 1t4o8q5 1t5s3px 1te71qe 1teodf3 1tfabp8 1tjdnet 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1f6q2 1u1whz 1u74jca 1u8m1wd 1u9fv8n 1ua1d80 1ucolq5 1ucyac0 1udltms 1udw32d 1ue6yaj 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1urps8p 1uuhd5u 1uwrz06 1uxi2yp 1uzmzvs 1uzzjus 1v02pcr 1v05uuq 1v13mta 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vbw4pr 1vg8ufo 1vgd5ii 1vgicbv 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1w62kxu 1waqvdo 1wazv3h 1wb4skp 1wb90kv 1wd35av 1we1jct 1wg62lu 1wi680n 1wl9qu9 1wmex5s 1wvey0d 1wzhdqz 1x0s9jr 1x80lrh 1x82ujd 1x9dcce 1x9upo9 1xao8me 1xeh63s 1xg72t5 1xiy5vs 1xnjxgh 1xoatkf 1xofx9l 1xu4r77 1xxqe7f 1xzusdl 1y04mds 1y1fuv7 1y2orph 1y3fcdd 1y83zff 1yizt3r 1ykivuz 1ylzofj 1ym9e3p 1ynctu0 1yp55nf 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z03euw 1z12cuj 1z6upz 1zel71 22lek2 272roy 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2n1qp0 2ojoat 2pjav8 2pr7wq 2trctx 2vcg8 2vvc71 2w5a73 2yk6vy 30f62b 30n73n 31qdkv 352p1v 38rjmr 38upao 38wkyc 39rkmp 3aepe9 3cwre9 3e19t 3emkoa 3eujdq 3hbj9m 3jg85z 3k7mkn 3m8a9m 3n1oze 3nvdpc 3p0tgn 3p7sc0 3sig88 3ssmub 3xuzeb 40r8g0 43wl93 45c2bi 45clhc 48lcgi 49gxmy 4a93r7 4c1ppy 4cnq3 4cpv1d 4d24zg 4dy9ec 4is3u1 4ked3t 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4t5wkf 4x3ysy 4xxgsa 53rlq9 550bjo 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5j0w53 5qj52c 5qna60 5sbnlf 5ti4mr 5u6t6b 5v2bxx 63scov 65iic8 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6drn8g 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6vuyxp 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7idl1a 7jptey 7oj3e1 7tpf3x 7yzal9 7zn6e4 80i2c8 82wyba 84wlmy 86k3et 887z97 89hgqs 8akan2 8dv21 8epcv0 8imomw 8mlri7 8pvfq9 8snljd 8syp13 8t30tj 8t6dm3 8u4y8b 8uhxvs 8ukq4n 8xbwip 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 96nolf 9aa5lc 9af8ay 9avjg8 9d5ulh 9iz3j6 9lrcva 9m6rdk 9orkws 9ovukn 9rxmh 9tb793 9vhafe 9z4mn0 9zb044 a2af75 a3acev a65zvz ad2548 ae0r8p af4axi afwfuy ah1hm7 aibof0 ance33 apps56 ar8tr arelf3 azfbep b37bg2 b4znem b5c6y7 b6ky3f b9zn2y baf2o6 bidbw0 blzvmz bm3vti bm8uas bmofha bnbevr bp2zl1 br2esf bsqyf1 bvqd2n bxpiff bxvtfd bz4f4z c12m4t c1shy5 c4e639 c5guzr c5pgs2 c6baml c9kxqp ca45ok cga6pa cgc49n cgvigv ch8b5g cj54pp coxr2m cp15ye cpjy1m cq2cn cqx0ky ct42m8 ct53zc cyzqmj d38kq8 d6chkf d6nvf d6zag0 d8lej6 d8rlsb d92e6k darwjt dbki2h dd7pms dexhvo dh0u6g dhykhh dj6e3v dkbius dkg6rf dpa67x dub4jr dv7sow dz6zui e31y71 e3h8l7 e4aq8q e4h00k e6jal3 e7ke2s e7tygb e8ud8t e9zakh edrsv0 ee05y0 eeiy67 egozh6 ei2hcl ek0q6w ekm2iy en4vuk epkulx eq99t0 etmio6 ezgebg f2zij3 f6cq54 f6q3i9 f9pp7q fba2tc fbzea6 fc86k4 fharto fiyjra fj5bhy fjnm9d fk7r8k flhfel flmwvv fop7u8 fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx g4kqig gazx8e gbwwbb gfihin gfjvfm gg1mtf gi50q0 gibbpy gjyb5v glz7xo gosqiz gp6kej gs5ctu gxetyx gxkowi gzgd8p h0z174 h1gdjj h2esey h439d5 h4jmca h4pxc8 h72xns h7w88v h9563w h9hn7g hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp3er1 hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i2i0a4 i2o6op i4w4ka i5e7gk i66y8k i6gt16 ib1cfo ib3xk3 ib4z7c ib6owt ibl1cy id8ij2 ie4jg9 if63k1 ihto9o iihqof ijnb3q il0y4n iog47l ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivrha9 ivtzn5 iw76ld j0t2c7 j3o4ld j41ce0 j505il j6y8g2 jaitbd jd5nbk jdbxyy jdbylo jewnas jifeo6 jilcft jkpb22 jn590j jowpue jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk khazwa klqokd km8yy2 kmptqb kmvqeg kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme kzyf0k l05cji l1yhdt l2dbp7 l2rtoc l5jm76 l8omxf l8r3jb lbo35v lcndku lici1v ln5fdo lwtb0w m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mary6b mavrq4 mcnw1u me4lk8 mjq4xa mknb9b mko32e ml5bim mlwlig mmonqr mo0aiy mojwsp mqf7yr mtfezv mtltts mtmn8o mwau02 n2y5er n55uv7 n5ldsa n6njxt n799ie nd7ugr nec63y neymj1 nidbux nih2e5 nkafm3 nnrlyl noer5e nq9m69 nqz9i8 nv0kj0 ny56mc nz3nxa o5vv2u o7qama o8sw4r o9q0zn obzozw odlbxz ofo0tf ofu837 og4e9e oit5ei oj7yx8 ok96df omo61l onpnga ootkjx oq5mch ot658k ouszzt ox9y31 p43j1i p5gski p7vrzq p8nba4 p9mf5j p9vxt5 pc580k pgg3dt pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pvcs3z pwq5r7 pxuf9p pzi914 q0ayr5 q1om2p q46wha q8akx6 qbqinu qdfwq qefo4y qez4ff qgcsy qge22q qhkzr6 qiuevv qm3twi qw0pev qw1ggc qy7rgz r3y007 r4ms7v r5l647 r71t3m r9x1ha ra1d0 raxcma rc79my rfze5d rgazov rj425l rj6864 rp4i2w rpy0ab rr2ohe rwiycz rwowzf rzrv9q s2gdwe s2mowc s5ttre s6jsfm s6r329 s7d46x saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 svhdf2 swk9x2 swolp7 sxm1sz sxp2cq t13svc t2ar04 t857xr t8fbza ta1lfd tcassc te0cb3 tex6th thjc6 tne7qu touxe9 towckw tqxw2l ttjqrk tv1iti tv9ay2 twrjuz tz0dvw u2m3lg u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udnc2y udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uoabx2 uopkrw up7c5i uror1a uroz9m usj98e usyh25 ut5hub uwhdus uxh6rj uy7rpv uyqzvh v2ysns v9flnl v9mjia vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vo7omm vpeznk vwfnz6 vwvouh vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo w8q0kb wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wq17ap wqwetm wu667r wvx5q1 ww0wk wxhjum wxjutm wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6itw5 x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xieo0e xip95c xiz8nx xjmczh xk7ido xlr8a5 xnpz24 xpouzx xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y6l5n9 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yk34m6 ymzcwt yn6xzy yopfo7 yu5wqu yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zgmoww zhjghj zifrit zipkhf zlqure znasy4 zoxosc zpt3gi zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
 const clipId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
 const narrOn=()=>S.sound==='all'&&('speechSynthesis' in window||CLIPS.size>0);
 function speakable(t){
@@ -1347,14 +1360,14 @@ function worldMarks(){
     if(!calm()&&GFX())sc.tweens.add({targets:ring,scale:{from:.7,to:1.9},alpha:{from:.9,to:0},duration:1800,repeat:-1});else ring.setScale(1.45).setAlpha(.55);
     WORLD.marks.push(ring,dot);
   };
-  if(room){const P=PAYS[room]?PAYS[room]():[];ROOMS[room].props.forEach(p=>{if(p.act==null||!P[p.act])return;const [x,y]=p.mark||[p.x+p.w-6,p.y+6];mk(x,y,P[p.act].every(paid))})}
+  if(room){const P=PAYS[room]?PAYS[room]():[];ROOMS[room].props.forEach(p=>{if(p.act==null||!P[p.act]||!P[p.act].length)return;const [x,y]=p.mark||[p.x+p.w-6,p.y+6];mk(x,y,P[p.act].every(paid))})}
   else WORLD.labels.forEach(l=>{const f=PAYS[l.b];if(f)mk(l.lx+l.t.displayWidth/2+9,l.ly-4,f().every(ids=>ids.every(paid)))});
 }
 /* invisible buttons over the canvas, one for each place or activity */
 function worldHits(){
   const h=$('#view .hits');if(!h)return;
   const pct=(x,y,w,ht)=>`left:${(x/MW*100).toFixed(2)}%;top:${(y/MH*100).toFixed(2)}%;width:${(w/MW*100).toFixed(2)}%;height:${(ht/MH*100).toFixed(2)}%`;
-  const state=ids=>ids?(ids.every(paid)?'. Done today':'. Reward waiting'):'';
+  const state=ids=>ids&&ids.length?(ids.every(paid)?'. Done today':'. Reward waiting'):'';
   if(!room){h.innerHTML=townGeom(zone).map(g=>{const f=PAYS[g.b];return `<button class="bld" data-b="${g.b}" style="${pct(g.x,g.y,g.w,g.h)}" aria-label="${esc(g.label+(f?state(f().flat()):''))}"></button>`}).join('');return}
   const R=ROOMS[room],acts=placeActs(room),P=PAYS[room]?PAYS[room]():[];
   h.innerHTML=`<button class="prop" data-a="exit" style="${pct(...R.door)}" aria-label="${SUBS[room]?SUBS[room].door:'Door: back to town'}"></button>`+
@@ -1669,6 +1682,12 @@ const ROOMS={
         svg:D=>`<path d="M150 214 H214 L222 232 H142Z" fill="#E06A5E" ${ol()}/><path d="M154 232 V290 M210 232 V290" stroke="${OL}" stroke-width="6"/><path d="M154 232 V290 M210 232 V290" stroke="#8A5634" stroke-width="3.5"/><path d="M154 252 H210" stroke="${OL}" stroke-width="2"/><path d="M182 252 V266" stroke="${OL}" stroke-width="1.4"/><path d="M175 266 H189 L187 278 H177Z" fill="#C48A55" ${ol(1.2)}/>`+
           `<path d="M142 290 H222 V340 Q182 350 142 340Z" fill="#CFC8BA" ${ol()}/>`+(D?'<path d="M142 306 H222 M142 322 H222 M162 290 V306 M202 290 V306 M182 306 V322 M152 322 V338 M212 322 V338" stroke="#ADA595" stroke-width="1.5"/>':'')+
           `<rect x="196" y="318" width="22" height="16" rx="3" fill="#F2B84B" ${ol(1.2)}/><path d="M201 322 H213" stroke="${OL}" stroke-width="2"/>`},
+      {id:'stall',act:1,x:244,y:250,w:112,h:62,stand:[300,392],
+        svg:D=>`<rect x="268" y="262" width="64" height="30" rx="3" fill="#2F5D50" ${ol()}/><svg x="274" y="264" width="24" height="24" viewBox="0 0 32 32">${TOK.apples}</svg><svg x="302" y="264" width="24" height="24" viewBox="0 0 32 32">${TOK.water}</svg>`},
+      {id:'waqf',act:2,x:148,y:66,w:68,h:64,stand:[150,400],
+        svg:D=>`<rect x="150" y="68" width="64" height="58" rx="3" fill="#C48A55" ${ol()}/><rect x="156" y="74" width="52" height="46" fill="#CDE8B5"/><path d="M156 86 Q182 74 208 84 V74 H156Z" fill="#DCEFF7"/>`+waqfArt('palm',170,96)+waqfArt('well',196,96).replace(/<g /,'<g transform="translate(98 48) scale(.5)" ')},
+      {id:'jars',act:3,x:292,y:398,w:62,h:54,stand:[256,420],
+        svg:D=>`<svg x="294" y="404" width="32" height="38" viewBox="0 0 64 74">${jarArt(.6).replace(/<\/?svg[^>]*>/g,'')}</svg><svg x="322" y="412" width="28" height="32" viewBox="0 0 64 74">${jarArt(.3).replace(/<\/?svg[^>]*>/g,'')}</svg>`},
       {id:'crate',toy:'hop',snd:'boing',x:252,y:206,w:60,h:40,fx:[282,214,'sparkle'],
         svg:D=>`<rect x="256" y="226" width="52" height="18" fill="#C48A55" ${ol()}/><g ${ol(1)}>${[264,276,288,300,270,282,294].map((x,i)=>`<circle cx="${x}" cy="${i<4?222:214}" r="6" fill="${i%2?'#E8963A':'#E06A5E'}"/>`).join('')}</g>`},
       {id:'scale',toy:'wiggle',snd:'ding',x:316,y:200,w:40,h:46,pivot:[336,244],
@@ -1825,7 +1844,7 @@ function placeActs(b){
   if(b==='madrasa')return [['Recite with a listener','Microphone check or a listener confirms',reciteMenu,'mic'],['Say it from memory','Hifz check with the text hidden',memMenu,'memory'],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu,'puzzle'],['Qur\u2019an questions','The book of Allah',()=>quiz('quran'),'book'],['Arabic letters','Find the letter by its name',letterQuiz,'letter']];
   if(b==='library')return [['Stories of the Prophets','5 quick questions',()=>quiz('prophets'),'book']];
   if(b==='garden')return [['Good manners','5 quick questions about adab',()=>quiz('adab'),'heart']];
-  if(b==='market')return [['Give sadaqah','Share coins with the village well fund',market,'heart']];
+  if(b==='market')return [['Give sadaqah','Drop coins into a good cause',()=>market(),'heart'],['Food and drink stall','Buy something and pay the exact price',stall,'cup'],['Waqf land','Build things that keep giving',()=>waqf(),'tree'],['Savings jars','Save for umrah and hajj',()=>jars(),'jar']];
   if(b==='home'){const d=todayDua();return [['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua'],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz'],['All duas',DUAS.length+' everyday duas to learn',duaList,'list'],['Bathroom','Go in and out with the right duas',bathIn,'drop'],['Bedroom','Sleep, nap and the bedtime sunnah',()=>enterSub('bed'),'moon'],['Eat and drink','A meal or a drink, with the sunnah',meal,'dates'],['Chores','Help at home: beds, dishes, sweeping',choreMenu,'broom']]}
   if(b==='bed')return [['Go to bed','Sleep for the night, or a short nap',bedMenu,'moon'],['Bedtime sunnah','Tick what you did before sleeping',bedtime,'list'],['Dhikr before sleeping','33, 33 and 34 on the counter',bedDzikir,'beads'],['Dua before sleeping','Learn it and practise saying it',()=>duaCard(DUA('dua-sleep'),false),'dua'],['Pray at home','Pray the prayer that is due',pray,'mat']];
   if(b==='bath')return [['Bathroom manners','Put the steps in the right order',bathGame,'list'],['Dua for going in','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet-in'),false),'dua'],['Dua for coming out','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet'),false),'dua']];
@@ -1919,12 +1938,11 @@ function menu(title,items){
 function openPlace(b){
   if(tooTired()&&b!=='home'&&!ZONES[zone].gates[b]){tiredSheet();return}
   const P=PAYS[b]?PAYS[b]():[];
-  if(WORLD.on||['orphan','pantry','elder'].includes(b)){menu(PLACES[b],placeActs(b).map((a,i)=>[a[0],a[1],a[2],a[3],P[i]]));return}
+  if(WORLD.on||['orphan','pantry','elder','market'].includes(b)){menu(PLACES[b],placeActs(b).map((a,i)=>[a[0],a[1],a[2],a[3],P[i]]));return}
   if(b==='masjid')menu('Masjid',[['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat',P[0]],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz',P[1]],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads',P[2]],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz',P[3]],['Pray now','Pray the prayer that is due, with the jama’ah',pray,'mat',P[4]]]);
   if(b==='madrasa')menu('Madrasa',[['Recite with a listener','Microphone check or a listener confirms',reciteMenu,'mic',P[0]],['Say it from memory','Hifz check with the text hidden',memMenu,'memory',P[1]],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu,'puzzle',P[2]],['Qur\u2019an questions','The book of Allah',()=>quiz('quran'),'book',P[3]],['Arabic letters','Find the letter by its name',letterQuiz,'letter',P[4]]]);
   if(b==='library')quiz('prophets');
   if(b==='garden')quiz('adab');
-  if(b==='market')market();
   if(b==='home'){const d=todayDua();menu('My Home',[['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua',P[0]],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz',P[1]],['All duas',DUAS.length+' everyday duas to learn',duaList,'list',P[2]],['Bathroom','Go in and out with the right duas',bathIn,'drop',P[3]],['Bedroom','Sleep, nap and the bedtime sunnah',()=>enterSub('bed'),'moon',P[4]],['Eat and drink','A meal or a drink, with the sunnah',meal,'dates',P[5]],['Chores','Help at home: beds, dishes, sweeping',choreMenu,'broom',P[6]]])}
   if(b==='wudu')menu('Wudu Fountain',[['Steps of wudu','Put the steps in the right order',wuduGame,'drop',P[0]],['Wudu questions','5 quick questions',()=>quiz('wudu'),'quiz',P[1]]]);
   if(b==='park')menu('Play Park',[['Letter match','Find the pairs: each letter and its name',matchGame,'cards',P[0]],['Kind or not?','Is it a kind thing to do?',()=>quiz('kind'),'heart',P[1]]]);
@@ -1946,7 +1964,7 @@ function reward(id,coins,stars){
   S.done[id]=today();S.coins+=coins;S.stars+=stars;save();
   if(lvlOf(S.stars)>lvlOf(s0))pendingLevel=lvlOf(S.stars);
   flyReward(coins,stars,c0,s0);
-  return `+${coins} coins, +${stars} stars`;
+  return `${coins?`+${coins} coins, `:""}+${stars} stars`;
 }
 
 /* quiz engine */
@@ -2118,7 +2136,7 @@ const QUESTS=[
   {id:'q-sweep',n:'Sweep the floor at home',z:'river',b:'home',r:['chore:sweep'],g:0},{id:'q-table',n:'Help your parents set the table',z:'river',b:'home',r:['chore:table'],g:0},
   {id:'q-dish',n:'Wash the dishes for your parents',z:'river',b:'home',r:['chore:dishes'],g:0},
   {id:'q-story',n:'Read a story at the Orphanage',z:'hill',b:'orphan',r:['q:story'],g:1},{id:'q-share',n:'Share with the children at the Orphanage',z:'hill',b:'orphan',r:['orph:share'],g:1},
-  {id:'q-pack',n:'Pack a food box for a family',z:'hill',b:'pantry',r:['pantry:pack'],g:1},{id:'q-give',n:'Give sadaqah at the market',z:'old',b:'market',r:['give'],g:1},
+  {id:'q-pack',n:'Pack a food box for a family',z:'hill',b:'pantry',r:['pantry:pack'],g:1},{id:'q-give',n:'Give sadaqah at the market',z:'old',b:'market',r:['give'],g:1},{id:'q-feed',n:'Buy food and give it to someone hungry',z:'old',b:'market',r:['stall:give'],g:1},
   {id:'q-shop',n:'Carry your neighbour’s shopping',z:'hill',b:'elder',r:['elder:shop'],g:2},{id:'q-plants',n:'Water your neighbour’s plants',z:'hill',b:'elder',r:['elder:plants'],g:2},
   {id:'q-visit',n:'Visit your neighbour',z:'hill',b:'elder',r:['elder:visit'],g:2}];
 function quests(){
@@ -2348,6 +2366,264 @@ function shareOut(){
     full:()=>`That child already has ${each}. Give to someone else, so it is fair.`,rid:'orph:share',
     done:`Everyone has ${each}. That is fair sharing!`,left:n=>n+' left to share.',again:shareOut});
 }
+/* ---------- spending and giving: the Sadaqah Market ----------
+   Give sadaqah to four causes by dropping coins into their boxes, buy food and drink at the stall by paying the exact price,
+   build waqf land that keeps giving, and save in jars for umrah and hajj (each journey is played step by step).
+   Giving counts good deeds (S.has, "hasanat"), never extra coins. The count only helps children remember: only Allah knows the reward.
+   REVIEW: every good deed counted ten times (Surah Al-An'am, ayah 160); spending in Allah's way like a seed that grows seven ears
+   with a hundred grains in each (Surah Al-Baqarah, ayah 261); sadaqah jariyah goes on after a person dies (Sahih Muslim 1631);
+   the steps of umrah and hajj, and what the journeys below say about them. */
+Object.assign(TOK,{
+  pebble:'<ellipse cx="16" cy="18" rx="6" ry="4.6" fill="#A99F91"/><ellipse cx="14.5" cy="16.6" rx="2.4" ry="1.4" fill="#C9C0B3"/>',
+  rock:'<path d="M3 24 Q4 10 14 7 Q26 6 29 18 Q30 26 20 27 H8 Q3 27 3 24Z" fill="#8F8679"/><path d="M9 14 Q14 10 20 11" stroke="#ADA595" stroke-width="2" fill="none"/>',
+  soup:'<path d="M4 14 H28 Q27 26 16 26 Q5 26 4 14Z" fill="#E8963A"/><ellipse cx="16" cy="14" rx="12" ry="3.4" fill="#F2B84B"/><path d="M11 9 q2-3 0-6 M17 9 q2-3 0-6" stroke="#C9D3D0" stroke-width="1.6" fill="none"/>'});
+const coinSvg=v=>`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#F2B84B" stroke="#B9852A" stroke-width="2"/><circle cx="20" cy="20" r="13" fill="none" stroke="#FFE08A" stroke-width="1.6"/><text x="20" y="26.5" text-anchor="middle" font-size="${v>9?15:18}" font-weight="800" fill="#7A5212" font-family="Fredoka,Nunito,sans-serif">${v}</text></svg>`;
+const hasOf=()=>{if(typeof S.has!=='number')S.has=0;return S.has};
+function addHas(n){hasOf();S.has+=Math.max(0,Math.round(n));save();const el=document.querySelector('.hasn');if(el)el.textContent=S.has}
+const hasLine=()=>`Good deeds counted: <b class="hasn">${hasOf()}</b>`;
+const HAS_NOTE='Only Allah knows the true reward. The count helps you remember your good deeds.';
+/* a purse of coins (1, 2, 5 and 10) to drag onto targets, or tap a coin and then a target. o.avail() is how many coins can still be used. */
+function coinPad(w,o){
+  const pu=w.querySelector('.purse'),tg=()=>[...w.querySelectorAll(o.tg)];let sel=0;
+  pu.innerHTML=[1,2,5,10].map(v=>`<button class="pc" data-v="${v}" aria-label="${v} ${v>1?'coins':'coin'}">${coinSvg(v)}</button>`).join('');
+  const pcs=[...pu.querySelectorAll('.pc')];
+  const pick=v=>{sel=v;pcs.forEach(p=>p.classList.toggle('sel',+p.dataset.v===v));tg().forEach(t=>t.classList.toggle('hot',!!v))};
+  const upd=()=>{const n=o.avail();pcs.forEach(p=>p.disabled=+p.dataset.v>n);if(sel>n)pick(0);const c=w.querySelector('.cnow');if(c)c.textContent=n};
+  const under=(x,y)=>tg().find(t=>{const r=t.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+  const give=(t,v)=>{pick(0);if(v>o.avail()||t.disabled)return;o.drop(+t.dataset.t,v,t);upd()};
+  pcs.forEach(p=>{let st=null,gh=null;
+    p.addEventListener('pointerdown',e=>{if(p.disabled)return;st=[e.clientX,e.clientY];try{p.setPointerCapture(e.pointerId)}catch(x){}});
+    p.addEventListener('pointermove',e=>{if(!st)return;
+      if(!gh&&Math.hypot(e.clientX-st[0],e.clientY-st[1])>7){gh=document.createElement('div');gh.className='cghost';gh.innerHTML=coinSvg(+p.dataset.v);document.body.appendChild(gh);pick(+p.dataset.v)}
+      if(gh){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';const u=under(e.clientX,e.clientY);tg().forEach(t=>t.classList.toggle('over',t===u))}});
+    p.addEventListener('pointerup',e=>{if(!st)return;st=null;if(!gh)return;gh.remove();gh=null;p.dataset.dragged='1';tg().forEach(t=>t.classList.remove('over'));
+      const t=under(e.clientX,e.clientY);if(t)give(t,+p.dataset.v);else pick(0)});
+    p.addEventListener('pointercancel',()=>{st=null;if(gh){gh.remove();gh=null}pick(0)});
+    p.onclick=()=>{if(p.dataset.dragged){delete p.dataset.dragged;return}if(p.disabled)return;sfx('tap');pick(sel===+p.dataset.v?0:+p.dataset.v)}});
+  w.addEventListener('click',e=>{const t=e.target.closest(o.tg);if(!t||!w.contains(t))return;if(!sel){if(o.noSel)o.noSel(+t.dataset.t,t);return}give(t,sel)});
+  upd();return {upd,pick};
+}
+/* give sadaqah: four causes */
+const CAUSES=[['well','Village well','well','wells',50],['food','Food for families','food parcel','food parcels',20],['books','Books for orphans','set of school books','sets of school books',30],['trees','Plant trees','tree','trees',15]];
+const CAUSE_ART={
+  well:`<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M14 14 H50 L54 22 H10Z" fill="#E06A5E" ${ol(1.4)}/><path d="M18 22 V38 M46 22 V38" stroke="#8A5634" stroke-width="3"/><path d="M12 38 H52 V50 H12Z" fill="#CFC8BA" ${ol(1.4)}/><ellipse cx="32" cy="38" rx="20" ry="3" fill="#6EC6E8"/></svg>`,
+  food:`<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M12 22 H52 V50 H12Z" fill="#D9A46A" ${ol(1.4)}/><svg x="12" y="4" width="22" height="22" viewBox="0 0 32 32">${TOK.bread}</svg><svg x="30" y="4" width="22" height="22" viewBox="0 0 32 32">${TOK.rice}</svg><path d="M12 22 L4 14 M52 22 L60 14" stroke="${OL}" stroke-width="1.6"/></svg>`,
+  books:`<svg viewBox="0 0 64 54" aria-hidden="true"><rect x="12" y="34" width="40" height="8" rx="2" fill="#3BAE9C" ${ol(1.2)}/><rect x="15" y="26" width="36" height="8" rx="2" fill="#E8963A" ${ol(1.2)}/><rect x="13" y="18" width="38" height="8" rx="2" fill="#9B7BD1" ${ol(1.2)}/><rect x="10" y="42" width="44" height="8" rx="2" fill="#E06A5E" ${ol(1.2)}/></svg>`,
+  trees:`<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M32 50 V28" stroke="#8A5634" stroke-width="4"/><circle cx="32" cy="22" r="14" fill="#5DBB63" ${ol(1.4)}/><circle cx="24" cy="26" r="7" fill="#43A04E"/><path d="M8 50 H56" stroke="#8A5634" stroke-width="3"/></svg>`};
+const giveDay=v=>{if(!S.gday||S.gday.d!==today())S.gday={d:today(),n:0};S.gday.n+=v;return S.gday.n};
+const causeOf=()=>S.cause=Object.assign({well:S.given||0,food:0,books:0,trees:0},S.cause);
+function market(msg){
+  if(!msg)openSheet('Give sadaqah');causeOf();
+  const w=body(`<div class="cg"><p class="hint">Drag a coin into a box, or tap a coin and then a box.</p>
+    <div class="tgts">${CAUSES.map(([k,n,one,many,goal],i)=>{const v=S.cause[k],built=Math.floor(v/goal);
+      return `<button class="cz" data-t="${i}" aria-label="${n}: ${v%goal} of ${goal} coins to the next ${one}. ${built} so far.">${CAUSE_ART[k]}<b>${n}</b><span class="bar"><i style="width:${(v%goal/goal*100).toFixed(0)}%"></i></span><small>${built} ${built===1?one:many} · ${v%goal} / ${goal}</small></button>`}).join('')}</div>
+    <div class="purse"></div><p class="note">You have <b class="cnow"></b> coins. ${hasLine()}</p><p class="fb" id="fb" aria-live="polite">${msg||''}</p>
+    <div class="row"><button class="btn alt" id="seed">How Allah multiplies giving</button></div></div>`).querySelector('.cg');
+  coinPad(w,{tg:'.cz',avail:()=>S.coins,noSel:()=>{$('#fb').textContent='Pick a coin first, then tap a box.'},drop:(i,v,t)=>{
+    const [k,n,one,,goal]=CAUSES[i],before=Math.floor(S.cause[k]/goal);
+    S.coins-=v;S.cause[k]+=v;S.given=(S.given||0)+v;renderTop();sfx('coin');burst(t);addHas(v*10);
+    let m=`You gave ${v} ${v>1?'coins':'coin'}. Jazakallahu khayran!`;
+    if(Math.floor(S.cause[k]/goal)>before){m=`A new ${one} is ready. Jazakallahu khayran!`;say(m)}
+    if(giveDay(v)>=5&&!paid('give'))m+=' '+reward('give',0,3);
+    save();market(m)}});
+  $('#seed').onclick=seedStory;
+  if(!msg)say('Give sadaqah. Drag a coin into a box, or tap a coin and then a box.');
+}
+/* the seed that grows seven ears (Surah Al-Baqarah, ayah 261): tap to plant, water, and watch it grow */
+function seedStory(){
+  openSheet('One seed, seven ears');let stage=0;
+  const art=s=>`<svg viewBox="0 0 360 230" aria-hidden="true"><rect width="360" height="230" fill="#DCEFF7"/><path d="M0 180 H360 V230 H0Z" fill="#B9784A"/><path d="M0 180 H360" stroke="${OL}" stroke-width="2"/>`+
+    (s===0?`<ellipse cx="180" cy="150" rx="8" ry="5" fill="#E8C66A" ${ol(1.2)}/>`:s===1?`<ellipse cx="180" cy="184" rx="8" ry="5" fill="#E8C66A" ${ol(1.2)}/>`:
+     `<path d="M180 182 V${s===2?150:60}" stroke="#5DBB63" stroke-width="4"/>`+(s===2?`<path d="M180 160 q-14 -6 -20 -18 M180 166 q14 -6 20 -18" stroke="#5DBB63" stroke-width="3" fill="none"/>`:
+     [...Array(7)].map((_,i)=>{const a=-Math.PI/2+(i-3)*.42,x=180+Math.cos(a)*70,y=130+Math.sin(a)*70;return `<path d="M180 ${130} Q${(180+x)/2} ${y+20} ${x.toFixed(0)} ${y.toFixed(0)}" stroke="#5DBB63" stroke-width="3" fill="none"/><ellipse cx="${x.toFixed(0)}" cy="${(y-10).toFixed(0)}" rx="9" ry="18" fill="#E8C66A" ${ol(1.2)}/>`+(s>=4?`<text x="${x.toFixed(0)}" y="${(y-6).toFixed(0)}" text-anchor="middle" font-size="10" font-weight="800" fill="#7A5212" font-family="Fredoka,Nunito,sans-serif">100</text>`:'')}).join(''))
+    )+`</svg>`;
+  const T=['Tap the seed to plant it.','Tap again to water it.','It is growing. Tap to let it grow tall.','Seven ears! Tap to count the grains.',''];
+  const draw=()=>{const b=body(`<p class="hint">Allah tells us in the Qur’an that spending in His way is like one seed that grows seven ears, with a hundred grains in each ear. And Allah gives even more to whom He wills.</p>
+    <button class="seedb" id="sd" aria-label="${T[stage]||'The plant'}">${art(stage)}</button><p class="q" style="text-align:center" id="st">${stage>=4?'7 ears × 100 grains = 700 grains from one seed!':T[stage]}</p>
+    <p class="note">${HAS_NOTE}</p><div class="row"><button class="btn" id="home">Back to giving</button></div>`);
+    $('#sd').onclick=()=>{if(stage>=4)return;stage++;sfx(stage===1?'pop':stage===2?'splash':'ding');draw();if(stage>=4){burst($('#sd'));say('7 ears, with 100 grains in each. That is 700 grains from one seed!')}else say(T[stage])};
+    $('#home').onclick=()=>market()};
+  draw();say('One seed, seven ears.','Allah tells us in the Qur’an that spending in His way is like one seed that grows seven ears, with a hundred grains in each ear. And Allah gives even more to whom He wills.','Tap the seed to plant it.');
+}
+/* the food and drink stall: pay the exact price with coins, then eat it or give it away */
+const STALL=[['water','Water',2,{d:50}],['milk','Milk',4,{d:40,f:10}],['dates','Dates',3,{f:30}],['bread','Bread',4,{f:40}],['apples','Apples',5,{f:35,d:5}],['soup','Lentil soup',6,{f:60,d:10}]];
+function stall(){
+  openSheet('Food and drink stall');
+  const b=body(`<p class="hint">Choose something to buy. Then pay with exactly the right coins.</p>
+    <div class="tgts three">${STALL.map(([k,n,p],i)=>`<button class="cz" data-s="${i}" aria-label="${n}, ${p} coins" ${S.coins<p?'disabled':''}><span class="tk">${tok(k)}</span><b>${n}</b><small>${p} coins</small></button>`).join('')}</div>
+    <p class="note">You have ${S.coins} coins.${S.coins<2?' Earn more coins with quizzes and good deeds.':''}</p>`);
+  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{sfx('tap');payFor(STALL[+x.dataset.s])});
+  say('Food and drink stall. Choose something to buy. Then pay with exactly the right coins.');
+}
+const costs=n=>n+(/s$/.test(n)?' cost ':' costs ');
+function payFor(it){
+  const [k,n,price,fill]=it,tray=[];const sum=()=>tray.reduce((a,v)=>a+v,0);
+  const w=body(`<div class="cg"><p class="q" style="text-align:center">${esc(costs(n))}${price} coins.</p><p class="hint" style="text-align:center">Drag coins onto the tray until they make exactly ${price}. Tap a coin on the tray to take it back.</p>
+    <button class="cz tray" data-t="0" aria-label="Tray"><span class="tk big">${tok(k)}</span><span class="tc"></span><b class="tsum">0 of ${price}</b></button>
+    <div class="purse"></div><p class="note">You have <b class="cnow"></b> coins left.</p><p class="fb" id="fb" aria-live="polite"></p></div>`).querySelector('.cg');
+  const draw=()=>{const s=sum();w.querySelector('.tc').innerHTML=tray.map((v,i)=>`<span class="tcn" role="button" tabindex="0" data-r="${i}" aria-label="Take back ${v}">${coinSvg(v)}</span>`).join('');
+    w.querySelector('.tsum').textContent=s+' of '+price;$('#fb').textContent=s>price?'That is too much. Tap a coin on the tray to take it back.':s&&s<price?(price-s)+' more to pay.':'';
+    if(s===price)setTimeout(done,calm()?0:350)};
+  const pad=coinPad(w,{tg:'.tray',avail:()=>S.coins-sum(),noSel:()=>{},drop:(i,v)=>{tray.push(v);sfx('coin');draw()}});
+  w.querySelector('.tc').addEventListener('click',e=>{const c=e.target.closest('[data-r]');if(!c)return;e.stopPropagation();tray.splice(+c.dataset.r,1);sfx('tap');draw();pad.upd()});
+  const done=()=>{S.coins-=price;renderTop();save();sfx('buy');
+    body(`<p class="big">Thank you!</p><p class="q" style="text-align:center">You paid exactly ${price} coins for the ${esc(n.toLowerCase())}.</p><p class="hint" style="text-align:center">Will you eat it now, or give it to someone who is hungry?</p>
+      <div class="row"><button class="btn" id="eat">Eat it now</button><button class="btn alt" id="givef">Give it away</button></div>`);
+    say('Thank you!','Will you eat it now, or give it to someone who is hungry?');
+    $('#eat').onclick=()=>{const m=needOf(),o={};for(const q in fill)o[q]=m[q]+fill[q];needSet(o);const msg=reward('stall',0,2);
+      body(`<p class="big">Bismillah</p><p class="q" style="text-align:center">Say Bismillah, eat with your right hand and say Alhamdulillah at the end.</p><p class="fb" style="text-align:center">${msg}</p><div class="row"><button class="btn" id="again">Buy more</button><button class="btn alt" id="home">Back</button></div>`);
+      say('Say Bismillah, eat with your right hand and say Alhamdulillah at the end.');$('#again').onclick=stall;$('#home').onclick=closeSheet};
+    $('#givef').onclick=()=>{addHas(price*10);const msg=reward('stall',0,2);questCheck('stall:give');dayLog().a['stall:give']=(dayLog().a['stall:give']||0)+1;save();
+      body(`<p class="big">Masha’Allah!</p>${starsHtml(3)}<p class="q" style="text-align:center">You gave food to someone who was hungry. Feeding people is a beautiful deed.</p><p class="fb" style="text-align:center">${msg}</p><p class="note" style="text-align:center">${hasLine()}</p><div class="row"><button class="btn" id="again">Buy more</button><button class="btn alt" id="home">Back</button></div>`);
+      say('Masha Allah!','You gave food to someone who was hungry. Feeding people is a beautiful deed.');$('#again').onclick=stall;$('#home').onclick=closeSheet}};
+  say(costs(n)+price+' coins.','Drag coins onto the tray until they make exactly '+price+'.');
+}
+/* waqf land: six plots; each thing built keeps giving good deeds every new day (sadaqah jariyah) */
+const WAQF=[['palm','Date palms','Dates for families and travellers.'],['well','A well','Water for everyone who passes by.'],['school','A small school','A place for children to learn.'],['inn','A rest house','A place for travellers to rest.']],WAQF_COST=40,WAQF_DAY=5;
+const waqfOf=()=>{if(!Array.isArray(S.waqf)||S.waqf.length!==6)S.waqf=[0,1,2,3,4,5].map(i=>(S.waqf&&S.waqf[i])||null);return S.waqf};
+const waqfArt=(k,x,y,g=1)=>{const o=`opacity="${g}"`;
+  if(k==='palm')return `<g ${o}>${[-16,0,16].map(d=>`<path d="M${x+d} ${y+30} Q${x+d-2} ${y+8} ${x+d} ${y-4}" stroke="#8A5634" stroke-width="4" fill="none"/><path d="M${x+d} ${y-4} q-14 -2 -18 8 M${x+d} ${y-4} q14 -2 18 8 M${x+d} ${y-4} q-8 -10 -16 -8 M${x+d} ${y-4} q8 -10 16 -8" stroke="#43A04E" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+  if(k==='well')return `<g ${o}><path d="M${x-18} ${y-6} H${x+18} L${x+22} ${y+2} H${x-22}Z" fill="#E06A5E" ${ol(1.3)}/><path d="M${x-14} ${y+2} V${y+16} M${x+14} ${y+2} V${y+16}" stroke="#8A5634" stroke-width="3"/><path d="M${x-20} ${y+16} H${x+20} V${y+30} H${x-20}Z" fill="#CFC8BA" ${ol(1.3)}/></g>`;
+  if(k==='school')return `<g ${o}><path d="M${x-26} ${y+2} L${x} ${y-14} L${x+26} ${y+2}Z" fill="#E8963A" ${ol(1.3)}/><rect x="${x-22}" y="${y+2}" width="44" height="28" fill="#FCE7B8" ${ol(1.3)}/><rect x="${x-5}" y="${y+14}" width="10" height="16" fill="#8A5634"/><rect x="${x-18}" y="${y+8}" width="8" height="8" fill="#A9D8EA" ${ol(1)}/><rect x="${x+10}" y="${y+8}" width="8" height="8" fill="#A9D8EA" ${ol(1)}/></g>`;
+  return `<g ${o}><path d="M${x-26} ${y+4} Q${x} ${y-22} ${x+26} ${y+4}Z" fill="#F4EEDD" ${ol(1.3)}/><rect x="${x-24}" y="${y+4}" width="48" height="26" fill="#F2D9B0" ${ol(1.3)}/><path d="M${x-6} ${y+30} V${y+16} Q${x} ${y+10} ${x+6} ${y+16} V${y+30}" fill="#8A5634"/></g>`};
+const waqfReady=(k,n)=>k==='palm'?'The date palms are ready!':n+' is ready!';
+const PLOTS=[[60,70],[180,70],[300,70],[60,170],[180,170],[300,170]];
+function waqf(msg){
+  if(!msg)openSheet('Waqf land');const W=waqfOf(),built=W.filter(Boolean).length;let care=S.wcare&&S.wcare.d===today()?S.wcare.t:[];
+  const b=body(`<p class="hint">A waqf is something given for Allah’s sake that keeps helping people for a long time. It is a sadaqah jariyah: its good goes on and on. Each plot costs ${WAQF_COST} coins.</p>
+    <div class="pg" style="aspect-ratio:360/240"><svg viewBox="0 0 360 240" aria-hidden="true"><rect width="360" height="240" fill="#CDE8B5"/><path d="M0 30 Q90 0 180 24 T360 20 V0 H0Z" fill="#DCEFF7"/>
+      ${PLOTS.map(([x,y],i)=>`<rect x="${x-54}" y="${y-36}" width="108" height="80" rx="10" fill="${W[i]?'#B5DA95':'#C9A36E'}" stroke="#8A5634" stroke-width="1.6" ${W[i]?'':'stroke-dasharray="5 4"'}/>`+(W[i]?waqfArt(W[i],x,y):`<path d="M${x-12} ${y+4} H${x+12} M${x} ${y-8} V${y+16}" stroke="#8A5634" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>`)+(W[i]&&care.includes(i)?st8(x+40,y-24,6,'#FFF3B8'):'')).join('')}</svg>
+      ${PLOTS.map(([x,y],i)=>`<button class="pz" data-w="${i}" style="left:${U(x-54,360)};top:${U(y-36,240)};width:${U(108,360)};height:${U(80,240)}" aria-label="${W[i]?esc(WAQF.find(q=>q[0]===W[i])[1])+(care.includes(i)?', cared for today':', tap to care for it'):'Empty plot, tap to build'}"></button>`).join('')}</div>
+    <p class="note">${built} of 6 plots built. Each one adds ${WAQF_DAY} good deeds every new day. ${hasLine()}</p><p class="fb" id="fb" aria-live="polite">${msg||(built?'Tap a plot you built to take care of it today.':'Tap an empty plot to build something.')}</p>`);
+  b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const i=+x.dataset.w;
+    if(!W[i]){if(S.coins<WAQF_COST){sfx('wrong');$('#fb').textContent=`You need ${WAQF_COST-S.coins} more coins to build here. Keep earning, and save up!`;return}waqfPick(i);return}
+    if(care.includes(i)){$('#fb').textContent='You already took care of this one today.';return}
+    care=[...care,i];S.wcare={d:today(),t:care};sfx(W[i]==='palm'?'splash':'pop');save();
+    const all=W.every((k,j)=>!k||care.includes(j));waqf((W[i]==='palm'?'You watered the palms.':W[i]==='well'?'You cleaned the well.':W[i]==='school'?'You tidied the school.':'You swept the rest house.')+(all?' '+reward('waqf',0,3):''))});
+  if(!msg)say('Waqf land.','A waqf is something given for Allah’s sake that keeps helping people for a long time. It is a sadaqah jariyah: its good goes on and on.');
+}
+function waqfPick(i){
+  body(`<p class="q">What will you build? It costs ${WAQF_COST} coins.</p><div class="tgts">${WAQF.map(([k,n,d],j)=>`<button class="cz" data-k="${j}"><svg viewBox="0 0 80 64" aria-hidden="true">${waqfArt(k,40,26)}</svg><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    <div class="row"><button class="btn alt" id="home">Not now</button></div>`);
+  document.querySelectorAll('#sh-b [data-k]').forEach(x=>x.onclick=()=>{const k=WAQF[+x.dataset.k];S.coins-=WAQF_COST;renderTop();save();sfx('buy');waqfBuild(i,k)});
+  $('#home').onclick=()=>waqf('Maybe later.');say('What will you build?');
+}
+function waqfBuild(i,[k,n]){
+  let t=0;const N=4;
+  const draw=()=>{body(`<p class="q" style="text-align:center">${t<N?'Tap to build it!':esc(waqfReady(k,n))}</p>
+    <button class="seedb" id="bd" aria-label="Build: ${t} of ${N}"><svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#CDE8B5"/><rect x="26" y="20" width="108" height="80" rx="10" fill="#B5DA95" stroke="#8A5634" stroke-width="1.6"/>${waqfArt(k,80,56,Math.max(.15,t/N))}</svg></button>
+    ${t>=N?'<div class="row"><button class="btn" id="home">See your waqf land</button></div>':''}`);
+    if(t<N)$('#bd').onclick=()=>{t++;sfx('tap');if(t>=N){waqfOf()[i]=k;save();addHas(WAQF_COST*10);const msg=reward('waqf',0,5);draw();burst($('#bd'));$('#home').onclick=()=>waqf(msg);say(waqfReady(k,n),'It will keep giving every day.')}else draw()};
+  };
+  draw();say('Tap to build it!');
+}
+/* sadaqah jariyah: what was built keeps giving each new game day (called when the child sleeps for the night) */
+function jariyah(){const c=causeOf(),n=waqfOf().filter(Boolean).length*WAQF_DAY+Math.floor(c.well/50)*2+Math.floor(c.trees/15);if(n)addHas(n);return n}
+/* savings jars for umrah and hajj */
+const JARS=[['umrah','Umrah',100],['hajj','Hajj',250]];
+const jarOf=()=>S.jar=Object.assign({umrah:0,hajj:0},S.jar);
+const jarArt=(f)=>`<svg viewBox="0 0 64 74" aria-hidden="true"><path d="M16 14 H48 V20 Q56 24 56 36 V62 Q56 70 48 70 H16 Q8 70 8 62 V36 Q8 24 16 20Z" fill="#E3F2F7" ${ol(1.5)}/><clipPath id="jc${Math.round(f*100)}"><path d="M16 20 Q8 24 8 36 V62 Q8 70 16 70 H48 Q56 70 56 62 V36 Q56 24 48 20Z"/></clipPath><rect x="8" y="${(70-50*f).toFixed(1)}" width="48" height="${(50*f).toFixed(1)}" fill="#F2B84B" clip-path="url(#jc${Math.round(f*100)})"/><rect x="14" y="8" width="36" height="8" rx="3" fill="#B9784A" ${ol(1.3)}/></svg>`;
+function jars(msg){
+  if(!msg)openSheet('Savings jars');const J=jarOf();
+  const w=body(`<div class="cg"><p class="hint">Save coins for a journey to Makkah. Drag coins into a jar, or tap a coin and then a jar. Saving takes patience!</p>
+    <div class="tgts">${JARS.map(([k,n,goal],i)=>`<button class="cz" data-t="${i}" aria-label="${n} jar: ${J[k]} of ${goal} coins" ${J[k]>=goal?'disabled':''}>${jarArt(J[k]/goal)}<b>${n}</b><span class="bar"><i style="width:${(J[k]/goal*100).toFixed(0)}%"></i></span><small>${J[k]} / ${goal}</small></button>`).join('')}</div>
+    <div class="row">${JARS.map(([k,n,goal])=>J[k]>=goal?`<button class="btn" id="go-${k}">Go on ${n.toLowerCase()}</button>`:'').join('')}</div>
+    <div class="purse"></div><p class="note">You have <b class="cnow"></b> coins. Hajj is one of the five pillars, for everyone who is able to make the journey.</p><p class="fb" id="fb" aria-live="polite">${msg||''}</p></div>`).querySelector('.cg');
+  coinPad(w,{tg:'.cz',avail:()=>S.coins,noSel:()=>{$('#fb').textContent='Pick a coin first, then tap a jar.'},drop:(i,v,t)=>{
+    const [k,n,goal]=JARS[i],take=Math.min(v,goal-J[k]);if(take<=0)return;S.coins-=take;J[k]+=take;renderTop();sfx('coin');burst(t);
+    if(!S.jday||S.jday.d!==today())S.jday={d:today(),n:0};S.jday.n+=take;save();
+    let m=take<v?`The jar only needed ${take}, so you kept the rest.`:`You saved ${take}.`;
+    if(J[k]>=goal){m=`The ${n.toLowerCase()} jar is full! You can go on ${n.toLowerCase()} now.`;say(m)}
+    if(S.jday.n>=5&&!paid('jar'))m+=' '+reward('jar',0,2);
+    jars(m)}});
+  JARS.forEach(([k])=>{const g=$('#go-'+k);if(g)g.onclick=k==='umrah'?umrahTrip:hajjTrip});
+  if(!msg)say('Savings jars.','Save coins for a journey to Makkah. Drag coins into a jar, or tap a coin and then a jar. Saving takes patience!');
+}
+/* the journeys: cards and hands-on steps, one after another */
+function trip(title,list,done){
+  openSheet(title);let i=0;
+  const next=()=>{if(i>=list.length){done();return}const s=list[i++],n=i,head=`<div class="prog"><span>${esc(title)}</span><span>Step ${n} of ${list.length}</span></div>`;
+    if(typeof s==='function'){s(head,next);return}
+    body(`${head}<p class="q">${esc(s[0])}</p><p class="hint" style="font-size:16px">${esc(s[1])}</p><div class="row"><button class="btn" id="nx">Next</button></div>`);
+    say(s[0]+'.',s[1]);$('#nx').onclick=()=>{sfx('tap');next()};$('#nx').focus()};
+  next();
+}
+const KAABA=`<rect x="150" y="150" width="60" height="60" fill="#1D1D1D" transform="rotate(-8 180 180)"/><rect x="150" y="164" width="60" height="7" fill="#C9A64B" transform="rotate(-8 180 180)"/>`;
+/* tawaf: move a finger around the Ka'bah seven times, with it on your left (anticlockwise), or use the button */
+function tawafStep(text){return Object.assign((head,next)=>{
+  let p=0,last=null,warned=false,busy=false;const R=120,a0=-Math.PI/4,T=2*Math.PI;
+  body(`${head}<p class="q">Tawaf</p><p class="hint" style="font-size:16px">${esc(text)}</p>
+    <div class="pg tw" style="aspect-ratio:1/1"><svg viewBox="0 0 360 360" aria-hidden="true"><rect width="360" height="360" fill="#EFEDE6"/><circle cx="180" cy="180" r="150" fill="#F8F7F2" stroke="#D8D4C8" stroke-width="2"/><circle cx="180" cy="180" r="${R}" fill="none" stroke="#C9C3B3" stroke-width="2" stroke-dasharray="6 6"/>${KAABA}
+      <path d="M${180+Math.cos(a0)*36} ${180+Math.sin(a0)*36} L${180+Math.cos(a0)*160} ${180+Math.sin(a0)*160}" stroke="#3BAE9C" stroke-width="3"/>${[.6,2.2,3.8,5.2].map(t=>{const x=180+Math.cos(t)*R,y=180+Math.sin(t)*R,dx=Math.sin(t),dy=-Math.cos(t);return `<path d="M${(x+dx*9).toFixed(1)} ${(y+dy*9).toFixed(1)} L${(x-dx*5+dy*6).toFixed(1)} ${(y-dy*5-dx*6).toFixed(1)} L${(x-dx*5-dy*6).toFixed(1)} ${(y-dy*5+dx*6).toFixed(1)}Z" fill="#3BAE9C"/>`}).join('')}
+      <circle id="wk" r="11" fill="var(--accent)" stroke="#fff" stroke-width="3"/></svg></div>
+    <p class="q" style="text-align:center" id="lap" aria-live="polite">Round 0 of 7</p><p class="fb" id="fb" aria-live="polite">Start at the green line. Move your finger around the Ka’bah, keeping it on your left.</p>
+    <div class="row"><button class="btn alt" id="one">Walk one round</button></div>`);
+  const pg=$('.tw'),wk=$('#wk');
+  const place=()=>{const a=a0-p;wk.setAttribute('cx',(180+Math.cos(a)*R).toFixed(1));wk.setAttribute('cy',(180+Math.sin(a)*R).toFixed(1));const n=Math.min(7,Math.floor(p/T+1e-6));
+    if($('#lap').textContent!=='Round '+n+' of 7'){$('#lap').textContent='Round '+n+' of 7';if(n>0){sfx('ding');if(n<7)say('Round '+n+'.')}}
+    if(n>=7&&!busy){busy=true;$('#fb').textContent='Seven rounds. Masha Allah!';setTimeout(next,calm()?0:900)}};
+  const ang=e=>{const r=pg.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*360-180,(e.clientX-r.left)/r.width*360-180)};
+  pg.addEventListener('pointerdown',e=>{last=ang(e);try{pg.setPointerCapture(e.pointerId)}catch(x){}});
+  pg.addEventListener('pointermove',e=>{if(last==null||busy)return;const a=ang(e);let d=a-last;if(d>Math.PI)d-=T;if(d<-Math.PI)d+=T;last=a;
+    if(-d>0&&-d<1){p+=-d;place()}else if(d>.15&&!warned){warned=true;$('#fb').textContent='Go the other way, with the Ka’bah on your left.'}});
+  const up=()=>{last=null;warned=false};pg.addEventListener('pointerup',up);pg.addEventListener('pointercancel',up);
+  $('#one').onclick=()=>{if(busy)return;const to=(Math.floor(p/T+1e-6)+1)*T;if(calm()){p=to;place();return}
+    const from=p,t0=performance.now(),go=t=>{p=from+(to-from)*Math.min(1,(t-t0)/700);place();if(p<to&&!busy)requestAnimationFrame(go)};requestAnimationFrame(go)};
+  place();say('Tawaf.',text);
+},{lines:['Tawaf.',text]})}
+/* sa'i: walk between Safa and Marwa seven times, starting at Safa and ending at Marwa */
+function saiStep(text){return Object.assign((head,next)=>{
+  let at=0,n=0;const P=[[70,90],[290,250]],N=['Safa','Marwa'];
+  body(`${head}<p class="q">Sa’i</p><p class="hint" style="font-size:16px">${esc(text)}</p>
+    <div class="pg" style="aspect-ratio:360/320"><svg viewBox="0 0 360 320" aria-hidden="true"><rect width="360" height="320" fill="#EFEDE6"/><path d="M70 90 L290 250" stroke="#D8D4C8" stroke-width="40" stroke-linecap="round"/><path d="M150 148 L210 192" stroke="#5DBB63" stroke-width="40" opacity=".35"/>
+      ${P.map(([x,y])=>`<path d="M${x-48} ${y+26} Q${x} ${y-50} ${x+48} ${y+26}Z" fill="#B9A78E" ${ol(1.5)}/>`).join('')}<circle id="wk" cx="70" cy="90" r="11" fill="var(--accent)" stroke="#fff" stroke-width="3"/></svg>
+      ${P.map(([x,y],i)=>`<button class="pz hill" data-h="${i}" style="left:${U(x-56,360)};top:${U(y-46,320)};width:${U(112,360)};height:${U(86,320)}" aria-label="${N[i]}"><span>${N[i]}</span></button>`).join('')}</div>
+    <p class="q" style="text-align:center" id="lap" aria-live="polite">Walk 0 of 7</p><p class="fb" id="fb" aria-live="polite">You are at Safa. Tap Marwa to walk there.</p>`);
+  const wk=$('#wk');
+  document.querySelectorAll('#sh-b [data-h]').forEach(h=>h.onclick=()=>{const i=+h.dataset.h;if(n>=7)return;
+    if(i===at){sfx('wrong');$('#fb').textContent=`You are at ${N[i]} now. Walk to ${N[1-i]}.`;return}
+    at=i;n++;const f=P[1-i],t=P[i],t0=performance.now(),mv=now=>{const k=calm()?1:Math.min(1,(now-t0)/600);wk.setAttribute('cx',(f[0]+(t[0]-f[0])*k).toFixed(1));wk.setAttribute('cy',(f[1]+(t[1]-f[1])*k).toFixed(1));if(k<1)requestAnimationFrame(mv)};requestAnimationFrame(mv);sfx('ding');$('#lap').textContent='Walk '+n+' of 7';
+    $('#fb').textContent=n>=7?'Seven walks, ending at Marwa. Masha Allah!':`You reached ${N[i]}. Now walk back to ${N[1-i]}.`;if(n>=7)setTimeout(next,calm()?0:900)});
+  say('Sa’i.',text);
+},{lines:['Sa’i.',text]})}
+function tripDone(k,n,stars){
+  const J=jarOf(),goal=JARS.find(j=>j[0]===k)[2];J[k]=Math.max(0,J[k]-goal);addHas(k==='hajj'?1000:300);const msg=reward(k,0,stars);sfx('right');
+  body(`<p class="big">Masha’Allah!</p>${starsHtml(3)}<p class="q" style="text-align:center">Your ${n} is complete. May Allah accept it! One day, in sha Allah, you may go for real.</p><p class="fb" style="text-align:center">${msg}</p><p class="note" style="text-align:center">${hasLine()}</p>
+    <div class="row"><button class="btn" id="home">Back to the market</button></div>`);
+  $('#home').onclick=closeSheet;say('Masha Allah!','Your '+n+' is complete. May Allah accept it! One day, in sha Allah, you may go for real.');
+}
+const UMRAH_STEPS=[
+  ['At the miqat','Before the miqat, make ghusl and put on ihram. Men wear two plain white cloths. Women wear their usual modest clothes. Make the intention for umrah and say the talbiyah.'],
+  tawafStep('Walk around the Ka’bah seven times, starting at the corner with the Black Stone.'),
+  ['Two rak’ahs and Zamzam','Pray two rak’ahs behind Maqam Ibrahim if you can, then drink Zamzam water.'],
+  saiStep('Walk between the hills of Safa and Marwa seven times. Start at Safa and end at Marwa. Men hurry between the green lights.'),
+  ['Cutting the hair','Men shave the head or cut the hair short. Women cut a fingertip’s length from the end of their hair.']];
+const umrahTrip=()=>trip('Umrah',UMRAH_STEPS,()=>tripDone('umrah','umrah',10));
+const PEBBLE_INTRO='At Muzdalifah, pick up seven small pebbles for the Jamarat. Drag them into your bag. Leave the big rocks.',JAMARAH_INTRO='On the 10th, throw seven pebbles at Jamrat al-Aqabah, saying Allahu akbar with each one. Drag each pebble to the wall, or tap it and then the wall.';
+function pebbleStep(head,next){
+  placeGame({keep:1,title:'Hajj',intro:PEBBLE_INTRO,h:260,noHint:1,
+    bg:`<rect width="360" height="260" fill="#1F2A44"/><circle cx="300" cy="40" r="14" fill="#FFE8A3"/>${[...Array(14)].map((_,i)=>`<circle cx="${(i*53)%350+5}" cy="${(i*37)%90+10}" r="1.6" fill="#FFF"/>`).join('')}<path d="M0 120 H360 V260 H0Z" fill="#C9B796"/>`,
+    zones:[{n:'Pebble bag',x:140,y:16,w:80,h:84,acc:['pebble'],cap:7,art:`<path d="M150 40 Q180 24 210 40 L216 96 Q180 106 144 96Z" fill="#8ED0C4" ${ol()}/><path d="M156 40 Q180 52 204 40" stroke="${OL}" stroke-width="2" fill="none"/>`,tag:1,to:'your bag'}],
+    items:shuffle([...Array(7)].map(()=>({k:'pebble',n:'Pebble'})).concat([...Array(4)].map(()=>({k:'rock',n:'Big rock'})))),area:[20,130,320,120],size:38,
+    wrong:()=>'That rock is too big. Pick small pebbles, about the size of a chickpea.',left:n=>n+' pebbles to go.',rid:'hajj',next:()=>next()});
+  const h=document.createElement('div');h.innerHTML=head+'<p class="q">Night at Muzdalifah</p>';$('#sh-b').prepend(...h.childNodes);
+}
+function jamarahStep(head,next){
+  placeGame({keep:1,title:'Hajj',intro:JAMARAH_INTRO,h:280,noHint:1,
+    bg:`<rect width="360" height="280" fill="#EFEDE6"/><path d="M0 200 H360 V280 H0Z" fill="#D8D4C8"/>`,
+    zones:[{n:'Jamrat al-Aqabah',x:120,y:20,w:120,h:150,acc:['pebble'],cap:7,slots:[...Array(7)].map((_,i)=>[150+(i%4)*20,176+Math.floor(i/4)*10]),art:`<rect x="150" y="24" width="60" height="150" rx="6" fill="#B9A78E" ${ol()}/><path d="M112 172 Q180 150 248 172 V186 H112Z" fill="#C9C0B3" ${ol(1.4)}/>`,tag:1,to:'the wall'}],
+    items:[...Array(7)].map(()=>({k:'pebble',n:'Pebble'})),area:[30,210,300,60],size:34,left:n=>n+' pebbles left. Allahu akbar!',rid:'hajj',next:()=>next()});
+  const h=document.createElement('div');h.innerHTML=head+'<p class="q">The Jamarat</p>';$('#sh-b').prepend(...h.childNodes);
+}
+const HAJJ_STEPS=[
+  ['The 8th of Dhul Hijjah','Put on ihram, make the intention for hajj and say the talbiyah. Go to Mina and stay there for the day and the night.'],
+  ['The day of Arafah','On the 9th, stand at Arafah from after midday until sunset, making dua and remembering Allah. This is the most important day of hajj.'],
+  Object.assign(pebbleStep,{lines:['Hajj',PEBBLE_INTRO]}),Object.assign(jamarahStep,{lines:['Hajj',JAMARAH_INTRO]}),
+  ['The sacrifice and cutting the hair','Then an animal is sacrificed, and the meat is shared. Men shave the head or cut the hair short. Women cut a fingertip’s length.'],
+  tawafStep('In Makkah, make Tawaf al-Ifadah: seven rounds around the Ka’bah. Then walk between Safa and Marwa.'),
+  ['The days in Mina','On the 11th, the 12th and sometimes the 13th, stay in Mina and throw seven pebbles at each of the three Jamarat every day.'],
+  ['The farewell tawaf','Before leaving Makkah, make one last tawaf around the Ka’bah.']];
+const hajjTrip=()=>trip('Hajj',HAJJ_STEPS,()=>tripDone('hajj','hajj',20));
 /* ---------- day and night: a game clock, not real prayer times ----------
    The clock moves on as the child plays (CLOCK_STEP game minutes for each finished activity, more for a nap), never while the
    game is closed. Each prayer has a window; when the clock enters one, the azan reminder shows (one bell, no recorded adhan).
@@ -2462,7 +2738,7 @@ function nightFall(long,done){
 }
 function sleepNight(){
   closeSheet();stopAudio();
-  nightFall(true,()=>{const c=clk();c.day++;c.t=300;c.p=[];c.az='';save();needSet({e:100});reward('sleep',6,3);toast('Good morning! You slept well.');setTimeout(()=>{duaCard(DUA('dua-wake'),false);clockMove(0)},900)});
+  nightFall(true,()=>{const c=clk();c.day++;c.t=300;c.p=[];c.az='';save();needSet({e:100});reward('sleep',6,3);toast('Good morning! You slept well.');if(jariyah())setTimeout(()=>toast('Your sadaqah jariyah kept giving while you slept.'),2600);setTimeout(()=>{duaCard(DUA('dua-wake'),false);clockMove(0)},900)});
 }
 function nap(){
   closeSheet();stopAudio();
@@ -2879,24 +3155,6 @@ function hifzQuiz(ids,label){
 function hifzMenu(){
   menu('Hifz quiz',[...SURAHS.map(s=>[s.n,`${s.a.length} ayat. Which ayah comes next, and missing words.`,()=>hifzQuiz([s.id],s.n),'puzzle',['q:hifz:'+s.id]]),['Mixed review','Questions from all six surahs',()=>hifzQuiz(SURAHS.map(s=>s.id),'Mixed review'),'puzzle',['q:hifz:'+SURAHS.map(s=>s.id).join(',')]]]);
 }
-function market(){
-  openSheet('Sadaqah Market');
-  const draw=()=>{
-    const wells=Math.floor(S.given/50), prog=(S.given%50)*2;
-    const b=body(`<p class="q">Share coins with a village well fund. Giving is a beautiful habit.</p>
-      <div class="level"><div style="display:flex;justify-content:space-between"><b>Wells built: ${wells}</b><span class="hint">${S.given%50} / 50 coins to the next well</span></div>
-      <div class="bar"><i style="width:${prog}%"></i></div></div>
-      <div class="row"><button class="btn" data-g="5" ${S.coins<5?'disabled':''}>Give 5 coins</button><button class="btn" data-g="10" ${S.coins<10?'disabled':''}>Give 10 coins</button></div>
-      <p class="note">You have ${S.coins} coins. You earn a star every time you give.</p>`);
-    b.querySelectorAll('[data-g]').forEach(btn=>btn.onclick=()=>{
-      const n=+btn.dataset.g; if(S.coins<n)return;
-      const before=Math.floor(S.given/50); S.coins-=n;S.given+=n;S.stars+=1;track('give');sfx('coin');renderTop();
-      if(Math.floor(S.given/50)>before)toast('A new well was built. Jazakallahu khayran!');
-      draw();
-    });
-  };
-  draw();
-}
 
 /* ---------- wardrobe ---------- */
 let wtab='clothes', trial={};
@@ -2977,7 +3235,7 @@ function toggleDeed(id){
 }
 
 /* ---------- parent view (read only) ---------- */
-const ACT_N={order:'Order the prayer',wudu:'Steps of wudu',pillars:'Five pillars in order',dzikir:'Dzikir counter',match:'Letter match',harvest:'Date harvest',give:'Gave sadaqah'};
+const ACT_N={order:'Order the prayer',wudu:'Steps of wudu',pillars:'Five pillars in order',dzikir:'Dzikir counter',match:'Letter match',harvest:'Date harvest',give:'Gave sadaqah',stall:'Bought food at the stall','stall:give':'Gave food to someone hungry',waqf:'Waqf land',jar:'Saved for umrah or hajj',umrah:'Umrah journey',hajj:'Hajj journey','chore:bed':'Made the bed','chore:toys':'Tidied the room','chore:dishes':'Washed the dishes','chore:sweep':'Swept the floor','chore:table':'Set the table','pantry:pack':'Packed a food box','elder:shop':'Put away the neighbour’s shopping','elder:plants':'Watered the neighbour’s plants','elder:visit':'Visiting manners','orph:share':'Shared with the children',quests:'All three quests',meal:'Ate with the sunnah',sleep:'Slept for the night',bedtime:'Bedtime sunnah',bath:'Bathroom manners'};
 const QUIZ_N={letters:'Arabic letters',duas:'Which dua?',math:'Share the dates'};
 const surahN=id=>(SURAHS.find(x=>x.id===id)||{n:id}).n, duaN=id=>(DUAS.find(x=>x.id===id)||{n:id}).n;
 function quizName(k){
@@ -3028,7 +3286,7 @@ function renderParents(){
   <section class="card"><h3>${S.name.trim()?esc(S.name.trim())+'’s progress':'Progress'}</h3>
     <p class="hint">This page is for parents and teachers. Everything here stays on this device. Daily history started on ${esc(fmt(since))}.</p>
     <div class="stats">${stat(lvl+1,'Level: '+LEVELS[lvl])}${stat(S.stars,'Stars of knowledge')}${stat(S.coins,'Coins to spend')}
-      ${stat(active+' / 7','Days active this week')}${stat(streak(),'Day streak')}${stat(S.given,'Coins given ('+Math.floor(S.given/50)+' wells)')}</div>
+      ${stat(active+' / 7','Days active this week')}${stat(streak(),'Day streak')}${stat(S.given,'Coins given ('+Math.floor(causeOf().well/50)+' wells)')}${stat(hasOf(),'Good deeds counted')}${stat(waqfOf().filter(Boolean).length+' / 6','Waqf plots built')}</div>
     <button class="btn alt noprint" id="print">Print a progress sheet</button></section>
   <section class="card"><h3>The last 7 days</h3><div>${days}</div></section>
   <section class="card"><h3>Prayers ticked in Daily deeds</h3>${prayers}<p class="hint">Children tick these themselves, so treat them as a conversation starter.</p></section>

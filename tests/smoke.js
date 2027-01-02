@@ -155,6 +155,28 @@ const {chromium}=require('playwright');
     log('dragged a book onto the shelf',await p.$eval('.pi.done',e=>e.getAttribute('aria-label')));}
   await placeAll();
   await p.waitForFunction(()=>paid('quests'),null,{timeout:6000});log('all three quests: bonus paid',await p.evaluate(()=>S.quest.done.length));await click('#home');
+  // the Sadaqah Market: give to a cause, pay the exact price at the stall, build waqf land, save in a jar and go on hajj
+  await toTown();await rest();await click('[data-z="old"]');await p.waitForFunction(()=>zone==='old',null,{timeout:20000});await p.waitForSelector('.hits .bld[data-b="market"]',{timeout:15000});
+  await p.evaluate(()=>{S.coins=600;S.has=0;save();renderTop()});await enter('market');
+  log('market activities',await p.$$eval('.hits .prop[data-a]:not([data-a="exit"])',a=>a.length));
+  await click('.prop[data-a="0"]');await p.waitForSelector('.purse .pc');await click('.pc[data-v="5"]');await click('.cz[data-t="1"]');
+  log('gave sadaqah: good deeds and stars',await p.evaluate(()=>[S.has,paid('give')].join(' ')));
+  await click('#seed');for(let i=0;i<4;i++)await click('#sd');log('one seed, seven ears',await p.textContent('#st'));await click('#sh-x');
+  await click('.prop[data-a="1"]');await p.waitForSelector('[data-s]');await click('[data-s="0"]');await p.waitForSelector('.tray');
+  await click('.pc[data-v="5"]');await click('.tray');log('paying too much',await p.textContent('#fb'));await click('.tcn[data-r="0"]');
+  await click('.pc[data-v="2"]');await click('.tray');await p.waitForSelector('#eat',{timeout:5000});await click('#eat');log('bought water and drank it',await p.evaluate(()=>paid('stall')));await click('#home');
+  await click('.prop[data-a="2"]');await p.waitForSelector('[data-w]');await click('[data-w="0"]');await click('[data-k="1"]');for(let i=0;i<4;i++)await click('#bd');
+  log('built a waqf well',await p.evaluate(()=>waqfOf()[0]+' '+paid('waqf')));await click('#home');await click('#sh-x');
+  log('jariyah gives each new day',await p.evaluate(()=>{const h=S.has;jariyah();return S.has-h}));
+  await click('.prop[data-a="3"]');await p.waitForSelector('.purse .pc');for(let i=0;i<25;i++){await click('.pc[data-v="10"]');await click('.cz[data-t="1"]')}
+  log('hajj jar full',await p.textContent('#fb'));await click('#go-hajj');
+  for(let step=0;step<45&&!await p.$("#sh-b .big");step++){
+    if(await p.$('#sh-b #nx'))await click('#sh-b #nx');
+    else if(await p.$('#sh-b #one'))await click('#sh-b #one');
+    else if(await p.$('#sh-b .pi:not(.done)')){const k=await p.$$eval('#sh-b .pi:not(.done)',a=>a.find(x=>x.getAttribute('aria-label')==='Pebble').dataset.i);await click(`#sh-b .pi[data-i="${k}"]`);await click('#sh-b .pz[data-z="0"]')}
+    await p.waitForTimeout(900);}
+  log('hajj journey complete',await p.evaluate(()=>paid('hajj')&&jarOf().hajj===0));await click('#home');
+  await toTown();await rest();await click('[data-z="river"]');await p.waitForFunction(()=>zone==='river',null,{timeout:20000});await p.waitForSelector('.hits .bld[data-b="wudu"]',{timeout:15000});
   // wudu order game: tap the steps in their true order
   await visit('wudu');await click('.act:nth-child(1)');
   await p.waitForSelector('.step');const n=await p.$$eval('.step',a=>a.length);
