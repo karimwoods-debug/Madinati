@@ -48,8 +48,12 @@ async function collect(){
       add('The steps are: '+steps.map(s=>s.textContent.trim()).join('. '));
       steps.forEach(s=>s.click());await new Promise(r=>setTimeout(r,1500));closeSheet();
     }
-    SRC='Bathroom';bathIn();closeSheet();bathOut();closeSheet();enterBath();closeSheet();bathVisit=false;
+    SRC='Bathroom';bathIn();closeSheet();bathOut();closeSheet();enterSub('bath');closeSheet();bathVisit=false;
     add('Bathroom','Choose one: '+placeActs('bath').map(x=>x[0]).join(', '));add('The bathroom. Tap the things in the room to play.');
+    SRC='Home life';meal();closeSheet();bedtime();closeSheet();bedMenu();closeSheet();tiredSheet();closeSheet();bedDzikir();closeSheet();enterSub('bed');closeSheet();
+    [...MEAL_STEPS,...DRINK_STEPS].forEach(t=>add(t));add('Bedroom','Choose one: '+placeActs('bed').map(x=>x[0]).join(', '));
+    add('Alhamdulillah! You ate and drank with the sunnah.','Alhamdulillah! You had a drink with the sunnah.','Masha Allah! You are ready for bed.','Good morning! You slept well.','A short rest is a sunnah. You have more energy now.','Masha’Allah! You used the bathroom duas.');
+    add('Your bedroom.','Tap the things in the room to play.');
     SRC='Dua cards';DUAS.forEach(d=>{duaCard(d,true);closeSheet();duaCard(d,false);closeSheet()});
     SRC='Recitation';SURAHS.forEach(s=>s.a.forEach((_,i)=>{add(`Ayah ${i+1} of ${s.a.length}. Read it out loud, then tap record. Or ask a listener to tick what they heard.`);add(`Ayah ${i+1} of ${s.a.length}. Say it from memory without looking, then tap record.`)}));
     add('Say the dua out loud, then tap record. Or ask a listener to tick what they heard.');
