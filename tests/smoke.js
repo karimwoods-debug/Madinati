@@ -10,7 +10,9 @@ const {chromium}=require('playwright');
   // the map and the rooms are drawn with Phaser; buttons over the canvas (.hits) make them usable without it
   const inRoom=()=>p.evaluate(()=>room);
   const toTown=async()=>{if(await p.$('#rm-out')){await click('#rm-out');await p.waitForSelector('.hits .bld',{timeout:15000})}};
-  const enter=async b=>{if(await inRoom()===b)return;await toTown();await click(`.bld[data-b="${b}"]`);await p.waitForSelector('#rm-menu',{timeout:15000});await p.waitForSelector('.hits .prop')};
+  // the long run would tire the avatar out, so it rests before each place (the meters are checked on their own below)
+  const rest=()=>p.evaluate(()=>{needSet({e:100,f:100,d:100,b:0});const c=clk();if(c.t>900){c.t=480;c.p=[];c.az='';save();renderClock()}});
+  const enter=async b=>{await rest();if(await inRoom()===b)return;await toTown();await click(`.bld[data-b="${b}"]`);await p.waitForSelector('#rm-menu',{timeout:15000});await p.waitForSelector('.hits .prop')};
   const visit=async b=>{await enter(b);await click('#rm-menu');await p.waitForSelector('#ov:not([hidden]) .act')};
   await p.waitForSelector('.hits .bld',{timeout:15000});
   log('Phaser world is on',await p.evaluate(()=>WORLD.on&&!!document.querySelector('.stage canvas')));
@@ -35,6 +37,7 @@ const {chromium}=require('playwright');
   // inside a room: activities are things to tap, toys react, the floor can be walked on
   await enter('masjid');
   log('masjid room activities',await p.$$eval('.hits .prop',a=>a.map(x=>x.dataset.a).join(',')));
+  await click('.prop[data-a="4"]');await p.waitForSelector('#sh-b .q');log('masjid prayer lamp, no prayer due yet',await p.textContent('#sh-b .q'));await click('#sh-x');
   const toys=await p.evaluate(()=>ROOMS.masjid.props.filter(q=>q.toy).length);log('masjid room toys',toys);
   await p.evaluate(()=>{const s=WORLD.props.lamp;s.emit('pointerdown')});await p.waitForTimeout(300);
   const box=await p.$eval('.stage canvas',e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}});
@@ -91,6 +94,37 @@ const {chromium}=require('playwright');
   await click('#go');await p.waitForFunction(()=>room==='home',null,{timeout:8000});
   log('back in the living room, door reward paid',await p.evaluate(()=>paid('bath:door')&&LAYERS.join(',')));
   await click('#rm-out');await p.waitForFunction(()=>!room,null,{timeout:8000}).catch(()=>{});
+  // home life: the meters, a meal, the bedroom, sleeping and the tired prompt
+  await enter('home');await p.evaluate(()=>needSet({e:30,f:10,d:10,b:0}));
+  log('meters show low food',await p.$$eval('#needs .need.low',a=>a.map(x=>x.dataset.need).join(',')));
+  await click('.prop[data-a="5"]');await p.waitForSelector('[data-f]');await click('[data-f="rice"]');await click('[data-d="milk"]');await click('#eat');
+  for(let i=0;i<5;i++){await p.waitForSelector('#nx');await click('#nx')}await p.waitForSelector('#da');
+  log('meal fills food and drink',await p.evaluate(()=>S.need.f===100&&S.need.d===100&&S.need.b>0));await click('#sh-x');
+  await click('.prop[data-a="4"]');await p.waitForFunction(()=>room==='bed',null,{timeout:8000});await p.waitForSelector('.prop[data-a="1"]');
+  await click('.prop[data-a="1"]');await p.waitForSelector('#sh-b [data-b]');for(const c of await p.$$('#sh-b [data-b]'))await c.click();
+  await p.waitForSelector('#zz');log('bedtime sunnah ticked',(await p.textContent('#fb')).includes('ready for bed'));
+  await click('#zz');await p.waitForFunction(()=>!document.querySelector('#night'),null,{timeout:10000});await p.waitForSelector('#pr',{timeout:5000});
+  log('slept: energy full, waking dua shown',await p.evaluate(()=>S.need.e)+' / '+(await p.textContent('#sh-t')));await click('#sh-x');
+  await click('.prop[data-a="2"]');await p.waitForSelector('#tap');log('dhikr before sleeping',(await p.textContent('#sh-t')));await click('#sh-x');
+  await click('.prop[data-a="exit"]');await p.waitForFunction(()=>room==='home',null,{timeout:8000});
+  await toTown();await p.evaluate(()=>needSet({e:0}));
+  await click('.bld[data-b="wudu"]');await p.waitForSelector('.hits .prop',{timeout:15000});await click('.prop[data-a="0"]');
+  await p.waitForSelector('#nap',{timeout:8000});log('empty energy asks for a rest',(await p.textContent('#sh-t')));
+  await click('#nap');await p.waitForFunction(()=>!document.querySelector('#night'),null,{timeout:8000});log('nap gives energy',await p.evaluate(()=>S.need.e));
+  await rest();
+  // day and night: the game clock, the azan card, praying, and the night look
+  await toTown();await p.evaluate(()=>{const c=clk();c.t=740;c.p=[];c.az='';save();track('test')});
+  await p.waitForSelector('#azan',{timeout:5000});log('azan card',(await p.textContent('#azan b')));
+  await click('#azan');await p.waitForSelector('#did');await click('#did');await p.waitForSelector('#home');
+  log('prayed Dhuhr, reward paid',await p.evaluate(()=>clk().p.includes('dhuhr')&&paid('pray:dhuhr')));await click('#home');
+  log('azan card gone after praying',!await p.$('#azan'));
+  await p.evaluate(()=>{clk().t=1190;save();track('test')});await p.waitForFunction(()=>WORLD.built&&WORLD.built.includes('night'),null,{timeout:10000});
+  log('night falls on the town',await p.textContent('#clock b'));await p.waitForSelector('.hits .bld',{timeout:15000});
+  await enter('home');await click('.prop[data-a="4"]');await p.waitForFunction(()=>room==='bed',null,{timeout:8000});await p.waitForSelector('.prop[data-a="4"]');
+  await p.evaluate(()=>{const c=clk();c.t=1250;c.p=[];c.az='';save()});
+  await click('.prop[data-a="4"]');await p.waitForSelector('#did');log('pray at home (bedroom mat)',await p.textContent('#sh-t'));await click('#sh-x');
+  await click('.prop[data-a="exit"]');await p.waitForFunction(()=>room==='home',null,{timeout:8000});
+  await p.evaluate(()=>{const c=clk();c.t=480;c.p=[];c.az='';save();renderTown()});await p.waitForSelector('.hits .prop',{timeout:15000});
   // wudu order game: tap the steps in their true order
   await visit('wudu');await click('.act:nth-child(1)');
   await p.waitForSelector('.step');const n=await p.$$eval('.step',a=>a.length);

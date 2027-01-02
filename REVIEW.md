@@ -15,6 +15,17 @@ Check the Arabic text and its diacritics, the transliteration, the English meani
 - For knowledge (Qur'an 20:114): رَّبِّ زِدْنِى عِلْمًا
 - For good in both worlds (Qur'an 2:201): رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْءَاخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ
 
+## Day and night (`PRAYERS`, `pray`)
+- The five prayers and their fard rak'ahs: Fajr 2, Dhuhr 4, Asr 4, Maghrib 3, Isha 4.
+- The prayer card: "Make wudu, face the qiblah, and pray the N rak'ahs of ... Boys pray at the Masjid with the jama'ah when they can. Girls can pray at home or at the Masjid."
+- The game clock is not real prayer time. Its windows (Fajr 5:00 to 6:30, Dhuhr 12:30, Asr 3:30, Maghrib 6:30, Isha 8:00) only order the day in the game.
+
+## Bedtime and meals (`BED_SUNNAH`, `MEAL_STEPS`, `DRINK_STEPS`, in My Home)
+- The bedtime sunnah checklist: make wudu before bed, dust off the bed three times, lie down on the right side, recite Ayat al-Kursi, recite Al-Ikhlas, Al-Falaq and An-Nas, say SubhanAllah 33, Alhamdulillah 33 and Allahu Akbar 34, say the dua before sleeping.
+- The note on the dhikr counter in the bedroom: "The Prophet ﷺ taught these to say before sleeping."
+- The eating steps: wash your hands, say Bismillah, eat with your right hand from the side near you, sit down to drink and drink in three sips, say Alhamdulillah when you finish. The drink steps: say Bismillah, sit down and drink in three sips, say Alhamdulillah.
+- "A short rest in the day (qailulah) is a sunnah."
+
 ## Bathroom manners (`BATH_STEPS`, in the bathroom off My Home)
 - The order and wording of the 6 steps: say the dua before going in, step in with the left foot, clean yourself well with water, flush and wash your hands with soap, step out with the right foot, say the dua for coming out.
 - The notes at the bathroom door: "Say the dua before you go in, then step in with your left foot." and "Step out with your right foot, then say the dua."
