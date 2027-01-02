@@ -42,7 +42,7 @@ async function collect(){
     SRC='Letters';try{letterQuiz()}catch(e){}LETTERS.forEach(([g,n])=>{add(`Tap the letter ${n}.`);add(`${g} is ${n}.`)});
     SRC='Letter match';try{matchGame()}catch(e){}closeSheet();LETTERS.forEach(([g,n])=>add(n));
     for(let n=4;n<=40;n++)add(`Masha Allah, you found them all in ${n} turns!`);
-    for(const [f,name] of [[orderGame,'Prayer order'],[wuduGame,'Wudu steps'],[pillarsGame,'Five pillars'],[bathGame,'Bathroom manners']]){
+    for(const [f,name] of [[orderGame,'Prayer order'],[wuduGame,'Wudu steps'],[pillarsGame,'Five pillars'],[bathGame,'Bathroom manners'],[CHORES[0][3],'Make your bed'],[visitGame,'Visiting manners']]){
       SRC=name;f();const steps=[...document.querySelectorAll('.step')].sort((a,b)=>a.dataset.i-b.dataset.i);
       steps.forEach((s,i)=>{add('Step '+(i+1)+'. '+s.textContent.trim());if(i)add('Not yet. Think about step '+(i+1)+'.')});
       add('The steps are: '+steps.map(s=>s.textContent.trim()).join('. '));
@@ -50,6 +50,15 @@ async function collect(){
     }
     SRC='Bathroom';bathIn();closeSheet();bathOut();closeSheet();enterSub('bath');closeSheet();bathVisit=false;
     add('Bathroom','Choose one: '+placeActs('bath').map(x=>x[0]).join(', '));add('The bathroom. Tap the things in the room to play.');
+    SRC='Good deeds';choreMenu();closeSheet();CHORES.forEach(c=>{if(c[0]!=='chore:bed'){c[3]();closeSheet()}});
+    [packBox,elderShop,elderPlants].forEach(f=>{f();closeSheet()});
+    for(const o of [{title:'Tidy the toys'},{}]){}
+    ['The room is tidy. Your family will be happy!','All clean! Thank you for helping your parents.','The floor is clean and shiny.','The table is ready. Your parents say jazakallahu khayran!',
+     'The box is packed and on its way to the family. May Allah accept it!','All the shopping is inside. Your neighbour says jazakallahu khayran!','The plants are green and happy again.'].forEach(t=>add('Masha Allah!',t));
+    STORIES.forEach(st=>{st.p.forEach(t=>add(t));deck({title:'Story time: '+st.t,items:[{q:st.q,o:st.o,a:st.a,e:'Kindness makes everyone feel at home.'}]},'Story time')});
+    SRC='Good deeds';
+    questSheet();closeSheet();QUESTS.forEach(q=>{add('Quest done: '+q.n+'.');add(placeName(q.b).replace(/^t/,'T')+' is in '+zoneName(q.z)+'.');add('Go back to town first, then walk to '+placeName(q.b)+'.')});
+    add('All three good deed quests done today. Masha Allah!');
     SRC='Day and night';{const c=clk(),t0=c.t,p0=c.p.slice();c.p=[];
       PRAYERS.forEach(p=>{c.t=p.from;pray();closeSheet();add('Azan! It is time for '+p.n+'. Pray at the Masjid or at home.','Masha Allah! You prayed '+p.n+'.')});
       c.t=600;pray();closeSheet();PRAYERS.forEach(p=>add('The next prayer is '+p.n+'. The azan will remind you.'));c.t=t0;c.p=p0}
@@ -66,7 +75,7 @@ async function collect(){
     SRC='Market';try{market()}catch(e){}closeSheet();add('A new well was built. Jazakallahu khayran!');
     SRC='Wardrobe';Object.values(OWN).forEach(([,list])=>(list||[]).forEach(it=>it&&it.n&&it.cost&&add(it.n+' unlocked!')));
     SRC='Levels';LEVELS.forEach((l,i)=>add('Masha Allah! You reached level '+(i+1)+': '+l+'.'));
-    SRC='Town';Object.values(ZONES).forEach(z=>add('Welcome to the '+z.n+'!'));
+    SRC='Town';Object.keys(ZONES).forEach(z=>add('Welcome to '+zoneName(z)+'!'));
     SRC='Settings';add('The narrator is on. I will read the questions to you.');add('Hello! This is how I will read the questions to you.');
     add('Madinati is on your home screen.');add('Characters have no face.');add('Faces updated. See them in the Wardrobe.');
     return [...L].map(([t,s])=>({t,s,id:clipId(t)}));

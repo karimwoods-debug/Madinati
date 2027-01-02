@@ -15,6 +15,13 @@ Check the Arabic text and its diacritics, the transliteration, the English meani
 - For knowledge (Qur'an 20:114): رَّبِّ زِدْنِى عِلْمًا
 - For good in both worlds (Qur'an 2:201): رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْءَاخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ
 
+## Good deeds (`DECKS.orphans`, `DECKS.giving`, `STORIES`, `VISIT_STEPS`, `CHORE_NOTE`)
+- Caring for orphans quiz: what an orphan is; the Prophet ﷺ cared for by his grandfather Abdul-Muttalib and then his uncle Abu Talib; the hadith of the one who looks after an orphan being close to him in Jannah like two fingers (Sahih al-Bukhari); Surah Ad-Duha 93:9.
+- Giving with good manners quiz: a smile is sadaqah (at-Tirmidhi); reminding people of a gift spoils it (2:264); giving secretly is better (2:271); giving from what we love (3:92); everyone can give.
+- The three stories at the Orphanage (The Lunch Box, The Kite, The Reading Corner) were written for the game.
+- Visiting manners: knock gently, say Assalamu alaykum, wait to be asked in, sit where you are asked, speak kindly and offer to help, say goodbye with salam.
+- The chores note: "Helping at home is a good deed. The Prophet ﷺ helped his family at home."
+
 ## Day and night (`PRAYERS`, `pray`)
 - The five prayers and their fard rak'ahs: Fajr 2, Dhuhr 4, Asr 4, Maghrib 3, Isha 4.
 - The prayer card: "Make wudu, face the qiblah, and pray the N rak'ahs of ... Boys pray at the Masjid with the jama'ah when they can. Girls can pray at home or at the Masjid."

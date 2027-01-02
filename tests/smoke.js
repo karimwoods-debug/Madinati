@@ -125,6 +125,25 @@ const {chromium}=require('playwright');
   await click('.prop[data-a="4"]');await p.waitForSelector('#did');log('pray at home (bedroom mat)',await p.textContent('#sh-t'));await click('#sh-x');
   await click('.prop[data-a="exit"]');await p.waitForFunction(()=>room==='home',null,{timeout:8000});
   await p.evaluate(()=>{const c=clk();c.t=480;c.p=[];c.az='';save();renderTown()});await p.waitForSelector('.hits .prop',{timeout:15000});
+  // good deeds: Hillside, its three places, home chores and the daily quests
+  await p.evaluate(()=>{S.quest={d:today(),ids:['q-toys','q-pack','q-shop'],done:[]};save();renderQuests()});
+  log('quests button',await p.textContent('#qbtn'));
+  await toTown();await rest();await click('[data-z="hill"]');await p.waitForFunction(()=>zone==='hill',null,{timeout:20000});await p.waitForSelector('.hits .bld[data-b="elder"]',{timeout:15000});
+  log('Hillside places',await p.$$eval('.hits .bld',a=>a.map(x=>x.dataset.b).join(',')));
+  const tapAll=async sel=>{for(const t of await p.$$(sel))await t.click();await p.waitForSelector('#again',{timeout:5000})};
+  await enter('elder');await click('.prop[data-a="0"]');await p.waitForSelector('.ti');await tapAll('.ti');
+  log('carried the shopping, quest done',await p.evaluate(()=>paid('elder:shop')&&S.quest.done.includes('q-shop')));await click('#home');
+  await click('.prop[data-a="1"]');await p.waitForSelector('.ti');await click('.ti[data-k="fresh"]');log('happy plant refused',await p.textContent('#fb'));
+  await tapAll('.ti[data-k="dry"]');log('watered the plants',await p.evaluate(()=>paid('elder:plants')));await click('#home');
+  await enter('pantry');await click('.prop[data-a="0"]');await p.waitForSelector('.tlist');
+  const list=await p.textContent('.tlist');for(const [k,n] of await p.$$eval('.ti',a=>a.map(x=>[x.dataset.k,x.querySelector('span').textContent])))if(list.includes(n))await click(`.ti[data-k="${k}"]`);
+  await p.waitForSelector('#again',{timeout:5000});log('food box packed',await p.evaluate(()=>paid('pantry:pack')&&S.quest.done.includes('q-pack')));await click('#home');
+  await enter('orphan');await click('.prop[data-a="0"]');await p.waitForSelector('.story');for(let i=0;i<3;i++)await click('#nx');
+  await p.waitForSelector('#sh-b .ch');log('story time question',await p.textContent('#sh-b .q'));await click('#sh-x');
+  await toTown();await rest();await click('[data-z="river"]');await p.waitForFunction(()=>zone==='river',null,{timeout:20000});await p.waitForSelector('.hits .bld[data-b="home"]',{timeout:15000});
+  await enter('home');await click('.prop[data-a="6"]');await p.waitForSelector('#sh-b .act');log('chores',await p.$$eval('#sh-b .act b',a=>a.length));
+  await click('#sh-b .act:nth-of-type(2)');await p.waitForSelector('.ti');await tapAll('.ti');
+  await p.waitForFunction(()=>paid('quests'),null,{timeout:6000});log('all three quests: bonus paid',await p.evaluate(()=>S.quest.done.length));await click('#home');
   // wudu order game: tap the steps in their true order
   await visit('wudu');await click('.act:nth-child(1)');
   await p.waitForSelector('.step');const n=await p.$$eval('.step',a=>a.length);
