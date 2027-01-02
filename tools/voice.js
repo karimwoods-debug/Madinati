@@ -50,6 +50,9 @@ async function collect(){
     }
     SRC='Bathroom';bathIn();closeSheet();bathOut();closeSheet();enterSub('bath');closeSheet();bathVisit=false;
     add('Bathroom','Choose one: '+placeActs('bath').map(x=>x[0]).join(', '));add('The bathroom. Tap the things in the room to play.');
+    SRC='Day and night';{const c=clk(),t0=c.t,p0=c.p.slice();c.p=[];
+      PRAYERS.forEach(p=>{c.t=p.from;pray();closeSheet();add('Azan! It is time for '+p.n+'. Pray at the Masjid or at home.','Masha Allah! You prayed '+p.n+'.')});
+      c.t=600;pray();closeSheet();PRAYERS.forEach(p=>add('The next prayer is '+p.n+'. The azan will remind you.'));c.t=t0;c.p=p0}
     SRC='Home life';meal();closeSheet();bedtime();closeSheet();bedMenu();closeSheet();tiredSheet();closeSheet();bedDzikir();closeSheet();enterSub('bed');closeSheet();
     [...MEAL_STEPS,...DRINK_STEPS].forEach(t=>add(t));add('Bedroom','Choose one: '+placeActs('bed').map(x=>x[0]).join(', '));
     add('Alhamdulillah! You ate and drank with the sunnah.','Alhamdulillah! You had a drink with the sunnah.','Masha Allah! You are ready for bed.','Good morning! You slept well.','A short rest is a sunnah. You have more energy now.','Masha’Allah! You used the bathroom duas.');

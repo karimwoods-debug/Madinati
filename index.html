@@ -51,6 +51,9 @@ if(again||(navigator.webdriver&&!/[?&]splash\b/.test(location.search)))return;do
 .need .nb i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .need.low{border-color:#E8963A}.need.low .nb i{background:#E8963A}.need.low .nl{color:#B8621A}
 .nh{margin:0 0 8px}
+.clock{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}.clock .cn{margin-left:auto;color:var(--muted);font-weight:700}
+.azan{display:block;width:100%;text-align:left;margin:8px 0 0;padding:10px 12px;border-radius:12px;border:2px solid var(--gold);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.azan b{display:block;font-size:16px}.azan span{font-size:13px;color:var(--muted)}
 #night{position:fixed;inset:0;z-index:80;background:#1B2340;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s,background 1s}
 #night.on{opacity:1}#night.day{background:#F6D9A8}#night.out{opacity:0}
 #night .nt{text-align:center;color:#FFF3D6;font:800 22px var(--display,inherit)}#night.day .nt{color:#5A3B1E}
@@ -331,7 +334,7 @@ button.chip{font:inherit;color:inherit;cursor:pointer}.gear{padding:5px 8px;min-
 <script src="vendor/phaser.min.js"></script>
 <script>
 /* Change VERSION on every release, so a cached old copy is easy to spot. */
-const VERSION='2027-01-02.2';
+const VERSION='2027-01-02.3';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -668,11 +671,11 @@ const TICK_BADGE='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="t
 /* what pays a reward today: each place lists its menu items, and each item lists the reward ids it can pay */
 const paid=id=>S.done[id]===today();
 const PAYS={
-  masjid:()=>[['order'],['q:salah'],['dzikir'],['q:dzikir']],
+  masjid:()=>[['order'],['q:salah'],['dzikir'],['q:dzikir'],PRAYERS.map(p=>'pray:'+p.id)],
   madrasa:()=>[SURAHS.map(s=>'rec:'+s.id),SURAHS.map(s=>'mem:'+s.id),[...SURAHS.map(s=>'q:hifz:'+s.id),'q:hifz:'+SURAHS.map(s=>s.id).join(',')],['q:quran'],['q:letters']],
   library:()=>[['q:prophets']],garden:()=>[['q:adab']],
-  home:()=>[['dua:'+todayDua().id],['q:duas'],DUAS.map(d=>'dua:'+d.id),['bath:door','bath','dua:dua-toilet-in','dua:dua-toilet'],['sleep','bedtime','dzikir:bed'],['meal']],
-  bed:()=>[['sleep'],['bedtime'],['dzikir:bed'],['dua:dua-sleep']],
+  home:()=>[['dua:'+todayDua().id],['q:duas'],DUAS.map(d=>'dua:'+d.id),['bath:door','bath','dua:dua-toilet-in','dua:dua-toilet'],['sleep','bedtime','dzikir:bed',...PRAYERS.map(p=>'pray:'+p.id)],['meal']],
+  bed:()=>[['sleep'],['bedtime'],['dzikir:bed'],['dua:dua-sleep'],PRAYERS.map(p=>'pray:'+p.id)],
   bath:()=>[['bath'],['dua:dua-toilet-in'],['dua:dua-toilet']],
   wudu:()=>[['wudu'],['q:wudu']],park:()=>[['match'],['q:kind']],pillars:()=>[['pillars'],['q:pillars']],orchard:()=>[['harvest'],['q:math']]};
 const payBadge=ids=>!ids?'':ids.every(paid)?`<span class="pay">${TICK_BADGE}<span class="vh">Done today</span></span>`:`<span class="pay">${COIN_SVG}<span class="vh">Reward waiting</span></span>`;
@@ -731,7 +734,7 @@ const SFX={
 };
 function sfx(n){if(S.sound==='off'||!SFX[n])return;try{SFX[n]()}catch(e){}}
 /* recorded narrator clips (see sayParts below): the ids of every recorded sentence */
-const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 10aeeoe 10amq0z 10b4kom 10d5uk4 10edg 10g0spx 10k5ois 10mdktz 10pgdkd 10pmokb 10qpcga 10rjfzs 10xoug3 10xouhu 10xtypb 111j1or 1137mzw 1149u34 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11s5u5d 11vdav7 11xf8yu 120a0nt 122hyoy 12312o 12325no 128inp4 12evmd7 12mmp0l 12owpat 12rqc8c 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 13ae9oe 13bgtfd 13ew2ca 13id4ts 13ilca8 13job0w 13lfgzr 13n1bq7 13noodq 13rgdg1 13ux2ra 13v6797 144ehk8 145ln31 145vjls 147jila 14ee397 14lgh40 14odoy6 14oukzv 14yvag6 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 15bf1cq 15c4del 15fu3aj 15g7itj 15gpojv 15gwubw 15hq9ni 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15v4pcf 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 167tve0 16973vd 16atph1 16cdt82 16cvce0 16decii 16didho 16gbzq1 16i0ckv 16jr2wp 16kbbto 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17j4js9 17ky9g4 17l3q99 17rla4j 17tw4ms 17whr3o 17wu63l 182c8rj 182kvnc 183ycg7 18bq4th 18i670g 18ikdld 18n7hi5 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 1928uwn 193a081 193r9h6 196k5ee 19c2n1h 19dh0if 19dlvjb 19dnbid 19en2qv 19fimo6 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1an55lx 1ao59bg 1apck8g 1asq0em 1axljpo 1ay0chq 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b9xtx9 1baoer0 1bim7o6 1bju1ee 1bo8as5 1c2mrn 1c5x5we 1c9ogdc 1cfx3wu 1cjfldq 1cjkzfx 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drt5ls 1dy4kqu 1dyg1ln 1e1srar 1e34q01 1ebnf9s 1ec84d1 1ecwjc6 1eew4r9 1eheacv 1eir2do 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1eucl3g 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fepekk 1ffqrrm 1fifojr 1fpqdgl 1fspe4y 1ft6ceo 1ftq9pq 1fxss5j 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gcgqky 1gjp6ji 1go8sq6 1gtos8h 1gu8z0h 1gza3td 1gztcz7 1h7sdde 1h99ig8 1hazr5b 1hc0fjb 1hdpspn 1hiji4u 1hlxgsn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1hu24wb 1i5vex9 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1iggb1a 1iiaz8p 1ikyf1l 1ioeeud 1ioommi 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jg77ai 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1jwro46 1jynfwb 1k0crvb 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k92cfx 1k9l84x 1kgimbp 1ki0p7m 1kixo9y 1kjczt5 1koubw3 1kqi80o 1kvoey6 1kyeyqv 1kzgyxl 1l0htpn 1l2hgb9 1l5i1ke 1leusut 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lodnoj 1lpigcm 1lqido1 1lr9wwk 1ls8dna 1lxrc3p 1m27oqr 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml71oz 1mnn5qv 1mofwdr 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1n014my 1na1tdb 1ndixom 1nr1z59 1nsjoz 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1oictpu 1olzr0q 1ong8tz 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1p02x27 1p0fe56 1p3visb 1p76xkn 1p98do1 1piqk0y 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1puyofj 1px853x 1q466vp 1q77v94 1q8k1jj 1qa4dc9 1qeb181 1qebo4f 1qf9azb 1qglhtg 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rgzxgh 1rj7uv4 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rtck7p 1rxneux 1rymv7t 1s108tq 1s3ivln 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1su8j93 1suon16 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4o8q5 1t5s3px 1te71qe 1teodf3 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1whz 1u74jca 1u9fv8n 1ua1d80 1ucyac0 1udw32d 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1uuhd5u 1uwrz06 1uxi2yp 1uzzjus 1v02pcr 1v05uuq 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vbw4pr 1vg8ufo 1vgicbv 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1waqvdo 1wazv3h 1wb90kv 1wd35av 1we1jct 1wg62lu 1wmex5s 1womvfs 1wvey0d 1wzmpow 1x0s9jr 1x80lrh 1x82ujd 1x9dcce 1xao8me 1xg72t5 1xiy5vs 1xoatkf 1xofx9l 1xu4r77 1xzusdl 1y1fuv7 1y2orph 1y3fcdd 1yizt3r 1ykivuz 1ym9e3p 1ynctu0 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z12cuj 1z6upz 1zel71 22lek2 272roy 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2ojoat 2pr7wq 2vcg8 2w5a73 2yk6vy 30n73n 31qdkv 352p1v 38upao 38wkyc 39rkmp 3aepe9 3e19t 3emkoa 3eujdq 3jg85z 3k7mkn 3n1oze 3nvdpc 3p0tgn 3sig88 3ssmub 3xuzeb 40r8g0 45clhc 49gxmy 4a93r7 4c1ppy 4cnq3 4dy9ec 4is3u1 4ked3t 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4x3ysy 4xxgsa 53rlq9 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5qj52c 5qna60 5ti4mr 5u6t6b 5v2bxx 63scov 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7jptey 7oj3e1 7tpf3x 7zn6e4 80i2c8 82wyba 89hgqs 8akan2 8dv21 8imomw 8pvfq9 8syp13 8t6dm3 8u4y8b 8uhxvs 8xbwip 8xywrl 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 9af8ay 9d5ulh 9iz3j6 9m6rdk 9orkws 9rxmh 9tb793 9vhafe 9z4mn0 a3acev a65zvz af4axi ance33 apps56 b5c6y7 b9zn2y bidbw0 bm3vti bmofha bnbevr br2esf bsqyf1 bxpiff bxvtfd bz4f4z c1shy5 c4e639 c5guzr c6baml ca45ok cga6pa cgc49n cgvigv ch8b5g coxr2m cp15ye cpjy1m cq2cn cqx0ky ct53zc cyzqmj d38kq8 d6nvf d6zag0 d8lej6 dbki2h dd7pms dh0u6g dkbius dkg6rf dub4jr dv7sow e3h8l7 e4aq8q e4h00k e6jal3 e7ke2s e9zakh ee05y0 egozh6 ei2hcl ek0q6w en4vuk epkulx eq99t0 etmio6 f6q3i9 f9pp7q fc86k4 fharto fiyjra fj5bhy flmwvv fop7u8 fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx gbwwbb gfihin gfjvfm gjyb5v glz7xo gosqiz gxkowi gzgd8p h0z174 h1gdjj h2esey h4jmca h4pxc8 h72xns h7w88v hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp3er1 hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i2i0a4 i4w4ka i5e7gk i66y8k i6gt16 ib1cfo id8ij2 ie4jg9 il0y4n ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivtzn5 j0t2c7 j3o4ld j41ce0 j505il jaitbd jd5nbk jdbxyy jdbylo jewnas jilcft jkpb22 jn590j jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk klqokd km8yy2 kmptqb kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme l05cji l5jm76 l8r3jb lbo35v lcndku ln5fdo m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mcnw1u me4lk8 mjq4xa mknb9b mko32e mlwlig mtfezv mtltts mtmn8o n55uv7 n5ldsa n799ie nd7ugr nec63y nidbux nih2e5 nkafm3 noer5e nv0kj0 ny56mc o7qama o8sw4r o9q0zn obzozw odlbxz oit5ei oj7yx8 ok96df omo61l onpnga ox9y31 p43j1i p5gski p9vxt5 pc580k pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pxuf9p q1om2p q8akx6 qbqinu qdfwq qez4ff qgcsy qiuevv qm3twi qw0pev qw1ggc r5l647 r71t3m r9x1ha ra1d0 rc79my rfze5d rgazov rp4i2w rpy0ab rr2ohe rzrv9q s2gdwe s2mowc s5ttre s6jsfm saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 swk9x2 swolp7 sxm1sz t857xr t8fbza te0cb3 touxe9 tqxw2l ttjqrk tv1iti tv9ay2 twrjuz tz0dvw u2m3lg u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uopkrw up7c5i uror1a uroz9m ut5hub uwhdus uxh6rj uy7rpv v2ysns vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vpeznk vwfnz6 vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo w8q0kb wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wqwetm wvx5q1 ww0wk wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xip95c xjmczh xlr8a5 xnpz24 xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yk34m6 ymzcwt yn6xzy yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zgmoww zhjghj zifrit zlqure zoxosc zpt3gi zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
+const CLIPS=new Set(/*CLIPS*/'101qgoy 101vowa 103bnet 106u724 10aeeoe 10amq0z 10b4kom 10d5uk4 10edg 10g0spx 10k5ois 10mdktz 10pgdkd 10pmokb 10qpcga 10rjfzs 10xgncu 10xoug3 10xouhu 10xtypb 111j1or 1137mzw 1149u34 11ce3ba 11es105 11g8yw7 11ge2n5 11icbzd 11kfjkg 11li92p 11nau7h 11s5u5d 11vdav7 11xf8yu 11zbsxk 120a0nt 122hyoy 12312o 12325no 128inp4 12evmd7 12mmp0l 12owpat 12rqc8c 12vb0vm 12zccmf 13260wg 133oqkd 135ed2l 13ae9oe 13bgtfd 13ew2ca 13id4ts 13ilca8 13job0w 13lfgzr 13n1bq7 13noodq 13rgdg1 13ux2ra 13v6797 144ehk8 145ln31 145vjls 147jila 14ee397 14fkon 14lgh40 14odoy6 14oukzv 14yvag6 14zuu3c 150ya2l 151ufqf 152uhwx 156z04p 157yhcs 15bf1cq 15c4del 15fu3aj 15g7itj 15gpojv 15gwubw 15hq9ni 15ihczv 15jdgab 15mdokm 15mtnco 15t2thz 15v4pcf 15w4u44 15ysuvu 15z0sgq 161xlr5 1631l2t 167tve0 167v3hi 16973vd 16atph1 16cdt82 16cvce0 16decii 16didho 16gbzq1 16i0ckv 16jr2wp 16kbbto 16vktz2 170vljh 173h5h4 1752293 178g8bx 17eqphu 17j4js9 17ky9g4 17l3q99 17rla4j 17tw4ms 17whr3o 17wu63l 182c8rj 182kvnc 183ycg7 188kybu 18bq4th 18i670g 18ikdld 18n7hi5 18t6o3c 18tcz3a 18vex0t 18weum 18wlcg3 1928uwn 193a081 193r9h6 196k5ee 19c2n1h 19dh0if 19dlvjb 19dnbid 19en2qv 19fimo6 19r6iao 19zk5ga 1a2h1f4 1a61i4t 1a798xk 1a8jr38 1ace3fp 1admi2e 1an55lx 1ao59bg 1apck8g 1asq0em 1axljpo 1ay0chq 1b14roe 1b2ju20 1b6pc9g 1b7efoe 1b7tqu2 1b9xtx9 1baoer0 1bim7o6 1bju1ee 1bo8as5 1c2mrn 1c5x5we 1c9ogdc 1cfx3wu 1cjfldq 1cjkzfx 1cl8of9 1clj6i3 1clsr7v 1ctqt99 1cy6l5l 1cyxj0l 1czsqd6 1czw7os 1d63iyb 1d86252 1da0jbc 1dht7qo 1diz67n 1dl1r25 1dlturx 1dpdpkk 1dqvzgd 1dr5ph 1drbtrh 1drt5ls 1dy4kqu 1dyg1ln 1e1srar 1e34q01 1ebnf9s 1ec84d1 1ecwjc6 1eew4r9 1eheacv 1eir2do 1elryop 1en7uwf 1eot2ur 1eq23mx 1eq6dg1 1esu6ww 1eucl3g 1evrkdo 1ewuvo3 1f0kf8l 1f0mj8f 1f1qpsh 1f2tslv 1f5r62n 1f6tcoe 1f6w0gw 1fbqux2 1fc8b4 1fepekk 1ffqrrm 1fifojr 1fpqdgl 1fspe4y 1ft6ceo 1ftq9pq 1fxss5j 1g28qjc 1g52bmx 1g5vd7w 1gbet25 1gcgqky 1gjp6ji 1go8sq6 1gtos8h 1gu8z0h 1gza3td 1gztcz7 1h7sdde 1h99ig8 1hazr5b 1hc0fjb 1hdpspn 1hiji4u 1hlxgsn 1hn6y3b 1hn9ng7 1hofk2q 1hp88tk 1hqrs2y 1hu24wb 1i5vex9 1i8nvwx 1i8uyew 1i8wb6d 1i92m6b 1iggb1a 1iiaz8p 1ikyf1l 1ioeeud 1ioommi 1ip22uf 1iqcqd9 1ism4xu 1itl8c5 1iw82uj 1iwfkz3 1iyo8bh 1j2yrqt 1j31x8s 1j3jwcf 1j3n1ue 1jb6urx 1jg77ai 1jm09vm 1jnu9xt 1jodn2c 1jp5tks 1jrtcxa 1jwro46 1jynfwb 1k0crvb 1k0hbpk 1k3n897 1k6j0mq 1k886q8 1k92cfx 1k9l84x 1kgimbp 1ki0p7m 1kixo9y 1kjczt5 1koubw3 1kqi80o 1kvoey6 1kyeyqv 1kzgyxl 1l0htpn 1l2hgb9 1l5i1ke 1l9mm1t 1leusut 1lgmvyb 1lhinqt 1liver7 1lj3wtd 1ljddba 1ljtj0o 1lkh13l 1lntwib 1lodnoj 1lpigcm 1lqido1 1lr9wwk 1ls8dna 1lxrc3p 1m27oqr 1m7n7b 1m7tmdu 1m8qnu2 1mdeinc 1mdiekd 1mfxjd2 1mjz1f 1mk2c5l 1ml0qp1 1ml71oz 1mnn5qv 1mofwdr 1mql6ru 1mu8s6t 1muv6vf 1mw0gu9 1mwbzvk 1mx9s9i 1mzc1o1 1mzzo3f 1n014my 1na1tdb 1ndixom 1nr1z59 1nsjoz 1nuocaw 1nvf7d7 1nxcb0k 1nyu5a9 1nzi2nn 1nzuuur 1o0ccf 1o0klca 1o2tmdf 1oi16fh 1oictpu 1olzr0q 1ong8tz 1onkahe 1onppac 1onw0aa 1osyc1 1oxm7z3 1ozuce 1p02x27 1p0fe56 1p3visb 1p76xkn 1p98do1 1piqk0y 1pki7d3 1pn6p8c 1pnabpi 1po0a79 1pp94ry 1puyofj 1px853x 1q466vp 1q6uj7w 1q77v94 1q8k1jj 1qa4dc9 1qeb181 1qebo4f 1qf9azb 1qglhtg 1qit6qh 1qnpo84 1qplcq9 1qsoh9o 1qv6vl5 1qwk3js 1r6a05r 1r8jqe6 1r8yhyd 1ra7qwh 1rd64p0 1rgzxgh 1rj7uv4 1rk7vhi 1rky7og 1rooiv2 1rpnwn1 1rrkies 1rtck7p 1rxneux 1rymv7t 1s108tq 1s3ivln 1s4i4i7 1s4p1z3 1s6t62o 1s89o1y 1sfkrc3 1sk8xk4 1skfh4h 1skfvxn 1skp1c7 1su8j93 1suon16 1sx5yzs 1sycf6x 1sydlwv 1sz69yi 1t1dmq9 1t4o8q5 1t5s3px 1te71qe 1teodf3 1tl44o7 1tp6pe3 1tqjruu 1tx8cyt 1u17vdr 1u1whz 1u74jca 1u9fv8n 1ua1d80 1ucyac0 1udw32d 1ufbtu9 1ugjhro 1uminck 1umtl5t 1uq69re 1uuhd5u 1uwrz06 1uxi2yp 1uzzjus 1v02pcr 1v05uuq 1v373o8 1v59r70 1v60n52 1v7ipwq 1v9z9wq 1vbw4pr 1vg8ufo 1vgicbv 1vh120k 1vq8g4n 1vrs5z6 1w109ei 1w14eyb 1waqvdo 1wazv3h 1wb90kv 1wd35av 1we1jct 1wg62lu 1wmex5s 1wvey0d 1x0s9jr 1x80lrh 1x82ujd 1x9dcce 1xao8me 1xg72t5 1xiy5vs 1xoatkf 1xofx9l 1xu4r77 1xzusdl 1y1fuv7 1y2orph 1y3fcdd 1yizt3r 1ykivuz 1ym9e3p 1ynctu0 1ypi68o 1yrz2h 1ytglf 1yuihjy 1z12cuj 1z6upz 1zel71 22lek2 272roy 27e89w 2bjtxb 2d81zb 2gfx0z 2gmdt8 2ojoat 2pjav8 2pr7wq 2vcg8 2w5a73 2yk6vy 30n73n 31qdkv 352p1v 38upao 38wkyc 39rkmp 3aepe9 3e19t 3emkoa 3eujdq 3jg85z 3k7mkn 3n1oze 3nvdpc 3p0tgn 3sig88 3ssmub 3xuzeb 40r8g0 45clhc 49gxmy 4a93r7 4c1ppy 4cnq3 4dy9ec 4is3u1 4ked3t 4mbutr 4nrli6 4nxv3b 4nxwi4 4ql7e6 4x3ysy 4xxgsa 53rlq9 55qhdh 55rz3k 57x2h9 58or0e 59rqoi 5ibjno 5qj52c 5qna60 5ti4mr 5u6t6b 5v2bxx 63scov 68jjjk 6azik3 6bneux 6c6fz9 6d6gus 6dup1g 6hab55 6idiyq 6mnftv 6nuaqf 6pr0c1 6rk6oo 6wi1zy 6zqm10 77ti4d 783b46 79q7pz 7ak7yo 7bbgz4 7brupx 7jptey 7oj3e1 7tpf3x 7zn6e4 80i2c8 82wyba 89hgqs 8akan2 8dv21 8imomw 8pvfq9 8syp13 8t6dm3 8u4y8b 8uhxvs 8xbwip 8y3hkd 8ygl40 8znj4h 94iz56 94m7h9 9af8ay 9d5ulh 9iz3j6 9m6rdk 9orkws 9rxmh 9tb793 9vhafe 9z4mn0 a3acev a65zvz af4axi aibof0 ance33 apps56 b5c6y7 b9zn2y bidbw0 bm3vti bmofha bnbevr br2esf bsqyf1 bxpiff bxvtfd bz4f4z c1shy5 c4e639 c5guzr c6baml ca45ok cga6pa cgc49n cgvigv ch8b5g coxr2m cp15ye cpjy1m cq2cn cqx0ky ct42m8 ct53zc cyzqmj d38kq8 d6nvf d6zag0 d8lej6 dbki2h dd7pms dh0u6g dkbius dkg6rf dub4jr dv7sow e3h8l7 e4aq8q e4h00k e6jal3 e7ke2s e9zakh ee05y0 egozh6 ei2hcl ek0q6w en4vuk epkulx eq99t0 etmio6 f6q3i9 f9pp7q fc86k4 fharto fiyjra fj5bhy fjnm9d flmwvv fop7u8 fqe2zc ft4x6x fto0cw fxiip4 fxinh4 g0m0lx gbwwbb gfihin gfjvfm gjyb5v glz7xo gosqiz gxkowi gzgd8p h0z174 h1gdjj h2esey h4jmca h4pxc8 h72xns h7w88v hc3hvv hd4moe hdizs7 hg6c5x hh2jcr hh9ipa hnfhoz hp3er1 hp73tt ht8phs hv06sd hxoon8 i0f1g2 i1mwbz i2i0a4 i4w4ka i5e7gk i66y8k i6gt16 ib1cfo id8ij2 ie4jg9 il0y4n ipmvwm ipvctp irnhq5 itpx75 iu1xup iuotao iv0jtm ivtzn5 j0t2c7 j3o4ld j41ce0 j505il jaitbd jd5nbk jdbxyy jdbylo jewnas jilcft jkpb22 jn590j jtfa7r ju3iaw jvi3p2 jxjd00 jyjb8p jzae6b jzy0eg k015wf k214xy k74geh k9gqqk klqokd km8yy2 kmptqb kpn4ey ksxz0v kvq5xg kxv2fm ky3hba kzsme l05cji l5jm76 l8r3jb lbo35v lcndku ln5fdo m0i25i m145l4 m22dvh m6mnnz m9y639 maoas6 mavrq4 mcnw1u me4lk8 mjq4xa mknb9b mko32e mlwlig mmonqr mtfezv mtltts mtmn8o n55uv7 n5ldsa n799ie nd7ugr nec63y nidbux nih2e5 nkafm3 noer5e nv0kj0 ny56mc o7qama o8sw4r o9q0zn obzozw odlbxz oit5ei oj7yx8 ok96df omo61l onpnga ox9y31 p43j1i p5gski p9vxt5 pc580k pi4flo pj5dbw pjgfez pjncfj pnyqcg poubdx pp0mdv pr3nvj ptnktv pxuf9p q1om2p q8akx6 qbqinu qdfwq qez4ff qgcsy qiuevv qm3twi qw0pev qw1ggc r5l647 r71t3m r9x1ha ra1d0 rc79my rfze5d rgazov rp4i2w rpy0ab rr2ohe rzrv9q s2gdwe s2mowc s5ttre s6jsfm saqb9c sgi0dk sixsad skwztv slr8t7 spk1e3 srt9lv srxtu3 swk9x2 swolp7 sxm1sz t857xr t8fbza te0cb3 touxe9 towckw tqxw2l ttjqrk tv1iti tv9ay2 twrjuz tz0dvw u2m3lg u2xzp1 u3ye0r u44qqf u4v0bv u7i4wd u82lb0 u8zzkv u9z2ga udiy5i udxzpq ufwsfl ul7ubf ulywni unbtn6 unijuh unxlep uopkrw up7c5i uror1a uroz9m ut5hub uwhdus uxh6rj uy7rpv v2ysns vcyecr vd0s5t vdu87u ve0j7s vhq361 vht8o0 vhukbo vk5b5z vmy01q vn0p0k vpeznk vwfnz6 vwxlqp vybqkg vyhppd vzm0vw w3wsof w6x7fo w8q0kb wbbtty wbkqwp wczo2p weft6t wek8p2 wi8qwn wl09qe wnjsa9 wqwetm wvx5q1 ww0wk wxhjum wxr0u0 wyea5z x0syiw x0w0il x4bmyd x6zwer x8qnq2 xdt7e7 xdw70r xe5ux2 xekhbo xg56j7 xip95c xjmczh xlr8a5 xnpz24 xr45ib xtit5f xxpkr3 y0ljp2 y1z1o7 y72frc y7ombg y7p6g2 y9kb48 ybwyol yd16tq yhfdbw yi3g7h yk34m6 ymzcwt yn6xzy yya43o yyag53 yygskn yywnhe z1x13q z6h0od z6oufe zgmoww zhjghj zifrit zlqure zoxosc zpt3gi zxpqm'/*/CLIPS*/.split(' ').filter(Boolean));
 const clipId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
 const narrOn=()=>S.sound==='all'&&('speechSynthesis' in window||CLIPS.size>0);
 function speakable(t){
@@ -998,9 +1001,9 @@ function renderTown(fade){
   if(!W)room=null;
   const top=room
     ?`<div class="hello">${roomWhere(room)} Tap something in the room to play, or tap the floor to walk.</div>
-  ${needsHtml()}<div class="roombar"><button class="btn alt" id="rm-out">${SUBS[room]?SUBS[room].out:'Back to town'}</button><button class="btn" id="rm-menu">Things to do here</button></div>`
+  ${clockHtml()}${needsHtml()}<div class="roombar"><button class="btn alt" id="rm-out">${SUBS[room]?SUBS[room].out:'Back to town'}</button><button class="btn" id="rm-menu">Things to do here</button></div>`
     :`<div class="hello">${nm?'Assalamu alaykum, '+esc(nm)+'!':'Assalamu alaykum!'} Tap a place to walk there${W?' and go inside':''}. A gold dot means a reward is waiting today.</div>
-  ${needsHtml()}<div class="seg zonebar" role="group" aria-label="District">${Object.entries(ZONES).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zone}">${z.n}</button>`).join('')}</div>`;
+  ${clockHtml()}${needsHtml()}<div class="seg zonebar" role="group" aria-label="District">${Object.entries(ZONES).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zone}">${z.n}</button>`).join('')}</div>`;
   $('#view').innerHTML=top+(W
     ?`<div class="scene world" role="group" aria-label="${room?(SUBS[room]?SUBS[room].n:PLACES[room]):Z.n+' map'}"><div class="hits"></div></div>`
     :`<div class="scene${fade?' zone-in':''}"><svg viewBox="0 0 360 456" role="group" aria-label="${Z.n} map">
@@ -1126,7 +1129,7 @@ function townGeom(z){
     const r=[...g.getElementsByTagName('rect')].find(x=>x.getAttribute('class')==='hit'),t=g.getElementsByTagName('text')[0],n=a=>+r.getAttribute(a);
     return {b:g.getAttribute('data-b'),label:g.getAttribute('aria-label'),x:n('x'),y:n('y'),w:n('width'),h:n('height'),lx:+t.getAttribute('x'),ly:+t.getAttribute('y'),name:t.textContent}});
 }
-const worldKey=()=>(room?'room:'+room:'town:'+zone+':'+darkMode())+':'+GFX()+':'+lookKey(S);
+const worldKey=()=>(room?'room:'+room:'town:'+zone+':'+darkMode())+':'+GFX()+':'+lookKey(S)+(isNight()?':night':'');
 function worldInit(){
   const st=document.createElement('div');st.className='stage';WORLD.stage=st;
   WORLD.lite=!!S.lite||oldIOS();
@@ -1233,7 +1236,7 @@ async function buildTown(sc,gen){
   const [x,y]=ZONES[z].spots[pos]||ZONES[z].spots.start;
   const me=WORLD.me=walker(sc,ak,x,y,.45);
   if(WORLD.exitFrom&&!calm()){me.setAlpha(0);me.y=y-12;sc.tweens.add({targets:me,alpha:1,y,duration:360,ease:'Quad.easeOut'})}
-  WORLD.exitFrom=null;
+  WORLD.exitFrom=null;nightLayer(sc,false);
   return true;
 }
 function wander(sc,c,z){
@@ -1260,6 +1263,7 @@ async function buildRoom(sc,gen,b){
   const me=WORLD.me=walker(sc,ak,st[0],st[1],R.scale||.8);
   if(calm())me.setPosition(en[0],en[1]).setDepth(en[1]);
   else{me.setAlpha(0);sc.tweens.add({targets:me,alpha:1,duration:300});walkPath(sc,me,[en],170,null,true)}
+  nightLayer(sc,true);
   return true;
 }
 /* gold dots for places and activities that still pay a reward today, green ticks when done */
@@ -1465,6 +1469,8 @@ const ROOMS={
       `<path d="M298 312 V236 L322 214 H350 V312Z" fill="#B9784A" ${ol()}/><path d="M304 312 V246 L324 228 H344 V312" fill="none" stroke="#8A5634" stroke-width="2"/><path d="M322 214 Q336 188 350 214" fill="#2E8B74" ${ol(1.4)}/>`+
       (D?'<path d="M304 300 H344 M304 280 H344 M304 260 H344" stroke="#8A5634" stroke-width="2"/>':'')+RA.door(D,'#2E8B74','#C9A46A'),
     props:[
+      {id:'mihlamp',act:4,x:164,y:30,w:32,h:64,stand:[180,352],mark:[196,46],hit:[126,30,108,200],
+        svg:D=>`<path d="M180 30 V66" stroke="${OL}" stroke-width="2"/><path d="M168 66 H192 L188 84 Q180 92 172 84Z" fill="#E8C66A" ${ol(1.3)}/>`+(D?'<circle cx="180" cy="80" r="3" fill="#FFF3B8"/>':'')},
       {id:'mat',act:0,flat:true,x:120,y:332,w:120,h:48,stand:[180,368],mark:[234,338],
         svg:D=>`<path d="M136 336 H224 L236 378 H124Z" fill="#B6463F" ${ol()}/><path d="M146 374 V356 Q146 342 180 340 Q214 342 214 356 V374" fill="none" stroke="#E8C66A" stroke-width="2.5"/>`+(D?st8(180,360,6,'#E8C66A')+'<path d="M128 378 l-3 4 M136 378 l-2 4 M144 378 l-1 4 M216 378 l1 4 M224 378 l2 4 M232 378 l3 4" stroke="#E8C66A" stroke-width="1.5"/>':'')},
       {id:'board',act:1,wall:true,x:82,y:104,w:40,h:62,stand:[104,394],
@@ -1631,6 +1637,8 @@ const ROOMS={
         svg:D=>[...Array(9)].map((_,i)=>{const a=i/9*Math.PI*2;return `<circle cx="${(122+Math.cos(a)*9).toFixed(1)}" cy="${(286+Math.sin(a)*4.5).toFixed(1)}" r="2.6" fill="#3BAE9C" ${ol(.8)}/>`}).join('')+`<path d="M122 290 V296" stroke="#F2B84B" stroke-width="2"/>`},
       {id:'duaframe',act:3,wall:true,x:286,y:92,w:56,h:56,stand:[300,404],mark:[338,96],
         svg:D=>RA.frame(D,290,96,48,48,`<path d="M312 106 a12 12 0 1 0 10 18 a10 10 0 0 1 -10 -18z" fill="#F2B84B"/>`+st8(324,112,3.5,'#FFF3B8'),'#9B7BD1')},
+      {id:'pmat',act:4,flat:true,x:186,y:352,w:68,h:36,stand:[220,400],mark:[256,356],
+        svg:D=>`<path d="M196 356 H244 L252 386 H188Z" fill="#3BAE9C" ${ol(1.3)}/><path d="M206 382 V368 Q206 360 220 358 Q234 360 234 368 V382" fill="none" stroke="#F2B84B" stroke-width="2"/>`+(D?'<path d="M190 386 l-2 3 M198 386 l-1 3 M206 386 v3 M234 386 v3 M242 386 l1 3 M250 386 l2 3" stroke="#F2B84B" stroke-width="1.2"/>':'')},
       {id:'lamp',toy:'light',snd:'tap',x:104,y:246,w:28,h:44,glow:[118,262,30,0xFFE08A],
         svg:D=>`<path d="M118 290 V270" stroke="${OL}" stroke-width="3"/><path d="M106 272 H130 L125 252 H111Z" fill="#F4A9B8" ${ol(1.2)}/>`},
       {id:'cat',toy:'bounce',snd:'pop',x:300,y:362,w:40,h:40,svg:D=>`<ellipse cx="320" cy="390" rx="16" ry="11" fill="#F2B84B" ${ol(1.3)}/><circle cx="320" cy="374" r="10" fill="#F2B84B" ${ol(1.3)}/><path d="M312 368 L313 360 L318 366 M328 368 L327 360 L322 366" fill="#F2B84B" ${ol(1.1)}/>`},
@@ -1695,13 +1703,13 @@ const ROOMS={
 };
 /* the things to do at each place, in the same order as PAYS: [title, description, action, icon] */
 function placeActs(b){
-  if(b==='masjid')return [['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat'],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz'],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads'],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz']];
+  if(b==='masjid')return [['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat'],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz'],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads'],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz'],['Pray now','Pray the prayer that is due, with the jama’ah',pray,'mat']];
   if(b==='madrasa')return [['Recite with a listener','Microphone check or a listener confirms',reciteMenu,'mic'],['Say it from memory','Hifz check with the text hidden',memMenu,'memory'],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu,'puzzle'],['Qur\u2019an questions','The book of Allah',()=>quiz('quran'),'book'],['Arabic letters','Find the letter by its name',letterQuiz,'letter']];
   if(b==='library')return [['Stories of the Prophets','5 quick questions',()=>quiz('prophets'),'book']];
   if(b==='garden')return [['Good manners','5 quick questions about adab',()=>quiz('adab'),'heart']];
   if(b==='market')return [['Give sadaqah','Share coins with the village well fund',market,'heart']];
   if(b==='home'){const d=todayDua();return [['Dua of the day',d.n+'. Learn it and practise saying it.',()=>duaCard(d,true),'dua'],['Which dua?','Match each dua to the right moment',duaQuiz,'quiz'],['All duas',DUAS.length+' everyday duas to learn',duaList,'list'],['Bathroom','Go in and out with the right duas',bathIn,'drop'],['Bedroom','Sleep, nap and the bedtime sunnah',()=>enterSub('bed'),'moon'],['Eat and drink','A meal or a drink, with the sunnah',meal,'dates']]}
-  if(b==='bed')return [['Go to bed','Sleep for the night, or a short nap',bedMenu,'moon'],['Bedtime sunnah','Tick what you did before sleeping',bedtime,'list'],['Dhikr before sleeping','33, 33 and 34 on the counter',bedDzikir,'beads'],['Dua before sleeping','Learn it and practise saying it',()=>duaCard(DUA('dua-sleep'),false),'dua']];
+  if(b==='bed')return [['Go to bed','Sleep for the night, or a short nap',bedMenu,'moon'],['Bedtime sunnah','Tick what you did before sleeping',bedtime,'list'],['Dhikr before sleeping','33, 33 and 34 on the counter',bedDzikir,'beads'],['Dua before sleeping','Learn it and practise saying it',()=>duaCard(DUA('dua-sleep'),false),'dua'],['Pray at home','Pray the prayer that is due',pray,'mat']];
   if(b==='bath')return [['Bathroom manners','Put the steps in the right order',bathGame,'list'],['Dua for going in','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet-in'),false),'dua'],['Dua for coming out','Learn it and practise saying it',()=>duaCard(DUA('dua-toilet'),false),'dua']];
   if(b==='wudu')return [['Steps of wudu','Put the steps in the right order',wuduGame,'drop'],['Wudu questions','5 quick questions',()=>quiz('wudu'),'quiz']];
   if(b==='park')return [['Letter match','Find the pairs: each letter and its name',matchGame,'cards'],['Kind or not?','Is it a kind thing to do?',()=>quiz('kind'),'heart']];
@@ -1791,7 +1799,7 @@ function openPlace(b){
   if(tooTired()&&b!=='home'&&b!=='gate'){tiredSheet();return}
   const P=PAYS[b]?PAYS[b]():[];
   if(WORLD.on){menu(PLACES[b],placeActs(b).map((a,i)=>[a[0],a[1],a[2],a[3],P[i]]));return}
-  if(b==='masjid')menu('Masjid',[['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat',P[0]],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz',P[1]],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads',P[2]],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz',P[3]]]);
+  if(b==='masjid')menu('Masjid',[['Order the prayer','Put one rak\u2019ah in the right order',orderGame,'mat',P[0]],['Salah questions','5 quick questions',()=>quiz('salah'),'quiz',P[1]],['Dzikir counter','33, 33 and 34 after prayer',dzikirCounter,'beads',P[2]],['Dzikir check','What the words mean',()=>quiz('dzikir'),'quiz',P[3]],['Pray now','Pray the prayer that is due, with the jama’ah',pray,'mat',P[4]]]);
   if(b==='madrasa')menu('Madrasa',[['Recite with a listener','Microphone check or a listener confirms',reciteMenu,'mic',P[0]],['Say it from memory','Hifz check with the text hidden',memMenu,'memory',P[1]],['Hifz quiz','Which ayah comes next? Missing words',hifzMenu,'puzzle',P[2]],['Qur\u2019an questions','The book of Allah',()=>quiz('quran'),'book',P[3]],['Arabic letters','Find the letter by its name',letterQuiz,'letter',P[4]]]);
   if(b==='library')quiz('prophets');
   if(b==='garden')quiz('adab');
@@ -1805,7 +1813,7 @@ function openPlace(b){
 /* history for the parent view: what was finished on each day, kept for 60 days */
 function dayLog(){const d=today();return S.hist[d]=S.hist[d]||{a:{},d:[]}}
 function track(id){
-  needUse(id);
+  needUse(id);if(!/^(sleep|pray:)/.test(id))clockMove(id==='nap'?90:CLOCK_STEP);
   const h=dayLog();h.a[id]=(h.a[id]||0)+1;
   const ks=Object.keys(S.hist);if(ks.length>60)ks.sort((a,b)=>new Date(a)-new Date(b)).slice(0,ks.length-60).forEach(k=>delete S.hist[k]);
   save();
@@ -1927,6 +1935,61 @@ function leaveSub(fromPop,k=room){
   if(tab==='town')renderTown();
   if(note)toast(note);
 }
+/* ---------- day and night: a game clock, not real prayer times ----------
+   The clock moves on as the child plays (CLOCK_STEP game minutes for each finished activity, more for a nap), never while the
+   game is closed. Each prayer has a window; when the clock enters one, the azan reminder shows (one bell, no recorded adhan).
+   Sleeping for the night starts the next game day at Fajr. Real prayer times are never shown, so a child cannot learn a wrong time. */
+/* REVIEW: the prayer names and the number of rak'ahs of each fard prayer. */
+const PRAYERS=[{id:'fajr',n:'Fajr',from:300,to:390,rk:2},{id:'dhuhr',n:'Dhuhr',from:750,to:930,rk:4},{id:'asr',n:'Asr',from:930,to:1110,rk:4},{id:'maghrib',n:'Maghrib',from:1110,to:1200,rk:3},{id:'isha',n:'Isha',from:1200,to:1440,rk:4}];
+const CLOCK_STEP=40;
+const clk=()=>{const c=S.clock||(S.clock={});if(!c.day)c.day=1;if(typeof c.t!=='number')c.t=480;if(!Array.isArray(c.p))c.p=[];if(typeof c.az!=='string')c.az='';return c};
+const hhmm=t=>{const h=Math.floor(t/60)%24,m=t%60;return `${(h+11)%12+1}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`};
+const isNight=()=>{const t=clk().t;return t>=1200||t<330};
+const phaseName=t=>t<390?'Dawn':t<720?'Morning':t<930?'Midday':t<1110?'Afternoon':t<1200?'Evening':'Night';
+const prayerAt=t=>PRAYERS.find(p=>t>=p.from&&t<p.to);
+const duePrayer=()=>{const c=clk(),p=prayerAt(c.t);return p&&!c.p.includes(p.id)?p:null};
+const nextPrayer=()=>{const t=clk().t;return PRAYERS.find(p=>p.from>t)||PRAYERS[0]};
+function clockMove(min){
+  const c=clk(),night0=isNight();c.t=Math.min(1439,c.t+min);save();
+  const p=prayerAt(c.t);
+  if(p&&c.az!==c.day+':'+p.id&&!c.p.includes(p.id)){c.az=c.day+':'+p.id;save();setTimeout(()=>azan(p),700)}
+  renderClock();
+  if(isNight()!==night0&&tab==='town'&&$('#ov').hidden)renderTown();
+}
+function azan(p){
+  bell(880,1.6,.12);const el=$('#azan');
+  toast('Azan! It is time for '+p.n+'. Pray at the Masjid or at home.');
+  if(el)el.hidden=false;renderClock();
+}
+function clockHtml(){
+  const c=clk(),d=duePrayer(),nx=nextPrayer(),moon=isNight();
+  const ic=moon?'<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 2a8 8 0 1 0 6 13A6.5 6.5 0 0 1 12 2z" fill="#9B7BD1"/></svg>'
+    :'<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.5" fill="#F2B84B"/><g stroke="#F2B84B" stroke-width="1.8" stroke-linecap="round"><path d="M10 1.5v2.2M10 16.3v2.2M1.5 10h2.2M16.3 10h2.2M4 4l1.5 1.5M14.5 14.5 16 16M4 16l1.5-1.5M14.5 5.5 16 4"/></g></svg>';
+  return `<div class="clock" id="clock">${ic}<span><b>Day ${c.day}, ${phaseName(c.t)}</b> ${hhmm(c.t)}</span><span class="cn">${d?'':'Next: '+nx.n}</span></div>`+
+    (d?`<button class="azan" id="azan"><b>Azan: time for ${d.n}</b><span>Pray at the Masjid or at home. Tap to pray.</span></button>`:'')+
+    (c.t>=1320&&!d?'<p class="note nh">It is late. Time to get ready for bed at My Home.</p>':'');
+}
+function renderClock(){const el=$('#clock');if(!el)return;const a=$('#azan');if(a)a.remove();const n=el.nextElementSibling;if(n&&n.classList.contains('nh')&&/late/.test(n.textContent))n.remove();el.outerHTML=clockHtml()}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#azan'))pray()});
+function pray(){
+  const p=duePrayer(),nx=nextPrayer();openSheet(p?p.n+' prayer':'Prayer time');
+  if(!p){body(`<p class="q" style="text-align:center">No prayer is due right now.</p><p class="hint">The next prayer is ${nx.n}. The azan will remind you. Until then you can make dua or say some dhikr.</p><div class="row"><button class="btn alt" id="home">Back to town</button></div>`);
+    $('#home').onclick=closeSheet;say('No prayer is due right now.','The next prayer is '+nx.n+'. The azan will remind you.');return}
+  body(`<p class="q" style="text-align:center">It is time for ${p.n}.</p>
+    <p class="hint">Make wudu, face the qiblah, and pray the ${p.rk} rak’ahs of ${p.n}. Boys pray at the Masjid with the jama’ah when they can. Girls can pray at home or at the Masjid.</p>
+    <div class="row"><button class="btn" id="did">I prayed ${p.n}</button><button class="btn alt" id="wu">Practise wudu first</button></div>`);
+  $('#did').onclick=()=>{const c=clk();c.p.push(p.id);save();const msg=reward('pray:'+p.id,5,3);sfx('right');
+    body(`<p class="big">Masha’Allah!</p><p class="q" style="text-align:center">You prayed ${p.n}.</p><p class="fb" style="text-align:center">${msg}</p><div class="row"><button class="btn alt" id="home">Back to town</button></div>`);$('#home').onclick=closeSheet;say('Masha Allah! You prayed '+p.n+'.')};
+  $('#wu').onclick=wuduGame;
+  say('It is time for '+p.n+'.','Make wudu, face the qiblah, and pray.');
+}
+/* night over the town and the rooms (part of worldKey, so the picture is rebuilt when night falls or ends) */
+function nightLayer(sc,inRoom){
+  if(!isNight())return;
+  sc.add.rectangle(0,0,MW,MH,0x1B2340,inRoom?.28:.45).setOrigin(0).setDepth(2999);
+  if(!inRoom&&GFX()){[[40,30],[96,58],[150,22],[210,48],[262,18],[330,64],[20,90],[180,80]].forEach(([x,y],i)=>sc.add.circle(x,y,i%3?1.3:1.9,0xFFF6D8).setDepth(3000));
+    sc.add.circle(304,44,14,0xFFE8A3).setDepth(3000);sc.add.circle(311,39,12,0x2C3558,.95).setDepth(3000)}
+}
 /* ---------- home life: energy, food, drink and the bathroom meters ----------
    Every finished activity uses a little (needUse, called from track). Nothing goes down while the game is closed,
    and nothing harsh happens: an empty energy meter asks for a rest before the next activity outside My Home,
@@ -1986,7 +2049,7 @@ function nightFall(long,done){
 }
 function sleepNight(){
   closeSheet();stopAudio();
-  nightFall(true,()=>{needSet({e:100});reward('sleep',6,3);toast('Good morning! You slept well.');setTimeout(()=>duaCard(DUA('dua-wake'),false),900)});
+  nightFall(true,()=>{const c=clk();c.day++;c.t=300;c.p=[];c.az='';save();needSet({e:100});reward('sleep',6,3);toast('Good morning! You slept well.');setTimeout(()=>{duaCard(DUA('dua-wake'),false);clockMove(0)},900)});
 }
 function nap(){
   closeSheet();stopAudio();
